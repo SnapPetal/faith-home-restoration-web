@@ -1,8 +1,8 @@
 {
-  "name": ".infrastructure",
+  "name": "faith-home",
   "version": "0.1.0",
   "bin": {
-    ".infrastructure": "bin/.infrastructure.js"
+    ".infrastructure": "bin/faith-home.js"
   },
   "scripts": {
     "build": "tsc",
