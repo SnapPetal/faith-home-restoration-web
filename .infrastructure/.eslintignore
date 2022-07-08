@@ -1,0 +1,6 @@
+ 4 lines (4 sloc) 48 Bytes
+media/
+test/
+node_modules/
+**/*.js
+**/*.d.ts

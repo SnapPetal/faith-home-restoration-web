@@ -2,6 +2,7 @@
   "compilerOptions": {
     "target": "ES2018",
     "module": "commonjs",
+    "rootDir": ".",
     "lib": [
       "es2018"
     ],

@@ -1,7 +1,7 @@
-import { Duration, Stack, StackProps, RemovalPolicy } from 'aws-cdk-lib';
+import {Stack, StackProps, RemovalPolicy} from 'aws-cdk-lib';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
-import { Construct } from 'constructs';
+import {Construct} from 'constructs';
 
 export class FaithHomeStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
@@ -12,7 +12,7 @@ export class FaithHomeStack extends Stack {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       removalPolicy: RemovalPolicy.DESTROY,
     });
-    
+
     new s3deploy.BucketDeployment(this, 'DeployFaithHomeMedia', {
       sources: [s3deploy.Source.asset('./media')],
       destinationBucket: mediaBucket,
