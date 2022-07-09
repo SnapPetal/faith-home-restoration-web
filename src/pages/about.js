@@ -1,6 +1,14 @@
+import React from 'react'
 import { Typography } from "@material-ui/core";
 
-function About() {
-  return <Typography>About us page</Typography>;
+class About extends React.Component {
+  render() {
+    return (
+      <>
+        <Typography>About us page</Typography>
+      </>
+    );
+  }
 }
+
 export default About;

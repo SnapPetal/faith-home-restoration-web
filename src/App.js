@@ -1,21 +1,19 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Home from "./pages/home";
 import About from "./pages/about";
-import Application from "./pages/application";
 import Donation from "./pages/donation";
 function App() {
   return (
-    <Router>
+    <div>
       <Navbar />
       <Routes>
-        <Route exact path="/" component={Home} />
-        <Route path="/application" component={Application} />
-        <Route path="/donation" component={Donation} />
-        <Route path="/about" component={About} />
+        <Route exact path="/" element={<Home />} />
+        <Route path="/donation" element={<Donation />} />
+        <Route path="/about" element={<About />} />
       </Routes>
-    </Router>
+    </div>
   );
 }
 export default App;

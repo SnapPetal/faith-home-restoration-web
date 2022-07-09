@@ -9,16 +9,11 @@ import {
 } from "@material-ui/core";
 import { Link } from "react-router-dom";
 import DrawerComponent from "./Drawer";
-import logo from "../logo.svg"
 
 const useStyles = makeStyles((theme) => ({
     navlinks: {
         marginLeft: theme.spacing(5),
         display: "flex",
-    },
-    logo: {
-        flexGrow: "1",
-        cursor: "pointer",
     },
     link: {
         textDecoration: "none",
@@ -41,9 +36,6 @@ function Navbar() {
         <AppBar position="static">
             <CssBaseline />
             <Toolbar>
-                <div>
-                    <img src={logo} alt="Fait Home Restoration" />
-                </div>
                 {isMobile ? (
                     <DrawerComponent />
                 ) : (
@@ -51,14 +43,11 @@ function Navbar() {
                         <Link to="/" className={classes.link}>
                             Home
                         </Link>
-                        <Link to="/application" className={classes.link}>
-                            About
-                        </Link>
                         <Link to="/donation" className={classes.link}>
-                            Contact
+                            Donation
                         </Link>
                         <Link to="/about" className={classes.link}>
-                            FAQ
+                            About
                         </Link>
                     </div>
                 )}
