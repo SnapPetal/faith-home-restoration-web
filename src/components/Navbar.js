@@ -40,9 +40,9 @@ function Navbar() {
     return (
         <AppBar position="static">
             <CssBaseline />
-            <Toolbar> 
+            <Toolbar>
                 <div>
-                <img src={logo} alt="Fait Home Restoration" />
+                    <img src={logo} alt="Fait Home Restoration" />
                 </div>
                 {isMobile ? (
                     <DrawerComponent />
