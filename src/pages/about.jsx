@@ -1,10 +1,11 @@
 import React from 'react';
-import { Typography } from '@material-ui/core';
 
 function About() {
   return (
-      <Typography>About us page</Typography>
-    );
-  }
+    <h1 className="text-3xl font-bold underline">
+      About us page
+    </h1>
+  );
+}
 
 export default About;
