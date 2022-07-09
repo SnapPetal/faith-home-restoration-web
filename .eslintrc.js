@@ -6,7 +6,6 @@ module.exports = {
   extends: [
     'plugin:react/recommended',
     'airbnb',
-    'prettier',
     'plugin:testing-library/react',
     'plugin:jest/recommended',
   ],
@@ -18,7 +17,7 @@ module.exports = {
     sourceType: 'module',
   },
   plugins: [
-    'prettier', 'react', 'react-hooks', 'testing-library', 'jest',
+    'react', 'react-hooks', 'testing-library', 'jest',
   ],
   rules: {
   },
