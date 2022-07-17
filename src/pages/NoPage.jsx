@@ -21,7 +21,7 @@ function NoPage() {
           </div>
           <div className="mt-4">
             <img
-              src="./img/trash.png"
+              src="./images/trash.png"
               alt="img"
               className="object-cover w-full h-full"
             />
