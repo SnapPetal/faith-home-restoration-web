@@ -31,7 +31,9 @@ function Layout() {
           </div>
         </div>
       </nav>
-      <Outlet />
+      <div className="box-content mx-40 mt-5 mb-20">
+        <Outlet />
+      </div>
       <footer
         className="bg-green-700
              text-3xl text-white text-center
