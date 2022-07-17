@@ -1,19 +1,17 @@
 import React from 'react';
-import { IKImage, IKContext } from 'imagekitio-react';
 
 function Home() {
   return (
-    <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx/">
-      <IKImage
-        path="/IMG_3099.jpg"
-        transformation={[
-          {
-            height: '200',
-            width: '200',
-          },
-        ]}
-      />
-    </IKContext>
+    <div className="box-content m-5">
+      <p className="text-xl font-light leading-relaxed mt-6 mb-4 text-gray-800">
+        The mission of Faith Home Restoration is to see women walk through the restoration
+        process with God and share our experience, strength, and hope to encourage every
+        woman each step of the way. Giving them a safe place to call home.
+      </p>
+      <div className="aspect-w-16 aspect-h-9">
+        <iframe title="Faith Home" src="https://youtu.be/nt_dbQ-SF-U" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+      </div>
+    </div>
   );
 }
 
