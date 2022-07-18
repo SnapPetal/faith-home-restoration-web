@@ -34,16 +34,21 @@ function Layout() {
       <div className="box-content mx-40 mt-5 mb-20">
         <Outlet />
       </div>
-      <footer
-        className="bg-green-700
-             text-3xl text-white text-center
-             border-t-4 border-red-500
-             fixed
-             inset-x-0
-             bottom-0
-             p-4"
-      >
-        This is sticky fixed Footer.
+      <footer className="dark:bg-gray-800 text-3xl text-white shadow md:flex md:items-center md:justify-between md:p-6 border-t-4 border-gray-200 fixed inset-x-0 bottom-0 p-4">
+        <span className="text-sm text-gray-500 sm:text-center dark:text-gray-400">
+          © 2022 Faith Home Restoration LLC. All Rights Reserved.
+        </span>
+        <ul className="flex flex-wrap items-center mt-3 text-sm text-gray-500 dark:text-gray-400 sm:mt-0">
+          <li>
+            <a href="https://www.facebook.com/faithhomerestoration/" className="mr-4 hover:underline md:mr-6 ">Facebook</a>
+          </li>
+          <li>
+            <a href="https://www.youtube.com/channel/UCbOxN5LJ8-Pfw6FQHf5iG_A" className="mr-4 hover:underline md:mr-6">YouTube</a>
+          </li>
+          <li>
+            <a href="mailto:board@faithhomerestoration.org" className="hover:underline">Contact</a>
+          </li>
+        </ul>
       </footer>
     </>
   );
