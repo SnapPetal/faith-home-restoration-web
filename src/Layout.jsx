@@ -5,7 +5,7 @@ import logo from './logo.png';
 
 function Layout() {
   const [isNavClosed, setNavClosed] = useState(true);
-  const mobileMenuClassName = classNames('w-full', 'md:block', 'md:w-aut', { hidden: isNavClosed });
+  const mobileMenuClassName = classNames('w-full', 'md:block', 'md:w-auto', { hidden: isNavClosed });
 
   return (
     <>
