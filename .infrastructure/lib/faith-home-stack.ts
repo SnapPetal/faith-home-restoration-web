@@ -2,6 +2,7 @@ import {Stack, StackProps, RemovalPolicy} from 'aws-cdk-lib';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
 import {Construct} from 'constructs';
+import {CreateCloudfrontSite} from 'cdk-simplewebsite-deploy';
 
 export class FaithHomeStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
@@ -17,6 +18,13 @@ export class FaithHomeStack extends Stack {
       sources: [s3deploy.Source.asset('./media')],
       destinationBucket: mediaBucket,
       storageClass: s3deploy.StorageClass.INTELLIGENT_TIERING,
+    });
+
+    new CreateCloudfrontSite(this, 'WebsiteFaithHome', {
+      websiteFolder: '../build',
+      indexDoc: 'index.html',
+      hostedZone: 'faithhomerestoration.org',
+      subDomain: 'www.faithhomerestoration.org',
     });
   }
 }
