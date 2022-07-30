@@ -38,7 +38,7 @@ function Layout() {
       <div className="box-content lg:mx-20 mx-5 mt-5 mb-20">
         <Outlet />
       </div>
-      <footer className="dark:bg-gray-800 text-3xl text-white shadow md:flex md:items-center md:justify-between md:p-6 border-t-4 border-gray-200 fixed inset-x-0 bottom-0 p-4">
+      <footer className="dark:bg-gray-800 text-3xl text-white shadow md:flex md:items-center md:justify-between md:p-6 border-t-4 border-gray-200 lg:fixed inset-x-0 bottom-0 p-4">
         <span className="text-sm text-gray-500 sm:text-center dark:text-gray-400">
           © 2022 Faith Home Restoration LLC. All Rights Reserved.
         </span>
