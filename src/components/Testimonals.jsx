@@ -25,7 +25,7 @@ function Testimonials() {
                     <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
                       <IKImage
                         className="rounded-full shadow-md"
-                        path="/rachel.jpg"
+                        path="/rachel.png"
                         transformation={[{
                           width: '400',
                         }]}
