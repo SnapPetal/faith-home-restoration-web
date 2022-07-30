@@ -26,8 +26,10 @@ function Home() {
         obedient to Jesus Christ – saved and delivered so they can walk in the fullness of
         the destiny God has for them.
       </p>
-      <h6 className="font-medium leading-tight text-2xl mt-0 mb-2 text-gray-600">Testimonials</h6>
-      <Testimonials />
+      <div className="hidden lg:block">
+        <h6 className="font-medium leading-tight text-2xl mt-0 mb-2 text-gray-600">Testimonials</h6>
+        <Testimonials />
+      </div>
     </div>
   );
 }
