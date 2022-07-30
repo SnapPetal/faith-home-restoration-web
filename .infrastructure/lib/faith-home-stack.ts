@@ -15,7 +15,7 @@ export class FaithHomeStack extends Stack {
     });
 
     new s3deploy.BucketDeployment(this, 'DeployFaithHomeMedia', {
-      sources: [s3deploy.Source.asset('./media')],
+      sources: [s3deploy.Source.asset('../media')],
       destinationBucket: mediaBucket,
       storageClass: s3deploy.StorageClass.INTELLIGENT_TIERING,
     });
