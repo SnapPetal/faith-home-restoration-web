@@ -17,7 +17,7 @@ function Testimonials() {
         <section className="p-6 md:p-12 text-center md:text-left shadow-lg rounded-md">
           <div className="flex justify-center">
             <div className="max-w-6xl">
-              <div className="block p-9 rounded-lg shadow-lg bg-white m-4">
+              <div className="block p-6 rounded-lg shadow-lg bg-white m-4">
                 <div className="md:flex md:flex-row">
                   <div
                     className="md:w-96 w-36 flex justify-center items-center mb-6 lg:mb-0 mx-auto md:mx-0"
@@ -84,12 +84,7 @@ function Testimonials() {
                       Christ.  It has only been through the power of Jesus and my growing
                       faith this past year that I have been able to build my relationship
                       with the most important miraculous being - my God, Jesus Christ, the
-                      Faithful Son and the holy spirit.  After 24 years I have finally been
-                      able to build, grow and learn who this man was, that sacrificed himself
-                      for my sins and to give me eternal life and healing.  Through the
-                      trust & help of Faith Home I am able to put on the armor of Christ
-                      daily and continue to move forward in my relationship with Christ and
-                      become the women God has created me to be.
+                      Faithful Son and the holy spirit.
                     </p>
                     <p className="font-semibold text-xl mb-2 text-gray-800">Toni</p>
                   </div>
