@@ -1,4 +1,5 @@
 import React from 'react';
+import Testimonials from '../components/Testimonals';
 import logo from '../logo_full.png';
 
 function Home() {
@@ -25,8 +26,8 @@ function Home() {
         obedient to Jesus Christ – saved and delivered so they can walk in the fullness of
         the destiny God has for them.
       </p>
-              <h1>Testimonials</h1>
-        <Testimonials />
+      <h6 className="font-medium leading-tight text-2xl mt-0 mb-2 text-gray-600">Testimonials</h6>
+      <Testimonials />
     </div>
   );
 }
