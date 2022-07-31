@@ -4,7 +4,7 @@ import logo from '../logo_full.png';
 
 function Home() {
   return (
-    <div className="xl:mx-80 mx-5">
+    <>
       <img className="float-right w-40 mb-4" alt="Faith Home Restoration Logo" src={logo} />
       <p className="align-middle text-xl font-light leading-relaxed mt-6 mb-4 text-gray-800">
         The mission of Faith Home Restoration is to see women walk through the restoration
@@ -30,7 +30,7 @@ function Home() {
         <h6 className="font-medium leading-tight text-2xl mt-0 mb-2 text-gray-600">Testimonials</h6>
         <Testimonials />
       </div>
-    </div>
+    </>
   );
 }
 
