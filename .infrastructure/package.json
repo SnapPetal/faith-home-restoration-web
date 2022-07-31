@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@types/jest": "^28.1.6",
-    "@types/node": "18.6.2",
+    "@types/node": "18.6.3",
     "@types/prettier": "2.6.4",
     "aws-cdk": "2.34.2",
     "gts": "^3.1.0",
@@ -28,6 +28,6 @@
   "dependencies": {
     "aws-cdk-lib": "2.34.2",
     "cdk-simplewebsite-deploy": "^2.0.34",
-    "constructs": "^10.1.61"
+    "constructs": "^10.1.62"
   }
 }
