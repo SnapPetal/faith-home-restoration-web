@@ -10,8 +10,6 @@ function Testimonials() {
       infiniteLoop
       showThumbs={false}
       showStatus={false}
-      autoPlay
-      interval={6100}
     >
       <div>
         <section className="p-6 md:p-12 text-center md:text-left shadow-lg rounded-md">
@@ -26,9 +24,6 @@ function Testimonials() {
                       <IKImage
                         className="rounded-full shadow-md"
                         path="/rachel.png"
-                        transformation={[{
-                          width: '400',
-                        }]}
                       />
                     </IKContext>
                   </div>
@@ -65,9 +60,6 @@ function Testimonials() {
                       <IKImage
                         className="rounded-full shadow-md"
                         path="/toni.png"
-                        transformation={[{
-                          width: '400',
-                        }]}
                       />
                     </IKContext>
                   </div>
@@ -107,9 +99,6 @@ function Testimonials() {
                       <IKImage
                         className="rounded-full shadow-md"
                         path="/kristi.png"
-                        transformation={[{
-                          width: '400',
-                        }]}
                       />
                     </IKContext>
                   </div>
