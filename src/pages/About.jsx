@@ -3,7 +3,7 @@ import React from 'react';
 
 function About() {
   return (
-    <div className="text-left bg-gray-50 text-gray-800 py-20 px-6">
+    <div className="text-left bg-gray-50 text-gray-800">
       <h3 className="text-5xl font-bold mt-0 mb-6">Mission</h3>
       <p className="text-xl font-light leading-relaxed mt-6 mb-4 text-gray-800">
         The mission of Faith Home Restoration is to see women walk through the
@@ -17,10 +17,11 @@ function About() {
         in need; so that those in the home can be sent out as employable, participating
         members of society, walking in faith, and the fullness of God.
       </p>
-      <div className="flex justify-center">
+      <div className="flex items-start mt-0 mb-6">
         <div className="flex flex-col md:flex-row md:max-w-xl rounded-lg bg-white shadow-lg">
-          <IKContext className=" w-full h-96 md:h-auto object-cover md:w-48 rounded-t-lg md:rounded-none md:rounded-l-lg" urlEndpoint="https://ik.imagekit.io/rtteemwtx">
+          <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
             <IKImage
+              className=" w-full h-96 md:h-auto object-cover md:w-48 rounded-t-lg md:rounded-none md:rounded-l-lg"
               path="/IMG_3109.jpg"
               transformation={[{
                 width: '200',
