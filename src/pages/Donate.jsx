@@ -2,7 +2,7 @@ import React from 'react';
 
 function Donate() {
   return (
-    <div className="text-center bg-gray-50 text-gray-800 h-screen">
+    <div className="text-center bg-gray-50 text-gray-800 xl:h-screen">
       <div className="text-left">
         <h1 className="text-5xl font-bold mt-0 mb-6">Sponsor a Resident</h1>
         <p className="text-xl font-light leading-relaxed mt-6 mb-4 text-gray-800">
