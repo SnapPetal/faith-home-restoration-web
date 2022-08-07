@@ -4,7 +4,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w",
-    "test": "jest",
+    "test": "jest --maxWorkers=2",
     "cdk": "cdk",
     "lint": "gts lint",
     "clean": "gts clean",
@@ -28,6 +28,6 @@
   "dependencies": {
     "aws-cdk-lib": "2.35.0",
     "cdk-simplewebsite-deploy": "^2.0.34",
-    "constructs": "^10.1.67"
+    "constructs": "^10.1.69"
   }
 }
