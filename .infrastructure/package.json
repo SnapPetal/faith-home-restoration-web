@@ -26,7 +26,7 @@
     "typescript": "~4.7.4"
   },
   "dependencies": {
-    "aws-cdk-lib": "2.35.0",
+    "aws-cdk-lib": "2.37.1",
     "cdk-simplewebsite-deploy": "^2.0.34",
     "constructs": "^10.1.69"
   }
