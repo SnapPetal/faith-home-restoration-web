@@ -16,17 +16,14 @@
     3000
   ],
   "customizations": {
-    // Configure properties specific to VS Code.
     "vscode": {
-      // Add the IDs of extensions you want installed when the container is created.
       "extensions": [
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode"
       ]
     }
   },
-  "postCreateCommand": "yarn",
-  // Comment out to connect as root instead. More info: https://aka.ms/vscode-remote/containers/non-root.
+  "postCreateCommand": "yarn && chown -R node:node /home/node && aws configure import --profile personal --region us-east-1 --csv file:///home/node/.aws/tbecker_accessKeys.csv",
   "remoteUser": "node",
   "remoteEnv": {
     "AWS_PROFILE": "personal"
