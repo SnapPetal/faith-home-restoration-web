@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@types/jest": "^29.2.3",
-    "@types/node": "18.11.9",
+    "@types/node": "18.11.13",
     "@types/prettier": "2.7.1",
     "aws-cdk": "2.51.1",
     "gts": "^3.1.1",
