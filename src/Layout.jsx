@@ -29,6 +29,9 @@ function Layout() {
                 <a href="https://docs.google.com/document/d/1uw-jh1Z7SSRskY8ICMrtQlWHQonsvww6og8G48Wsbfg/edit?usp=sharing" rel="noreferrer" target="_blank" className="block py-2 pr-4 pl-3 border-b border-gray-100 md:border-0 md:p-0 text-gray-400 hover:text-white hover:underline border-gray-700">Application</a>
               </li>
               <li>
+                <Link to="/testimonials" className="block py-2 pr-4 pl-3 border-b border-gray-100 md:border-0 md:p-0 text-gray-400 hover:text-white hover:underline border-gray-700">Testimonials</Link>
+              </li>
+              <li>
                 <Link to="/donate" className="block py-2 pr-4 pl-3 border-b border-gray-100 md:border-0 md:p-0 text-gray-400 hover:text-white hover:underline border-gray-700">Donate</Link>
               </li>
               <li>
