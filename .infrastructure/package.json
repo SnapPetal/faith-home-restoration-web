@@ -28,6 +28,6 @@
   "dependencies": {
     "aws-cdk-lib": "2.57.0",
     "cdk-simplewebsite-deploy": "^2.0.50",
-    "constructs": "^10.1.202"
+    "constructs": "^10.1.204"
   }
 }
