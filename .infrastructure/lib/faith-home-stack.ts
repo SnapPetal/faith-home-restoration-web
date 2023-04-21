@@ -4,7 +4,7 @@ import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
 import * as route53 from 'aws-cdk-lib/aws-route53';
 import {Construct} from 'constructs';
 import {CreateCloudfrontSite} from 'cdk-simplewebsite-deploy';
-import { HttpsRedirect } from 'aws-cdk-lib/aws-route53-patterns';
+import {HttpsRedirect} from 'aws-cdk-lib/aws-route53-patterns';
 
 export class FaithHomeStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
@@ -39,6 +39,5 @@ export class FaithHomeStack extends Stack {
         zoneName: 'faithhomerestoration.org',
       }),
     });
-
   }
 }
