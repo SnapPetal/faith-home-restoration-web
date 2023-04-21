@@ -1,7 +1,6 @@
 import { Outlet, Link } from 'react-router-dom';
 import React, { useState } from 'react';
 import classNames from 'clsx';
-import logo from './logo.png';
 
 function Layout() {
   const [isNavClosed, setNavClosed] = useState(true);
@@ -12,7 +11,7 @@ function Layout() {
       <nav className="border-gray-200 px-2 sm:px-4 py-2.5 rounded bg-gray-800">
         <div className="container flex flex-wrap justify-between items-center mx-auto">
           <a href="/" className="flex items-center">
-            <img src={logo} className="mr-3 h-6 sm:h-9" alt="Faith Home Restoration Logo" />
+            <img src="/images/logo.png" className="mr-3 h-6 sm:h-9" alt="Faith Home Restoration Logo" />
             <span className="self-center text-xl font-semibold whitespace-nowrap text-white">Faith Home Restoration</span>
           </a>
           <button onClick={() => setNavClosed((prev) => !prev)} data-collapse-toggle="mobile-menu" type="button" className="inline-flex items-center p-2 ml-3 text-sm rounded-lg md:hidden focus:outline-none focus:ring-2 text-gray-400 hover:bg-gray-700 focus:ring-gray-600">

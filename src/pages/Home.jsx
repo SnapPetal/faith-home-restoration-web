@@ -1,10 +1,9 @@
 import React from 'react';
-import logo from '../logo_full.png';
 
 function Home() {
   return (
     <div className="text-center bg-gray-50 text-gray-800">
-      <img className="float-right w-40 mb-4" alt="Faith Home Restoration Logo" src={logo} />
+      <img className="float-right w-40 mb-4" alt="Faith Home Restoration Logo" src="/images/logo_full.png" />
       <p className="align-middle text-xl font-light leading-relaxed mt-6 mb-4 text-gray-800">
         The mission of Faith Home Restoration is to see women walk through the restoration
         process with God and share our experience, strength, and hope to encourage every

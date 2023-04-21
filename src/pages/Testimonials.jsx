@@ -13,7 +13,41 @@ function Testimonials() {
         <div className="grid mb-8 lg:mb-12 lg:grid-cols-2">
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
             <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400">
-              <p className="my-4">
+              <p className="my-4 text-left">
+                I have been at Faith home for a year and a half. My life has changed
+                so much for the better. I&#39;ve truly got a close relationship with the
+                Lord, more so than I ever thought. Being at Faith home have allowed
+                me to really know what it is to have people in my life that love me.
+                The other women that are here are like my  sisters. Amy is amazing.
+                She just radiates the Lord and everything she does. There are so
+                many resources here that have been available to me such as clothes
+                food, clothes and financial aid and so much more. I love living
+                here and I&#39;m through the grateful for this chapter in my life.
+                I&#39;m happy that I&#39;ve ever been because I have a peace in my life
+                now since I have learned how much the lord loves me. I never felt
+                worthy before but I do now. I feel like this is my home for now
+                and I love helping out and doing whatever I can. I would recommend
+                Faith home very highly to anybody that&#39;s interesting coming here.
+                I&#39;m very very grateful to Amy and the board for all their help.
+                I have support here that I never thought was available.
+                I can&#39;t say enough about this home .
+              </p>
+            </blockquote>
+            <figcaption className="flex justify-center items-center space-x-3">
+              <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
+                <IKImage
+                  className="w-9 h-9 rounded-full"
+                  path="/stacie.png"
+                />
+              </IKContext>
+              <div className="space-y-0.5 font-medium dark:text-white text-left">
+                <div>Stacie</div>
+              </div>
+            </figcaption>
+          </figure>
+          <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
+            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400">
+              <p className="my-4 text-left">
                 I was in a terrible place when I came to Faith home. It
                 was a God-send and saved my life. Faith home has allowed
                 me to get closer to God and to become a better person. The
@@ -39,7 +73,7 @@ function Testimonials() {
           </figure>
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 md:p-12 dark:bg-gray-800 dark:border-gray-700">
             <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400">
-              <p className="my-4">
+              <p className="my-4 text-left">
                 Over the last 24 years I have been on a journey that was full of ups
                 and downs.  It was during the lows in my life I reached out for
                 God. The relationship I had with my God was scattered, at best.  Deep
@@ -68,7 +102,7 @@ function Testimonials() {
           </figure>
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 lg:border-b-0 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
             <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400">
-              <p className="my-4">
+              <p className="my-4 text-left">
                 The Lord has greatly changed my life.  Because of Him I
                 have a home to be still in and God gave me a good job.  I
                 have relationships with family and friends again. I am
