@@ -1,5 +1,12 @@
-on: [push, workflow_dispatch]jobs:
-  aws_cdk:
+name: AWS Service CI/CD
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
