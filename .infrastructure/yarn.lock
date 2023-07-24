@@ -1141,10 +1141,10 @@ case@1.6.3:
   resolved "https://registry.yarnpkg.com/case/-/case-1.6.3.tgz#0a4386e3e9825351ca2e6216c60467ff5f1ea1c9"
   integrity sha512-mzDSXIPaFwVDvZAHqZ9VlbyF4yyXRuX6IvB06WvPYkqJVO24kX1PPhv9bfpKNFZyxYFmmgo03HUiD8iklmJYRQ==
 
-cdk-simplewebsite-deploy@2.0.63:
-  version "2.0.63"
-  resolved "https://registry.yarnpkg.com/cdk-simplewebsite-deploy/-/cdk-simplewebsite-deploy-2.0.63.tgz#497398e9c8bfd0f53ef3d9d8f439fe8c982e6b7a"
-  integrity sha512-eSLPoy0QBHR6DpokXHxW4cDHMHk1ZZxu7hHVr6oTEafQis9Z1WY8n4dbsyEmtNbayn2HZxhAHz4RwxpVKq1CsA==
+cdk-simplewebsite-deploy@2.0.64:
+  version "2.0.64"
+  resolved "https://registry.yarnpkg.com/cdk-simplewebsite-deploy/-/cdk-simplewebsite-deploy-2.0.64.tgz#fe627418a4a17440ee290faca1b6908590a04e45"
+  integrity sha512-6iwpZhc+eN1iFmG2ZrAp22FDroE7ArvNoNHSENfufyBDa5VSCy1l2A1eJlf/KPD8+FD2jpjkf/HTfEhYtx+/mA==
 
 chalk@^2.0.0:
   version "2.4.2"
