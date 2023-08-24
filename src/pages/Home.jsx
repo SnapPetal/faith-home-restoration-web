@@ -2,7 +2,7 @@ import React from 'react';
 
 function Home() {
   return (
-    <div className="text-center bg-gray-50 text-gray-800">
+    <div className="text-left p-2 bg-gray-50 text-gray-800">
       <img className="float-right w-40 mb-4" alt="Faith Home Restoration Logo" src="/images/logo_full.png" />
       <p className="align-middle text-xl font-light leading-relaxed mt-6 mb-4 text-gray-800">
         The mission of Faith Home Restoration is to see women walk through the restoration
