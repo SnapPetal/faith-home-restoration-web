@@ -12,7 +12,7 @@ function Testimonials() {
         </div>
         <div className="grid mb-8 lg:mb-12 lg:grid-cols-2">
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-lg">
+            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-xl">
               <p className="my-4 text-left">
                 I have been at Faith home for a year and a half. My life has changed
                 so much for the better. I&#39;ve truly got a close relationship with the
@@ -40,13 +40,13 @@ function Testimonials() {
                   path="/stacie.png"
                 />
               </IKContext>
-              <div className="space-y-0.5 font-medium dark:text-white text-left">
+              <div className="mx-auto font-medium dark:text-white text-left text-xl">
                 <div>Stacie</div>
               </div>
             </figcaption>
           </figure>
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-lg">
+            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-xl">
               <p className="my-4 text-left">
                 I was in a terrible place when I came to Faith home. It
                 was a God-send and saved my life. Faith home has allowed
@@ -66,13 +66,13 @@ function Testimonials() {
                   path="/rachel.png"
                 />
               </IKContext>
-              <div className="space-y-0.5 font-medium dark:text-white text-left">
+              <div className="mx-auto font-medium dark:text-white text-left text-xl">
                 <div>Rachel</div>
               </div>
             </figcaption>
           </figure>
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 md:p-12 dark:bg-gray-800 dark:border-gray-700">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-lg">
+            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-xl">
               <p className="my-4 text-left">
                 Over the last 24 years I have been on a journey that was full of ups
                 and downs.  It was during the lows in my life I reached out for
@@ -95,13 +95,13 @@ function Testimonials() {
                   path="/toni.png"
                 />
               </IKContext>
-              <div className="space-y-0.5 font-medium dark:text-white text-left">
+              <div className="mx-auto font-medium dark:text-white text-left text-xl">
                 <div>Toni</div>
               </div>
             </figcaption>
           </figure>
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 lg:border-b-0 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-lg">
+            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-xl">
               <p className="my-4 text-left">
                 The Lord has greatly changed my life.  Because of Him I
                 have a home to be still in and God gave me a good job.  I
@@ -127,7 +127,7 @@ function Testimonials() {
                   path="/kristi.png"
                 />
               </IKContext>
-              <div className="space-y-0.5 font-medium dark:text-white text-left">
+              <div className="mx-auto font-medium dark:text-white text-left text-xl">
                 <div>Kristi</div>
               </div>
             </figcaption>
