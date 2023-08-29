@@ -5475,17 +5475,17 @@ ignore@^5.2.0:
   resolved "https://registry.yarnpkg.com/ignore/-/ignore-5.2.4.tgz#a291c0c6178ff1b960befe47fcdec301674a6324"
   integrity sha512-MAb38BcSbH0eHNBxn7ql2NH/kX33OkB3lZ1BNdh7ENeRChHTYsTvWrMubiIAMNS2llXEEgZ1MUOBtXChP3kaFQ==
 
-imagekit-javascript@^1.5.4:
-  version "1.5.5"
-  resolved "https://registry.yarnpkg.com/imagekit-javascript/-/imagekit-javascript-1.5.5.tgz#2b31994111eb94426ba1abf527774af11e0decb4"
-  integrity sha512-WnEq7zIiYx+bN1fUzLEqSD33xOCEhHpDmlo3SxQkXPiLBnnnLGhBZi583wNhBXP3RB/yQQEKOBeOelnZ7WVgPA==
-
-imagekitio-react@^2.0.0:
+imagekit-javascript@^2.0.0:
   version "2.0.0"
-  resolved "https://registry.yarnpkg.com/imagekitio-react/-/imagekitio-react-2.0.0.tgz#36361612e6455f0a36a696b1b39d40f5b17f703c"
-  integrity sha512-CBZ8Y43RgzHenqRj3nRA9MZVQbmUATxwFoyfrDXNRomT9i6EabG0582e7zl/cmODAfcSfW0dA8Oyz19HyfP+EA==
+  resolved "https://registry.yarnpkg.com/imagekit-javascript/-/imagekit-javascript-2.0.0.tgz#5201694825d72972d0e2c09341890975746663ee"
+  integrity sha512-F2p1DYk68Nr2rw0I6X1trki/QdTShSwbq4rf3ju1/71Bodx5smN9mPfEATGHKRx9iQeeGgmDZM8wNLUcg3HeWA==
+
+imagekitio-react@^3.0.0:
+  version "3.0.0"
+  resolved "https://registry.yarnpkg.com/imagekitio-react/-/imagekitio-react-3.0.0.tgz#c85e9d4b99e179f304db68a6da00ce28e00defdd"
+  integrity sha512-tAqIgiyKcLdleSzLSvOo8lNODMVzMKlt8yfpdKc9oLmosyeYe16uZZTtbpmmRPhMquSoevfnaDsCisHUOLWTow==
   dependencies:
-    imagekit-javascript "^1.5.4"
+    imagekit-javascript "^2.0.0"
     prop-types "^15.7.2"
 
 immer@^9.0.7:
