@@ -3,7 +3,7 @@ import React from "react";
 
 export default function About() {
   return (
-    <div className="p-2 bg-gray-50 text-gray-800">
+    <div className="p-2 bg-gray-50 text-gray-800 overflow-y-auto mb-16">
       <div className="max-w-screen-lg mx-auto">
         <h3 className="text-3xl md:text-5xl font-bold mt-0 mb-6">Mission</h3>
         <p className="text-lg md:text-xl font-light leading-relaxed mt-6 mb-4">
