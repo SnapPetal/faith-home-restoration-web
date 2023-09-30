@@ -2,7 +2,7 @@ import React from "react";
 
 export default function Donate() {
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col">
       <div className="flex-grow p-2 bg-gray-50 text-gray-800">
         <div className="max-w-screen-lg mx-auto">
           <h1 className="text-3xl md:text-5xl font-bold mt-0 mb-6">

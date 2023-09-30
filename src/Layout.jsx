@@ -104,7 +104,7 @@ export default function Layout() {
           </div>
         </div>
       </nav>
-      <div>
+      <div className="bg-gray-50 min-h-screen">
         <Outlet />
       </div>
       <footer className="bg-gray-800 text-3xl text-white shadow md:flex md:items-center md:justify-between md:p-6 border-gray-200 xl:fixed inset-x-0 bottom-0 p-4">
