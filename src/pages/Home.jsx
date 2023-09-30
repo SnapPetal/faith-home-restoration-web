@@ -1,13 +1,18 @@
-import React from 'react';
+import React from "react";
 
 function Home() {
   return (
     <div className="text-left p-2 bg-gray-50 text-gray-800">
-      <img className="float-right w-40 mx-auto" alt="Faith Home Restoration Logo" src="/images/logo_full.png" />
+      <img
+        className="float-right w-40 mx-auto"
+        alt="Faith Home Restoration Logo"
+        src="/images/logo_full.png"
+      />
       <p className="align-middle text-xl font-light leading-relaxed mt-6 mb-4 text-gray-800">
-        The mission of Faith Home Restoration is to see women walk through the restoration
-        process with God and share our experience, strength, and hope to encourage every
-        woman each step of the way. Giving them a safe place to call home.
+        The mission of Faith Home Restoration is to see women walk through the
+        restoration process with God and share our experience, strength, and
+        hope to encourage every woman each step of the way. Giving them a safe
+        place to call home.
       </p>
       <iframe
         width="100%"
@@ -17,12 +22,14 @@ function Home() {
         frameBorder="0"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
       />
-      <h6 className="font-medium leading-tight text-2xl mt-0 mb-2 text-gray-600">Faith Home</h6>
+      <h6 className="font-medium leading-tight text-2xl mt-0 mb-2 text-gray-600">
+        Faith Home
+      </h6>
       <p className="text-xl font-light leading-relaxed mt-6 mb-4 text-gray-800">
-        Faith Home is located near the NW Austin/Cedar Park area.  With a growing population
-        of women needing a fresh start, our mission is to raise a body of believers that is
-        obedient to Jesus Christ – saved and delivered so they can walk in the fullness of
-        the destiny God has for them.
+        Faith Home is located near the NW Austin/Cedar Park area. With a growing
+        population of women needing a fresh start, our mission is to raise a
+        body of believers that is obedient to Jesus Christ – saved and delivered
+        so they can walk in the fullness of the destiny God has for them.
       </p>
     </div>
   );
