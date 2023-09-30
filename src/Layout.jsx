@@ -2,7 +2,7 @@ import { Outlet, Link } from "react-router-dom";
 import React, { useState } from "react";
 import classNames from "clsx";
 
-function Layout() {
+export default function Layout() {
   const [isNavClosed, setNavClosed] = useState(true);
   const mobileMenuClassName = classNames("w-full", "md:block", "md:w-auto", {
     hidden: isNavClosed,
@@ -104,7 +104,7 @@ function Layout() {
           </div>
         </div>
       </nav>
-      <div className="box-content xl:mx-20 mx-5 mt-5 mb-20">
+      <div className="box-content">
         <Outlet />
       </div>
       <footer className="bg-gray-800 text-3xl text-white shadow md:flex md:items-center md:justify-between md:p-6 border-t-4 border-gray-200 xl:fixed inset-x-0 bottom-0 p-4">
@@ -141,5 +141,3 @@ function Layout() {
     </>
   );
 }
-
-export default Layout;

@@ -1,7 +1,8 @@
 import React from "react";
 import { IKContext, IKImage } from "imagekitio-react";
+import LazyLoad from "react-lazyload";
 
-function Testimonials() {
+export default function Testimonials() {
   return (
     <section className="bg-white dark:bg-gray-900">
       <div className="py-8 px-4 mx-auto max-w-screen-xl text-center lg:py-16 lg:px-6">
@@ -18,7 +19,7 @@ function Testimonials() {
           </p>
         </div>
         <div className="grid mb-8 lg:mb-12 lg:grid-cols-2">
-          <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
+          <figure className="flex flex-col justify-center items-center p-4 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
             <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-xl">
               <p className="my-4 text-left">
                 I have been at Faith home for a year and a half. My life has
@@ -43,10 +44,27 @@ function Testimonials() {
             </blockquote>
             <figcaption className="flex justify-center items-center space-x-3">
               <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
-                <IKImage
-                  className="w-15 rounded-full mx-auto"
-                  path="/stacie.png"
-                />
+                <LazyLoad height={100}>
+                  <IKImage
+                    className="w-15 rounded-full mx-auto"
+                    path="/stacie.png"
+                    srcSet={[
+                      {
+                        src: "/stacie.png",
+                        width: 100,
+                      },
+                      {
+                        src: "/stacie@2x.png",
+                        width: 200,
+                      },
+                      {
+                        src: "/stacie@3x.png",
+                        width: 300,
+                      },
+                    ]}
+                    sizes="(max-width: 600px) 100px, 200px"
+                  />
+                </LazyLoad>
               </IKContext>
             </figcaption>
           </figure>
@@ -66,10 +84,27 @@ function Testimonials() {
             </blockquote>
             <figcaption className="flex justify-center items-center space-x-3">
               <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
-                <IKImage
-                  className="w-15 rounded-full mx-auto"
-                  path="/rachel.png"
-                />
+                <LazyLoad height={100}>
+                  <IKImage
+                    className="w-15 rounded-full mx-auto"
+                    path="/rachel.png"
+                    srcSet={[
+                      {
+                        src: "/rachel.png",
+                        width: 100,
+                      },
+                      {
+                        src: "/rachel@2x.png",
+                        width: 200,
+                      },
+                      {
+                        src: "/rachel@3x.png",
+                        width: 300,
+                      },
+                    ]}
+                    sizes="(max-width: 600px) 100px, 200px"
+                  />
+                </LazyLoad>
               </IKContext>
             </figcaption>
           </figure>
@@ -93,10 +128,27 @@ function Testimonials() {
             </blockquote>
             <figcaption className="flex justify-center items-center space-x-3">
               <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
-                <IKImage
-                  className="w-15 rounded-full mx-auto"
-                  path="/toni.png"
-                />
+                <LazyLoad height={100}>
+                  <IKImage
+                    className="w-15 rounded-full mx-auto"
+                    path="/toni.png"
+                    srcSet={[
+                      {
+                        src: "/toni.png",
+                        width: 100,
+                      },
+                      {
+                        src: "/toni@2x.png",
+                        width: 200,
+                      },
+                      {
+                        src: "/toni@3x.png",
+                        width: 300,
+                      },
+                    ]}
+                    sizes="(max-width: 600px) 100px, 200px"
+                  />
+                </LazyLoad>
               </IKContext>
             </figcaption>
           </figure>
@@ -120,10 +172,27 @@ function Testimonials() {
             </blockquote>
             <figcaption className="flex justify-center items-center space-x-3">
               <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
-                <IKImage
-                  className="w-15 rounded-full mx-auto"
-                  path="/kristi.png"
-                />
+                <LazyLoad height={100}>
+                  <IKImage
+                    className="w-15 rounded-full mx-auto"
+                    path="/kristi.png"
+                    srcSet={[
+                      {
+                        src: "/kristi.png",
+                        width: 100,
+                      },
+                      {
+                        src: "/kristi@2x.png",
+                        width: 200,
+                      },
+                      {
+                        src: "/kristi@3x.png",
+                        width: 300,
+                      },
+                    ]}
+                    sizes="(max-width: 600px) 100px, 200px"
+                  />
+                </LazyLoad>
               </IKContext>
             </figcaption>
           </figure>
@@ -168,10 +237,27 @@ function Testimonials() {
             </blockquote>
             <figcaption className="flex justify-center items-center space-x-3">
               <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
-                <IKImage
-                  className="w-15 rounded-full mx-auto"
-                  path="/mckenna.jpg"
-                />
+                <LazyLoad height={100}>
+                  <IKImage
+                    className="w-15 rounded-full mx-auto"
+                    path="/mckenna.jpg"
+                    srcSet={[
+                      {
+                        src: "/mckenna.jpg",
+                        width: 100,
+                      },
+                      {
+                        src: "/mckenna@2x.jpg",
+                        width: 200,
+                      },
+                      {
+                        src: "/mckenna@3x.jpg",
+                        width: 300,
+                      },
+                    ]}
+                    sizes="(max-width: 600px) 100px, 200px"
+                  />
+                </LazyLoad>
               </IKContext>
             </figcaption>
           </figure>
@@ -180,5 +266,3 @@ function Testimonials() {
     </section>
   );
 }
-
-export default Testimonials;

@@ -21,5 +21,10 @@
         "testing-library",
         "jest"
     ],
+    "settings": {
+        "react": {
+            "version": "detect"
+        }
+    },
     "rules": {}
 }
