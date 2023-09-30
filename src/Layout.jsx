@@ -104,10 +104,10 @@ export default function Layout() {
           </div>
         </div>
       </nav>
-      <div className="box-content">
+      <div>
         <Outlet />
       </div>
-      <footer className="bg-gray-800 text-3xl text-white shadow md:flex md:items-center md:justify-between md:p-6 border-t-4 border-gray-200 xl:fixed inset-x-0 bottom-0 p-4">
+      <footer className="bg-gray-800 text-3xl text-white shadow md:flex md:items-center md:justify-between md:p-6 border-gray-200 xl:fixed inset-x-0 bottom-0 p-4">
         <span className="text-sm sm:text-center">
           © 2023 Faith Home Restoration Inc. All Rights Reserved.
         </span>
