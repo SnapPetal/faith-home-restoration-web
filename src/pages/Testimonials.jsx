@@ -98,9 +98,6 @@ function Testimonials() {
                   path="/toni.png"
                 />
               </IKContext>
-              <div className="mx-auto font-medium dark:text-white text-left text-xl">
-                <div>Toni</div>
-              </div>
             </figcaption>
           </figure>
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 lg:border-b-0 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
