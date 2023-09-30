@@ -48,9 +48,6 @@ function Testimonials() {
                   path="/stacie.png"
                 />
               </IKContext>
-              <div className="mx-auto font-medium dark:text-white text-left text-xl">
-                <div>Stacie</div>
-              </div>
             </figcaption>
           </figure>
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
@@ -74,9 +71,6 @@ function Testimonials() {
                   path="/rachel.png"
                 />
               </IKContext>
-              <div className="mx-auto font-medium dark:text-white text-left text-xl">
-                <div>Rachel</div>
-              </div>
             </figcaption>
           </figure>
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 md:p-12 dark:bg-gray-800 dark:border-gray-700">
@@ -134,9 +128,6 @@ function Testimonials() {
                   path="/kristi.png"
                 />
               </IKContext>
-              <div className="mx-auto font-medium dark:text-white text-left text-xl">
-                <div>Kristi</div>
-              </div>
             </figcaption>
           </figure>
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 lg:border-b-0 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
@@ -185,9 +176,6 @@ function Testimonials() {
                   path="/mckenna.jpg"
                 />
               </IKContext>
-              <div className="mx-auto font-medium dark:text-white text-left text-xl">
-                <div>McKenna</div>
-              </div>
             </figcaption>
           </figure>
         </div>
