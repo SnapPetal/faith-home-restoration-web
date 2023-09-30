@@ -4,7 +4,7 @@ import LazyLoad from "react-lazyload";
 
 export default function Testimonials() {
   return (
-    <section className="bg-white dark:bg-gray-900">
+    <section className="bg-white dark:bg-gray-800 min-h-screen">
       <div className="py-8 px-4 mx-auto max-w-screen-xl text-center lg:py-16 lg:px-6">
         <div className="mx-auto max-w-screen-sm">
           <h2 className="mb-4 text-4xl tracking-tight font-extrabold text-gray-900 dark:text-white">
@@ -13,14 +13,14 @@ export default function Testimonials() {
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
             Psalm 66:16
           </h3>
-          <p className="mb-8 font-light text-gray-500 lg:mb-16 sm:text-xl dark:text-gray-400">
+          <p className="mb-8 font-light text-gray-600 lg:mb-16 sm:text-xl dark:text-gray-400">
             Come and hear, all you who fear God, and I will tell what he has
             done for my soul.
           </p>
         </div>
         <div className="grid mb-8 lg:mb-12 lg:grid-cols-2">
           <figure className="flex flex-col justify-center items-center p-4 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-xl">
+            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-600 dark:text-gray-400 text-xl">
               <p className="my-4 text-left">
                 I have been at Faith home for a year and a half. My life has
                 changed so much for the better. I&#39;ve truly got a close
@@ -69,7 +69,7 @@ export default function Testimonials() {
             </figcaption>
           </figure>
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-xl">
+            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-600 dark:text-gray-400 text-xl">
               <p className="my-4 text-left">
                 I was in a terrible place when I came to Faith home. It was a
                 God-send and saved my life. Faith home has allowed me to get
@@ -109,7 +109,7 @@ export default function Testimonials() {
             </figcaption>
           </figure>
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 md:p-12 dark:bg-gray-800 dark:border-gray-700">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-xl">
+            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-600 dark:text-gray-400 text-xl">
               <p className="my-4 text-left">
                 Over the last 24 years I have been on a journey that was full of
                 ups and downs. It was during the lows in my life I reached out
@@ -153,7 +153,7 @@ export default function Testimonials() {
             </figcaption>
           </figure>
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 lg:border-b-0 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-xl">
+            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-600 dark:text-gray-400 text-xl">
               <p className="my-4 text-left">
                 The Lord has greatly changed my life. Because of Him I have a
                 home to be still in and God gave me a good job. I have
@@ -197,7 +197,7 @@ export default function Testimonials() {
             </figcaption>
           </figure>
           <figure className="flex flex-col justify-center items-center p-8 text-center bg-gray-50 border-b border-gray-200 lg:border-b-0 md:p-12 lg:border-r dark:bg-gray-800 dark:border-gray-700">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-500 dark:text-gray-400 text-xl">
+            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-600 dark:text-gray-400 text-xl">
               <p className="my-4 text-left">
                 I was born and raised in a Christian family here in Austin,
                 Texas, with a mom, a dad, and a little brother who was born just
