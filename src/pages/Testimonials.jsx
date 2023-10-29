@@ -272,30 +272,27 @@ export default function Testimonials() {
                 <LazyLoad height={100}>
                   <IKImage
                     className="w-15 rounded-full mx-auto"
-                    path="/mckenna.jpg"
+                    path="/mckenna.png"
                     transformation={[
                       {
                         height: 250,
-                        width: 117.5,
+                        width: 250,
                         crop: "force",
                         quality: 80,
-                        aspectRatio: "15:7",
                         breakpoint: 480,
                       },
                       {
-                        height: 450,
-                        width: 211.5,
+                        height: 300,
+                        width: 300,
                         crop: "force",
                         quality: 80,
-                        aspectRatio: "15:7",
                         breakpoint: 768,
                       },
                       {
-                        height: 750,
-                        width: 350,
+                        height: 400,
+                        width: 400,
                         crop: "force",
                         quality: 80,
-                        aspectRatio: "15:7",
                         breakpoint: 1024,
                       },
                     ]}
