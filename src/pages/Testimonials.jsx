@@ -48,21 +48,29 @@ export default function Testimonials() {
                   <IKImage
                     className="w-15 rounded-full mx-auto"
                     path="/stacie.png"
-                    srcSet={[
+                    transformation={[
                       {
-                        src: "/stacie.png",
-                        width: 100,
+                        height: 250,
+                        width: 250,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 480,
                       },
                       {
-                        src: "/stacie@2x.png",
-                        width: 200,
-                      },
-                      {
-                        src: "/stacie@3x.png",
+                        height: 300,
                         width: 300,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 768,
+                      },
+                      {
+                        height: 400,
+                        width: 400,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 1024,
                       },
                     ]}
-                    sizes="(max-width: 600px) 100px, 200px"
                   />
                 </LazyLoad>
               </IKContext>
@@ -88,21 +96,29 @@ export default function Testimonials() {
                   <IKImage
                     className="w-15 rounded-full mx-auto"
                     path="/rachel.png"
-                    srcSet={[
+                    transformation={[
                       {
-                        src: "/rachel.png",
-                        width: 100,
+                        height: 250,
+                        width: 250,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 480,
                       },
                       {
-                        src: "/rachel@2x.png",
-                        width: 200,
-                      },
-                      {
-                        src: "/rachel@3x.png",
+                        height: 300,
                         width: 300,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 768,
+                      },
+                      {
+                        height: 400,
+                        width: 400,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 1024,
                       },
                     ]}
-                    sizes="(max-width: 600px) 100px, 200px"
                   />
                 </LazyLoad>
               </IKContext>
@@ -132,21 +148,29 @@ export default function Testimonials() {
                   <IKImage
                     className="w-15 rounded-full mx-auto"
                     path="/toni.png"
-                    srcSet={[
+                    transformation={[
                       {
-                        src: "/toni.png",
-                        width: 100,
+                        height: 250,
+                        width: 250,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 480,
                       },
                       {
-                        src: "/toni@2x.png",
-                        width: 200,
-                      },
-                      {
-                        src: "/toni@3x.png",
+                        height: 300,
                         width: 300,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 768,
+                      },
+                      {
+                        height: 400,
+                        width: 400,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 1024,
                       },
                     ]}
-                    sizes="(max-width: 600px) 100px, 200px"
                   />
                 </LazyLoad>
               </IKContext>
@@ -176,21 +200,29 @@ export default function Testimonials() {
                   <IKImage
                     className="w-15 rounded-full mx-auto"
                     path="/kristi.png"
-                    srcSet={[
+                    transformation={[
                       {
-                        src: "/kristi.png",
-                        width: 100,
+                        height: 250,
+                        width: 250,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 480,
                       },
                       {
-                        src: "/kristi@2x.png",
-                        width: 200,
-                      },
-                      {
-                        src: "/kristi@3x.png",
+                        height: 300,
                         width: 300,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 768,
+                      },
+                      {
+                        height: 400,
+                        width: 400,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 1024,
                       },
                     ]}
-                    sizes="(max-width: 600px) 100px, 200px"
                   />
                 </LazyLoad>
               </IKContext>
@@ -241,21 +273,32 @@ export default function Testimonials() {
                   <IKImage
                     className="w-15 rounded-full mx-auto"
                     path="/mckenna.jpg"
-                    srcSet={[
+                    transformation={[
                       {
-                        src: "/mckenna.jpg",
-                        width: 100,
+                        height: 250,
+                        width: 117.5,
+                        crop: "force",
+                        quality: 80,
+                        aspectRatio: "15:7",
+                        breakpoint: 480,
                       },
                       {
-                        src: "/mckenna@2x.jpg",
-                        width: 200,
+                        height: 450,
+                        width: 211.5,
+                        crop: "force",
+                        quality: 80,
+                        aspectRatio: "15:7",
+                        breakpoint: 768,
                       },
                       {
-                        src: "/mckenna@3x.jpg",
-                        width: 300,
+                        height: 750,
+                        width: 350,
+                        crop: "force",
+                        quality: 80,
+                        aspectRatio: "15:7",
+                        breakpoint: 1024,
                       },
                     ]}
-                    sizes="(max-width: 600px) 100px, 200px"
                   />
                 </LazyLoad>
               </IKContext>
