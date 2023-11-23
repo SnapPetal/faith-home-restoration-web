@@ -12,10 +12,10 @@ export default function Home() {
               src="/images/logo_full.png"
             />
             <p className="text-lg font-light leading-relaxed mb-4">
-              The mission of Faith Home Restoration is to see women walk through
-              the restoration process with God and share our experience,
-              strength, and hope to encourage every woman each step of the way.
-              Giving them a safe place to call home.
+              The mission of Faith Home Restoration is to guide women through
+              the restoration process with God, sharing our experience,
+              strength, and hope to encourage each woman every step of the way,
+              providing them with a safe place to call home.
             </p>
           </div>
           <div>
@@ -24,7 +24,6 @@ export default function Home() {
               height="315"
               src="https://www.youtube-nocookie.com/embed/nt_dbQ-SF-U"
               title="YouTube video player"
-              frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
           </div>
@@ -34,10 +33,10 @@ export default function Home() {
             Faith Home
           </h6>
           <p className="text-lg font-light leading-relaxed">
-            Faith Home is located near the NW Austin/Cedar Park area. With a
-            growing population of women needing a fresh start, our mission is to
-            provide a safe and loving environment for women to grow in their
-            relationship with God and others.
+            Faith Home, situated near the NW Austin/Cedar Park area, addresses
+            the increasing need for women seeking a fresh start. Our mission is
+            to offer a secure and nurturing environment, fostering women's
+            growth in their relationships with God and others.
           </p>
         </div>
       </div>
