@@ -35,7 +35,7 @@ export default function Home() {
           <p className="text-lg font-light leading-relaxed">
             Faith Home, situated near the NW Austin/Cedar Park area, addresses
             the increasing need for women seeking a fresh start. Our mission is
-            to offer a secure and nurturing environment, fostering women's
+            to offer a secure and nurturing environment, fostering women&#39;s
             growth in their relationships with God and others.
           </p>
         </div>

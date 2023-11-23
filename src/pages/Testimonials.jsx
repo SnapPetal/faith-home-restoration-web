@@ -6,16 +6,16 @@ export default function Testimonials() {
   return (
     <section className="bg-gray-50 text-gray-800">
       <div className="px-4 mx-auto text-center lg:px-6">
-        <div class="mx-auto max-w-screen-sm">
-          <h2 class="mb-4 mt-4 text-4xl tracking-tight font-extrabold bg-gray-50 text-gray-800">
+        <div className="mx-auto max-w-screen-sm">
+          <h2 className="mb-4 mt-4 text-4xl tracking-tight font-extrabold bg-gray-50 text-gray-800">
             Testimonials
           </h2>
-          <h3 class="text-lg font-semibold bg-gray-50 text-gray-800">
+          <h3 className="text-lg font-semibold bg-gray-50 text-gray-800">
             Psalm 66:16
           </h3>
-          <p class="mb-8 lg:mb-16 text-xl bg-gray-50 text-gray-800">
-            "Come and hear, all you who fear God, and I will tell what he has
-            done for my soul."
+          <p className="mb-8 lg:mb-16 text-xl bg-gray-50 text-gray-800">
+            &#34;Come and hear, all you who fear God, and I will tell what he
+            has done for my soul.&#34;
           </p>
         </div>
 
@@ -24,7 +24,7 @@ export default function Testimonials() {
             <blockquote className="mx-auto mb-8 max-w-2xl text-gray-600 text-xl">
               <p className="my-4 text-left">
                 I have been at Faith Home for a year and a half, and my life has
-                changed so much for the better. I've developed a close
+                changed so much for the better. I&#39;ve developed a close
                 relationship with the Lord, more profound than I ever imagined.
                 Being at Faith Home has allowed me to truly understand what it
                 means to have people in my life who love me. The other women
@@ -33,9 +33,9 @@ export default function Testimonials() {
               </p>
               <p className="my-4 text-left">
                 Faith Home provides numerous resources, including clothes, food,
-                financial aid, and much more. I love living here, and I'm
-                incredibly grateful for this chapter in my life. I'm happier
-                than I've ever been because I have a newfound peace since
+                financial aid, and much more. I love living here, and I&#39;m
+                incredibly grateful for this chapter in my life. I&#39;m happier
+                than I&#39;ve ever been because I have a newfound peace since
                 learning how much the Lord loves me. I never felt worthy before,
                 but I do now. This feels like my home for now, and I love
                 helping out in any way I can.
@@ -44,7 +44,7 @@ export default function Testimonials() {
                 I highly recommend Faith Home to anyone interested in coming
                 here. I am very, very grateful to Amy and the board for all
                 their help. The support here is beyond what I ever thought was
-                available. I can't say enough about this home.
+                available. I can&#39;t say enough about this home.
               </p>
             </blockquote>
             <figcaption className="flex justify-center items-center space-x-3">
@@ -87,9 +87,9 @@ export default function Testimonials() {
                 I was in a terrible place when I came to Faith Home. It was a
                 Godsend and truly saved my life. Faith Home has allowed me to
                 draw closer to God and become the person He intended me to be.
-                I'm incredibly thankful that Faith Home was here to help me get
-                my life together. I don't know what I would have done without
-                these women.
+                I&#39;m incredibly thankful that Faith Home was here to help me
+                get my life together. I don&#39;t know what I would have done
+                without these women.
               </p>
               <p className="my-4 text-left">
                 Amy is an amazing mentor, and she has taught me so many things,
@@ -192,12 +192,12 @@ export default function Testimonials() {
               <p className="my-4 text-left">
                 The Lord has profoundly transformed my life. Through Him, I now
                 have a home to find stillness, and God has blessed me with a
-                good job. I've rebuilt relationships with family and friends. I
-                am deeply grateful to God and Faith Home for providing me with
-                this time and place to grow and become a woman of integrity.
-                Most importantly, I am thankful for my relationship with Jesus
-                Christ, my Savior. The opportunity and blessing that this home
-                is are truly unique!
+                good job. I&#39;ve rebuilt relationships with family and
+                friends. I am deeply grateful to God and Faith Home for
+                providing me with this time and place to grow and become a woman
+                of integrity. Most importantly, I am thankful for my
+                relationship with Jesus Christ, my Savior. The opportunity and
+                blessing that this home is are truly unique!
               </p>
               <p className="my-4 text-left">
                 Unfortunately, in my fleshly state, I had placed God on the back
@@ -268,10 +268,10 @@ export default function Testimonials() {
               <p className="my-4 text-left">
                 But something always felt empty in my heart; there was a longing
                 that was always present. Over the last year, I have studied the
-                Bible, prayed, and found the Lord again. It hasn't always been
-                an easy road, but it has always been worth it. I have complete
-                faith in the Lord regarding all aspects of my life. I credit
-                Jesus Christ not only for where I am today as a daughter,
+                Bible, prayed, and found the Lord again. It hasn&#39;t always
+                been an easy road, but it has always been worth it. I have
+                complete faith in the Lord regarding all aspects of my life. I
+                credit Jesus Christ not only for where I am today as a daughter,
                 sister, and mother but simply for me being alive and feeling
                 fulfilled. I no longer have that hole in my heart. I feel joy
                 and peace in times I once felt empty and lonely.

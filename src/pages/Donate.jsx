@@ -21,7 +21,7 @@ export default function Donate() {
           <h1 className="text-3xl md:text-5xl font-bold mt-8 mb-6">
             Ongoing Needs
           </h1>
-          <ul class="text-lg md:text-xl font-light leading-relaxed mt-6 mb-4 list-disc list-inside">
+          <ul className="text-lg md:text-xl font-light leading-relaxed mt-6 mb-4 list-disc list-inside">
             <li>
               Cleaning Supplies (trash bags, toilet paper, paper towels, etc.)
             </li>
