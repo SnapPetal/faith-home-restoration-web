@@ -23,7 +23,7 @@ export default function About() {
           <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
             <IKImage
               className="w-full md:w-48 h-auto object-cover rounded-lg md:rounded-none md:rounded-l-lg"
-              path="/IMG_3109.jpg"
+              path="/amy.png"
               transformation={[
                 {
                   width: "200",

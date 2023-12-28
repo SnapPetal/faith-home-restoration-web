@@ -323,6 +323,64 @@ export default function Testimonials() {
               </IKContext>
             </figcaption>
           </figure>
+          <figure className="flex flex-col justify-center items-center p-4 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r shadow-md rounded-lg">
+            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-600 text-xl">
+              <p className="my-4 text-left">
+                I came to Faith Home on July 5, 2022. I was in rare form with no
+                way out! I packed my bags and hopped on a bus from Fort Worth. I
+                came here with absolutely no clue of what was to come. I NEEDED
+                JESUS back in my life (being saved already). I was so far away
+                from Him. Our God has a way of bringing to our attention
+                ultimately - He is all we need!
+              </p>
+              <p className="my-4 text-left">
+                Shortly after my arrival (a month or so), God had a job for me
+                that I absolutely love. He is teaching me how to draw closer and
+                closer to Him. I&#39;ve stayed sober/clean this whole time only
+                because He&#39;s taken the desire away. I&#39;ve found a church home
+                (Hill Country Bible Church) and Celebrate Recovery!!! He has
+                miraculously and so sweetly opened my eyes to see &amp; ears up
+                to listen for and to Him. He has blessed me with a vehicle, a
+                home, and a sisterhood of believers to guide me and direct me
+                down a narrow path with all the love you could ever imagine!!
+                Faith Home and Amy Crawford have given me a whole new lease on
+                life! THANK YOU, JESUS.
+              </p>
+            </blockquote>
+            <figcaption className="flex justify-center items-center space-x-3">
+              <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
+                <LazyLoad height={100}>
+                  <IKImage
+                    className="w-15 rounded-full mx-auto"
+                    path="/amie.png"
+                    transformation={[
+                      {
+                        height: 250,
+                        width: 250,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 480,
+                      },
+                      {
+                        height: 300,
+                        width: 300,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 768,
+                      },
+                      {
+                        height: 400,
+                        width: 400,
+                        crop: "force",
+                        quality: 80,
+                        breakpoint: 1024,
+                      },
+                    ]}
+                  />
+                </LazyLoad>
+              </IKContext>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
