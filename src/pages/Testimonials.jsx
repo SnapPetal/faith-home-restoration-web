@@ -337,10 +337,10 @@ export default function Testimonials() {
                 Shortly after my arrival (a month or so), God had a job for me
                 that I absolutely love. He is teaching me how to draw closer and
                 closer to Him. I&#39;ve stayed sober/clean this whole time only
-                because He&#39;s taken the desire away. I&#39;ve found a church home
-                (Hill Country Bible Church) and Celebrate Recovery!!! He has
-                miraculously and so sweetly opened my eyes to see &amp; ears up
-                to listen for and to Him. He has blessed me with a vehicle, a
+                because He&#39;s taken the desire away. I&#39;ve found a church
+                home (Hill Country Bible Church) and Celebrate Recovery!!! He
+                has miraculously and so sweetly opened my eyes to see &amp; ears
+                up to listen for and to Him. He has blessed me with a vehicle, a
                 home, and a sisterhood of believers to guide me and direct me
                 down a narrow path with all the love you could ever imagine!!
                 Faith Home and Amy Crawford have given me a whole new lease on
