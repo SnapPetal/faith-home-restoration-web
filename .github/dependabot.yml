@@ -1,6 +1,6 @@
 
 version: 2
-updates:
+updates:      
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -8,6 +8,11 @@ updates:
       
   - package-ecosystem: "npm"
     directory: "/.infrastructure"
+    schedule:
+      interval: "daily"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
       interval: "daily"
       
