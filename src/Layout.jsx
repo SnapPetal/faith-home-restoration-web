@@ -109,7 +109,8 @@ export default function Layout() {
       </div>
       <footer className="bg-gray-800 text-3xl text-white shadow md:flex md:items-center md:justify-between md:p-6 border-gray-200 xl:fixed inset-x-0 bottom-0 p-4">
         <span className="text-sm sm:text-center">
-          © 2023 Faith Home Restoration Inc. All Rights Reserved.
+          © {new Date().getFullYear()} Faith Home Restoration Inc. All Rights
+          Reserved.
         </span>
         <ul className="flex flex-wrap items-center mt-3 text-sm text-gray-500 sm:mt-0">
           <li>
