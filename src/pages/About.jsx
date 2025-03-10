@@ -1,4 +1,3 @@
-import { IKContext, IKImage } from "imagekitio-react";
 import React from "react";
 
 export default function About() {
@@ -20,17 +19,11 @@ export default function About() {
           society—individuals who walk in faith and the fullness of God.
         </p>
         <div className="flex flex-col md:flex-row items-start mt-8 mb-6">
-          <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
-            <IKImage
-              className="w-full md:w-48 h-auto object-cover rounded-lg md:rounded-none md:rounded-l-lg"
-              path="/amy.png"
-              transformation={[
-                {
-                  width: "200",
-                },
-              ]}
-            />
-          </IKContext>
+          <img
+            className="w-full md:w-48 h-auto object-cover rounded-lg md:rounded-none md:rounded-l-lg"
+            src="/images/amy.png"
+            alt="Amy Crawford"
+          />
           <div className="p-6 flex flex-col justify-start">
             <h5 className="text-gray-900 text-lg md:text-xl font-medium mb-2">
               House Manager/Administrator
@@ -65,9 +58,9 @@ export default function About() {
           activities and bills at Faith Home. In addition to Amy, several other
           volunteers contribute by offering prayer, mentoring, transportation,
           computer and resume assistance, lawn maintenance, and addressing the
-          women’s personal needs. Our primary objective is to provide a goal
-          plan to each woman upon arrival, guiding them toward the ability to
-          achieve it.
+          women&apos;s personal needs. Our primary objective is to provide a
+          goal plan to each woman upon arrival, guiding them toward the ability
+          to achieve it.
         </p>
         <p className="text-lg md:text-xl font-light leading-relaxed mt-6 mb-4">
           Our home represents our first leased property, rented from Moxie

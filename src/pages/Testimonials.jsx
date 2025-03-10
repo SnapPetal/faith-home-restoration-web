@@ -1,97 +1,79 @@
 import React from "react";
-import { IKContext, IKImage } from "imagekitio-react";
 import LazyLoad from "react-lazyload";
 
 export default function Testimonials() {
   return (
-    <section className="bg-gray-50 text-gray-800">
-      <div className="px-4 mx-auto text-center lg:px-6">
-        <div className="mx-auto max-w-screen-sm">
-          <h2 className="mb-4 mt-4 text-4xl tracking-tight font-extrabold bg-gray-50 text-gray-800">
+    <section className="bg-gray-50 text-gray-800 py-12">
+      <div className="px-4 mx-auto text-center max-w-6xl lg:px-6">
+        <div className="mx-auto max-w-3xl mb-12">
+          <h2 className="mb-4 text-4xl tracking-tight font-extrabold text-gray-800">
             Testimonials
           </h2>
-          <h3 className="text-lg font-semibold bg-gray-50 text-gray-800">
+          <h3 className="text-lg font-semibold text-gray-700 mb-2">
             Psalm 66:16
           </h3>
-          <p className="mb-8 lg:mb-16 text-xl bg-gray-50 text-gray-800">
-            &#34;Come and hear, all you who fear God, and I will tell what he
-            has done for my soul.&#34;
+          <p className="mb-8 text-xl text-gray-600 italic">
+            &ldquo;Come and hear, all you who fear God, and I will tell what he
+            has done for my soul.&rdquo;
           </p>
         </div>
 
-        <div className="grid mb-8 lg:mb-12 lg:grid-cols-2">
-          <figure className="flex flex-col justify-center items-center p-4 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r shadow-md rounded-lg">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-600 text-xl">
-              <p className="my-4 text-left">
+        <div className="grid gap-8 lg:grid-cols-2 mb-16">
+          {/* Testimonial 1 - Stacie */}
+          <figure className="flex flex-col justify-between h-full p-6 bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+            <blockquote className="mx-auto mb-6 text-gray-600">
+              <p className="my-4 text-left leading-relaxed">
                 I have been at Faith Home for a year and a half, and my life has
-                changed so much for the better. I&#39;ve developed a close
+                changed so much for the better. I&apos;ve developed a close
                 relationship with the Lord, more profound than I ever imagined.
                 Being at Faith Home has allowed me to truly understand what it
                 means to have people in my life who love me. The other women
                 here are like my sisters, and Amy is amazing—she radiates the
                 Lord in everything she does.
               </p>
-              <p className="my-4 text-left">
+              <p className="my-4 text-left leading-relaxed">
                 Faith Home provides numerous resources, including clothes, food,
-                financial aid, and much more. I love living here, and I&#39;m
-                incredibly grateful for this chapter in my life. I&#39;m happier
-                than I&#39;ve ever been because I have a newfound peace since
-                learning how much the Lord loves me. I never felt worthy before,
-                but I do now. This feels like my home for now, and I love
-                helping out in any way I can.
+                financial aid, and much more. I love living here, and I&apos;m
+                incredibly grateful for this chapter in my life. I&apos;m
+                happier than I&apos;ve ever been because I have a newfound peace
+                since learning how much the Lord loves me. I never felt worthy
+                before, but I do now. This feels like my home for now, and I
+                love helping out in any way I can.
               </p>
-              <p className="my-4 text-left">
+              <p className="my-4 text-left leading-relaxed">
                 I highly recommend Faith Home to anyone interested in coming
                 here. I am very, very grateful to Amy and the board for all
                 their help. The support here is beyond what I ever thought was
-                available. I can&#39;t say enough about this home.
+                available. I can&apos;t say enough about this home.
               </p>
             </blockquote>
-            <figcaption className="flex justify-center items-center space-x-3">
-              <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
-                <LazyLoad height={100}>
-                  <IKImage
-                    className="w-15 rounded-full mx-auto"
-                    path="/stacie.png"
-                    transformation={[
-                      {
-                        height: 250,
-                        width: 250,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 480,
-                      },
-                      {
-                        height: 300,
-                        width: 300,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 768,
-                      },
-                      {
-                        height: 400,
-                        width: 400,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 1024,
-                      },
-                    ]}
-                  />
-                </LazyLoad>
-              </IKContext>
+            <figcaption className="flex items-center space-x-3 mt-auto">
+              <LazyLoad height={80}>
+                <img
+                  src="/images/stacie.png"
+                  alt="Testimonial from Stacie"
+                  className="w-16 h-16 rounded-full object-cover"
+                />
+              </LazyLoad>
+              <div className="text-left">
+                <div className="font-medium text-gray-800">Stacie</div>
+                <div className="text-sm text-gray-500">Resident</div>
+              </div>
             </figcaption>
           </figure>
-          <figure className="flex flex-col justify-center items-center p-4 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r shadow-md rounded-lg">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-600 text-xl">
-              <p className="my-4 text-left">
+
+          {/* Testimonial 2 - Rachel */}
+          <figure className="flex flex-col justify-between h-full p-6 bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+            <blockquote className="mx-auto mb-6 text-gray-600">
+              <p className="my-4 text-left leading-relaxed">
                 I was in a terrible place when I came to Faith Home. It was a
                 Godsend and truly saved my life. Faith Home has allowed me to
                 draw closer to God and become the person He intended me to be.
-                I&#39;m incredibly thankful that Faith Home was here to help me
-                get my life together. I don&#39;t know what I would have done
+                I&apos;m incredibly thankful that Faith Home was here to help me
+                get my life together. I don&apos;t know what I would have done
                 without these women.
               </p>
-              <p className="my-4 text-left">
+              <p className="my-4 text-left leading-relaxed">
                 Amy is an amazing mentor, and she has taught me so many things,
                 including how to pray. I believe that God led me here, shaping
                 me into the woman He meant me to be. Faith Home has been
@@ -99,43 +81,25 @@ export default function Testimonials() {
                 profoundly grateful.
               </p>
             </blockquote>
-            <figcaption className="flex justify-center items-center space-x-3">
-              <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
-                <LazyLoad height={100}>
-                  <IKImage
-                    className="w-15 rounded-full mx-auto"
-                    path="/rachel.png"
-                    transformation={[
-                      {
-                        height: 250,
-                        width: 250,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 480,
-                      },
-                      {
-                        height: 300,
-                        width: 300,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 768,
-                      },
-                      {
-                        height: 400,
-                        width: 400,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 1024,
-                      },
-                    ]}
-                  />
-                </LazyLoad>
-              </IKContext>
+            <figcaption className="flex items-center space-x-3 mt-auto">
+              <LazyLoad height={80}>
+                <img
+                  src="/images/rachel.png"
+                  alt="Testimonial from Rachel"
+                  className="w-16 h-16 rounded-full object-cover"
+                />
+              </LazyLoad>
+              <div className="text-left">
+                <div className="font-medium text-gray-800">Rachel</div>
+                <div className="text-sm text-gray-500">Resident</div>
+              </div>
             </figcaption>
           </figure>
-          <figure className="flex flex-col justify-center items-center p-4 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r shadow-md rounded-lg">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-600 text-xl">
-              <p className="my-4 text-left">
+
+          {/* Testimonial 3 - Toni */}
+          <figure className="flex flex-col justify-between h-full p-6 bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+            <blockquote className="mx-auto mb-6 text-gray-600">
+              <p className="my-4 text-left leading-relaxed">
                 Over the last 24 years, I have been on a journey filled with
                 both ups and downs. It was during the lows in my life that I
                 reached out to God. My relationship with God was scattered at
@@ -144,7 +108,7 @@ export default function Testimonials() {
                 relationship with Christ, the devil wreaked havoc in my life,
                 which in turn scared me away from learning more about my God.
               </p>
-              <p className="my-4 text-left">
+              <p className="my-4 text-left leading-relaxed">
                 I was not equipped with the knowledge or spiritual warfare
                 abilities needed to move forward in Christ. Only through the
                 power of Jesus and my growing faith in this past year have I
@@ -153,53 +117,35 @@ export default function Testimonials() {
                 Holy Spirit.
               </p>
             </blockquote>
-            <figcaption className="flex justify-center items-center space-x-3">
-              <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
-                <LazyLoad height={100}>
-                  <IKImage
-                    className="w-15 rounded-full mx-auto"
-                    path="/toni.png"
-                    transformation={[
-                      {
-                        height: 250,
-                        width: 250,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 480,
-                      },
-                      {
-                        height: 300,
-                        width: 300,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 768,
-                      },
-                      {
-                        height: 400,
-                        width: 400,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 1024,
-                      },
-                    ]}
-                  />
-                </LazyLoad>
-              </IKContext>
+            <figcaption className="flex items-center space-x-3 mt-auto">
+              <LazyLoad height={80}>
+                <img
+                  src="/images/toni.png"
+                  alt="Testimonial from Toni"
+                  className="w-16 h-16 rounded-full object-cover"
+                />
+              </LazyLoad>
+              <div className="text-left">
+                <div className="font-medium text-gray-800">Toni</div>
+                <div className="text-sm text-gray-500">Resident</div>
+              </div>
             </figcaption>
           </figure>
-          <figure className="flex flex-col justify-center items-center p-4 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r shadow-md rounded-lg">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-600 text-xl">
-              <p className="my-4 text-left">
+
+          {/* Testimonial 4 - Kristi */}
+          <figure className="flex flex-col justify-between h-full p-6 bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+            <blockquote className="mx-auto mb-6 text-gray-600">
+              <p className="my-4 text-left leading-relaxed">
                 The Lord has profoundly transformed my life. Through Him, I now
                 have a home to find stillness, and God has blessed me with a
-                good job. I&#39;ve rebuilt relationships with family and
+                good job. I&apos;ve rebuilt relationships with family and
                 friends. I am deeply grateful to God and Faith Home for
                 providing me with this time and place to grow and become a woman
                 of integrity. Most importantly, I am thankful for my
                 relationship with Jesus Christ, my Savior. The opportunity and
                 blessing that this home is are truly unique!
               </p>
-              <p className="my-4 text-left">
+              <p className="my-4 text-left leading-relaxed">
                 Unfortunately, in my fleshly state, I had placed God on the back
                 burner. Today, He is front and center in my life. He was always
                 there – He never left. It was me who left and was running away
@@ -209,43 +155,25 @@ export default function Testimonials() {
                 With love in my heart.
               </p>
             </blockquote>
-            <figcaption className="flex justify-center items-center space-x-3">
-              <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
-                <LazyLoad height={100}>
-                  <IKImage
-                    className="w-15 rounded-full mx-auto"
-                    path="/kristi.png"
-                    transformation={[
-                      {
-                        height: 250,
-                        width: 250,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 480,
-                      },
-                      {
-                        height: 300,
-                        width: 300,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 768,
-                      },
-                      {
-                        height: 400,
-                        width: 400,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 1024,
-                      },
-                    ]}
-                  />
-                </LazyLoad>
-              </IKContext>
+            <figcaption className="flex items-center space-x-3 mt-auto">
+              <LazyLoad height={80}>
+                <img
+                  src="/images/kristi.png"
+                  alt="Testimonial from Kristi"
+                  className="w-16 h-16 rounded-full object-cover"
+                />
+              </LazyLoad>
+              <div className="text-left">
+                <div className="font-medium text-gray-800">Kristi</div>
+                <div className="text-sm text-gray-500">Resident</div>
+              </div>
             </figcaption>
           </figure>
-          <figure className="flex flex-col justify-center items-center p-4 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r shadow-md rounded-lg">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-600 text-xl">
-              <p className="my-4 text-left">
+
+          {/* Testimonial 5 - McKenna */}
+          <figure className="flex flex-col justify-between h-full p-6 bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 lg:col-span-2">
+            <blockquote className="mx-auto mb-6 text-gray-600">
+              <p className="my-4 text-left leading-relaxed">
                 I was born and raised in a Christian family here in Austin,
                 Texas, with a mom, a dad, and a little brother born just two
                 years after me. My childhood took an unexpected and tragic turn
@@ -255,7 +183,7 @@ export default function Testimonials() {
                 abused substances, disobeyed my mother, and lost faith in the
                 Lord completely.
               </p>
-              <p className="my-4 text-left">
+              <p className="my-4 text-left leading-relaxed">
                 After experiencing so much pain at such a young age and going
                 against everything I was taught growing up, I no longer believed
                 in God. At 18 years old, I found recovery, and at 19, I gave
@@ -265,10 +193,10 @@ export default function Testimonials() {
                 missed and longed for, healing a part of my inner child in pain
                 from the loss of my father.
               </p>
-              <p className="my-4 text-left">
+              <p className="my-4 text-left leading-relaxed">
                 But something always felt empty in my heart; there was a longing
                 that was always present. Over the last year, I have studied the
-                Bible, prayed, and found the Lord again. It hasn&#39;t always
+                Bible, prayed, and found the Lord again. It hasn&apos;t always
                 been an easy road, but it has always been worth it. I have
                 complete faith in the Lord regarding all aspects of my life. I
                 credit Jesus Christ not only for where I am today as a daughter,
@@ -276,7 +204,7 @@ export default function Testimonials() {
                 fulfilled. I no longer have that hole in my heart. I feel joy
                 and peace in times I once felt empty and lonely.
               </p>
-              <p className="my-4 text-left">
+              <p className="my-4 text-left leading-relaxed">
                 At the age of 22, I submitted myself to the Lord, and He has
                 provided beyond what I could have ever hoped or imagined. I have
                 infinite love and admiration for my mother, who is my best
@@ -289,43 +217,25 @@ export default function Testimonials() {
                 there.
               </p>
             </blockquote>
-            <figcaption className="flex justify-center items-center space-x-3">
-              <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
-                <LazyLoad height={100}>
-                  <IKImage
-                    className="w-15 rounded-full mx-auto"
-                    path="/mckenna.png"
-                    transformation={[
-                      {
-                        height: 250,
-                        width: 250,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 480,
-                      },
-                      {
-                        height: 300,
-                        width: 300,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 768,
-                      },
-                      {
-                        height: 400,
-                        width: 400,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 1024,
-                      },
-                    ]}
-                  />
-                </LazyLoad>
-              </IKContext>
+            <figcaption className="flex items-center space-x-3 mt-auto">
+              <LazyLoad height={80}>
+                <img
+                  src="/images/mckenna.png"
+                  alt="Testimonial from McKenna"
+                  className="w-16 h-16 rounded-full object-cover"
+                />
+              </LazyLoad>
+              <div className="text-left">
+                <div className="font-medium text-gray-800">McKenna</div>
+                <div className="text-sm text-gray-500">Resident</div>
+              </div>
             </figcaption>
           </figure>
-          <figure className="flex flex-col justify-center items-center p-4 text-center bg-gray-50 border-b border-gray-200 md:p-12 lg:border-r shadow-md rounded-lg">
-            <blockquote className="mx-auto mb-8 max-w-2xl text-gray-600 text-xl">
-              <p className="my-4 text-left">
+
+          {/* Testimonial 6 - Amie */}
+          <figure className="flex flex-col justify-between h-full p-6 bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 lg:col-span-2">
+            <blockquote className="mx-auto mb-6 text-gray-600">
+              <p className="my-4 text-left leading-relaxed">
                 I came to Faith Home on July 5, 2022. I was in rare form with no
                 way out! I packed my bags and hopped on a bus from Fort Worth. I
                 came here with absolutely no clue of what was to come. I NEEDED
@@ -333,52 +243,32 @@ export default function Testimonials() {
                 from Him. Our God has a way of bringing to our attention
                 ultimately - He is all we need!
               </p>
-              <p className="my-4 text-left">
+              <p className="my-4 text-left leading-relaxed">
                 Shortly after my arrival (a month or so), God had a job for me
                 that I absolutely love. He is teaching me how to draw closer and
-                closer to Him. I&#39;ve stayed sober/clean this whole time only
-                because He&#39;s taken the desire away. I&#39;ve found a church
-                home (Hill Country Bible Church) and Celebrate Recovery!!! He
-                has miraculously and so sweetly opened my eyes to see &amp; ears
-                up to listen for and to Him. He has blessed me with a vehicle, a
-                home, and a sisterhood of believers to guide me and direct me
-                down a narrow path with all the love you could ever imagine!!
-                Faith Home and Amy Crawford have given me a whole new lease on
-                life! THANK YOU, JESUS.
+                closer to Him. I&apos;ve stayed sober/clean this whole time only
+                because He&apos;s taken the desire away. I&apos;ve found a
+                church home (Hill Country Bible Church) and Celebrate
+                Recovery!!! He has miraculously and so sweetly opened my eyes to
+                see &amp; ears up to listen for and to Him. He has blessed me
+                with a vehicle, a home, and a sisterhood of believers to guide
+                me and direct me down a narrow path with all the love you could
+                ever imagine!! Faith Home and Amy Crawford have given me a whole
+                new lease on life! THANK YOU, JESUS.
               </p>
             </blockquote>
-            <figcaption className="flex justify-center items-center space-x-3">
-              <IKContext urlEndpoint="https://ik.imagekit.io/rtteemwtx">
-                <LazyLoad height={100}>
-                  <IKImage
-                    className="w-15 rounded-full mx-auto"
-                    path="/amie.png"
-                    transformation={[
-                      {
-                        height: 250,
-                        width: 250,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 480,
-                      },
-                      {
-                        height: 300,
-                        width: 300,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 768,
-                      },
-                      {
-                        height: 400,
-                        width: 400,
-                        crop: "force",
-                        quality: 80,
-                        breakpoint: 1024,
-                      },
-                    ]}
-                  />
-                </LazyLoad>
-              </IKContext>
+            <figcaption className="flex items-center space-x-3 mt-auto">
+              <LazyLoad height={80}>
+                <img
+                  src="/images/amie.png"
+                  alt="Testimonial from Amie"
+                  className="w-16 h-16 rounded-full object-cover"
+                />
+              </LazyLoad>
+              <div className="text-left">
+                <div className="font-medium text-gray-800">Amie</div>
+                <div className="text-sm text-gray-500">Resident</div>
+              </div>
             </figcaption>
           </figure>
         </div>
