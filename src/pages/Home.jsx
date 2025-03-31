@@ -182,14 +182,6 @@ export default function Home() {
                   <p>Learning practical skills for sustainable independence</p>
                 </div>
               </div>
-              <Button
-                as={Link}
-                to="/programs"
-                variant="primary"
-                className="mt-3"
-              >
-                Learn More About Our Programs
-              </Button>
             </Col>
           </Row>
         </Container>
