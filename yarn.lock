@@ -10181,10 +10181,10 @@ wbuf@^1.1.0, wbuf@^1.7.3:
   dependencies:
     minimalistic-assert "^1.0.0"
 
-web-vitals@5.0.0-rc.1:
-  version "5.0.0-rc.1"
-  resolved "https://registry.yarnpkg.com/web-vitals/-/web-vitals-5.0.0-rc.1.tgz#4853fb67e68080e8ec88e01ccd190267e57716d6"
-  integrity sha512-hncaVlppzQgMv9e2GIfYGD72zxvprjFvTlhsFLYaV+/8wL7+0LbUe1vOaYd+FKHZvqvbgg716gu3etBJRwGbbg==
+web-vitals@5.0.1:
+  version "5.0.1"
+  resolved "https://registry.yarnpkg.com/web-vitals/-/web-vitals-5.0.1.tgz#c8bc10e805f665f9ae468039703d5b2d0a9da22b"
+  integrity sha512-BsULPWaCKAAtNntUz0aJq1cu1wyuWmDzf4N6vYNMbYA6zzQAf2pzCYbyClf+Ui2MI54bt225AwugXIfL1W+Syg==
 
 webidl-conversions@^4.0.2:
   version "4.0.2"
