@@ -70,6 +70,11 @@ export class FaithHomeStack extends Stack {
         KLAVIYO_API_KEY_SECRET_NAME: klaviyoSecretName.valueAsString,
         KLAVIYO_BASE_URL: klaviyoBaseUrl.valueAsString,
       },
+      bundling: {
+        externalModules: ["aws-sdk"],
+        target: "node18",
+        platform: "node",
+      },
     });
 
     klaviyoSecret.grantRead(webhookFn);
