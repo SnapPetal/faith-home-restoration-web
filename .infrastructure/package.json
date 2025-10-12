@@ -8,7 +8,8 @@
     "cdk": "cdk",
     "compile": "tsc",
     "lint": "prettier . --check",
-    "fix": "prettier . --write"
+    "fix": "prettier . --write",
+    "lambda:aplos:local": "node scripts/run-aplos-to-klaviyo-local.js"
   },
   "devDependencies": {
     "@types/jest": "30.0.0",
@@ -25,6 +26,8 @@
     "@aws-sdk/client-secrets-manager": "^3.645.0",
     "aws-cdk-lib": "2.219.0",
     "cdk-simplewebsite-deploy": "2.1.2",
-    "constructs": "10.4.2"
+    "constructs": "10.4.2",
+    "klaviyo-api": "^19.0.0",
+    "dotenv": "^16.4.5"
   }
 }

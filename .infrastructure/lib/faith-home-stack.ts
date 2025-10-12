@@ -1,9 +1,4 @@
-import {
-  Stack,
-  StackProps,
-  CfnParameter,
-  Duration,
-} from "aws-cdk-lib";
+import { Stack, StackProps, CfnParameter, Duration } from "aws-cdk-lib";
 import * as route53 from "aws-cdk-lib/aws-route53";
 import { Construct } from "constructs";
 import { CreateCloudfrontSite } from "cdk-simplewebsite-deploy";
@@ -53,19 +48,47 @@ export class FaithHomeStack extends Stack {
       default: "https://a.klaviyo.com",
     });
 
-    // Parameters for Aplos integration
-    const aplosSecretName = new CfnParameter(this, "AplosApiKeySecretName", {
+    // Parameters for Aplos integration (public-key auth)
+    const aplosClientId = new CfnParameter(this, "AplosClientId", {
       type: "String",
-      description:
-        "Name of the Secrets Manager secret holding the Aplos API key/token (raw string or JSON with APLOS_API_KEY).",
-      default: "AplosApiKey",
+      description: "Aplos API Client ID for requesting access tokens.",
+      default: "",
     });
+
+    const aplosPrivateKeySecretName = new CfnParameter(
+      this,
+      "AplosPrivateKeySecretName",
+      {
+        type: "String",
+        description:
+          "Name of the Secrets Manager secret containing the PEM-encoded private key used to decrypt Aplos access tokens (raw string or JSON with PRIVATE_KEY/APLOS_PRIVATE_KEY).",
+        default: "AplosPrivateKey",
+      },
+    );
 
     const aplosBaseUrl = new CfnParameter(this, "AplosBaseUrl", {
       type: "String",
-      description: "Base URL for Aplos API.",
+      description: "Base URL for Aplos data API.",
       default: "https://api.aplos.com",
     });
+
+    const aplosAuthBaseUrl = new CfnParameter(this, "AplosAuthBaseUrl", {
+      type: "String",
+      description:
+        "Base URL for Aplos auth API (used to retrieve encrypted access tokens).",
+      default: "https://app.aplos.com",
+    });
+
+    const aplosAccessTokenParamName = new CfnParameter(
+      this,
+      "AplosAccessTokenParamName",
+      {
+        type: "String",
+        description:
+          "Query parameter name to include the decrypted access token on Aplos API requests.",
+        default: "access_token",
+      },
+    );
 
     // Import secret references and grant read to Lambda
     const klaviyoSecret = secretsmanager.Secret.fromSecretNameV2(
@@ -74,10 +97,10 @@ export class FaithHomeStack extends Stack {
       klaviyoSecretName.valueAsString,
     );
 
-    const aplosSecret = secretsmanager.Secret.fromSecretNameV2(
+    const aplosPrivateKeySecret = secretsmanager.Secret.fromSecretNameV2(
       this,
-      "AplosSecret",
-      aplosSecretName.valueAsString,
+      "AplosPrivateKeySecret",
+      aplosPrivateKeySecretName.valueAsString,
     );
 
     // Scheduled Lambda to fetch from Aplos and create a Klaviyo event
@@ -85,29 +108,44 @@ export class FaithHomeStack extends Stack {
       this,
       "AplosToKlaviyoFunction",
       {
-        entry: path.join(__dirname, "../lambda/aplos-to-klaviyo.ts"),
+        entry: path.join(__dirname, "../lambda/aplos-to-klaviyo.js"),
         handler: "handler",
-        runtime: Runtime.NODEJS_18_X,
+        runtime: Runtime.NODEJS_22_X,
         timeout: Duration.seconds(30),
         environment: {
           KLAVIYO_API_KEY_SECRET_NAME: klaviyoSecretName.valueAsString,
           KLAVIYO_BASE_URL: klaviyoBaseUrl.valueAsString,
-          APLOS_API_KEY_SECRET_NAME: aplosSecretName.valueAsString,
+
+          // Aplos public-key auth
+          APLOS_CLIENT_ID: aplosClientId.valueAsString,
+          APLOS_PRIVATE_KEY_SECRET_NAME:
+            aplosPrivateKeySecretName.valueAsString,
+          APLOS_AUTH_BASE_URL: aplosAuthBaseUrl.valueAsString,
+
+          // Data API base and endpoint
           APLOS_BASE_URL: aplosBaseUrl.valueAsString,
-          // Optional overrides
-          APLOS_ENDPOINT: "/api/v1/donations",
-          APLOS_AUTH_SCHEME: "Bearer",
+          APLOS_ENDPOINT: "/api/v1/contributions",
+          APLOS_ACCOUNT_ID: new CfnParameter(this, "AplosAccountId", {
+            type: "String",
+            description:
+              "Optional Aplos account (organization) ID to include in requests.",
+            default: "",
+          }).valueAsString,
+
+          // How to pass the token to data API
+          APLOS_ACCESS_TOKEN_PARAM_NAME:
+            aplosAccessTokenParamName.valueAsString,
         },
         bundling: {
           externalModules: ["aws-sdk"],
-          target: "node18",
+          target: "node22",
           platform: "node",
         },
       },
     );
 
     klaviyoSecret.grantRead(aplosToKlaviyoFn);
-    aplosSecret.grantRead(aplosToKlaviyoFn);
+    aplosPrivateKeySecret.grantRead(aplosToKlaviyoFn);
 
     // EventBridge rule to run once per day
     const dailyRule = new events.Rule(this, "DailyAplosSyncRule", {
