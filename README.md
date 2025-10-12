@@ -80,20 +80,21 @@ This repository contains the React web app and an AWS CDK infrastructure project
 
 The default CRA documentation follows below. For infrastructure instructions, see the next section.
 
-## Infrastructure: CDK for Klaviyo Webhook
+## Infrastructure: CDK for Daily Aplos → Klaviyo Sync (EventBridge + Lambda)
 
-A new API Gateway REST API with a POST /klaviyo-webhook route is provided. It invokes a Node.js (Node 18) Lambda that forwards the incoming JSON payload to the Klaviyo API. The Lambda pulls the Klaviyo API key from AWS Secrets Manager at runtime.
+This project provisions a scheduled job (EventBridge Rule) that triggers a Node.js (Node 18) Lambda once per day. The Lambda reads from the Aplos API and posts a Klaviyo event via the Klaviyo API. Both API keys are stored securely in AWS Secrets Manager.
 
 What it does
 
-- Accepts POST JSON at /klaviyo-webhook
-- Reads the Klaviyo API key from Secrets Manager (secret name is configurable)
-- Forwards the payload to Klaviyo (default endpoint /api/events/). You can override the endpoint by including an `endpoint` field in the request body and the actual request body in `payload`.
+- Triggers once per day using Amazon EventBridge (rate(1 day))
+- Reads Aplos and Klaviyo API keys from Secrets Manager (secret names are configurable)
+- Calls an Aplos endpoint (configurable) to fetch data
+- Posts a minimal Klaviyo Event (JSON:API format) using the Klaviyo Events API
 
-Security notes
+Notes and security
 
-- Do not hardcode your Klaviyo API key. Store it in Secrets Manager.
-- Consider adding an API key, JWT, or a signature mechanism on the API Gateway to restrict who can call your webhook.
+- Do not hardcode your API keys. Store them in Secrets Manager.
+- You can adjust the Aplos endpoint, auth scheme, and event mapping later if needed.
 
 ### Prerequisites
 
@@ -101,21 +102,19 @@ Security notes
 - Node.js 18+
 - AWS CDK installed (npx cdk or npm i -g aws-cdk)
 
-### Configure the secret
+### Configure the secrets
 
-Create an AWS Secrets Manager secret that contains your Klaviyo API key. You can store it as a raw string or JSON.
+Create AWS Secrets Manager secrets that contain your API keys. Each secret can be a raw string or JSON.
 
-Option A: Raw string value
-
+Klaviyo secret (one of):
 - Name: KlaviyoApiKey (default expected by the stack)
-- Secret value (plain text): YOUR_KLAVIYO_API_KEY
+  - Plain text value: YOUR_KLAVIYO_API_KEY
+  - or JSON value: { "KLAVIYO_API_KEY": "YOUR_KLAVIYO_API_KEY" }
 
-Option B: JSON value
-
-- Name: KlaviyoApiKey
-- Secret value (JSON): { "KLAVIYO_API_KEY": "YOUR_KLAVIYO_API_KEY" }
-
-If you use a different secret name, pass it via the CDK parameter KlaviyoApiKeySecretName.
+Aplos secret (one of):
+- Name: AplosApiKey (default expected by the stack)
+  - Plain text value: YOUR_APLOS_API_KEY_OR_TOKEN
+  - or JSON value: { "APLOS_API_KEY": "YOUR_APLOS_API_KEY_OR_TOKEN" }
 
 ### Deploy
 
@@ -138,33 +137,14 @@ Parameters
 
 - KlaviyoApiKeySecretName (default: KlaviyoApiKey)
 - KlaviyoBaseUrl (default: https://a.klaviyo.com)
+- AplosApiKeySecretName (default: AplosApiKey)
+- AplosBaseUrl (default: https://api.aplos.com)
 
-Outputs
+Environment variables (pre-configured in the stack, can be overridden in code):
+- APLOS_ENDPOINT (default: /api/v1/donations)
+- APLOS_AUTH_SCHEME (default: Bearer)
 
-- KlaviyoWebhookUrl: The full URL for the POST endpoint, e.g., https://xxxx.execute-api.us-east-1.amazonaws.com/prod/klaviyo-webhook
-
-### Testing the webhook
-
-Send a POST request:
-
-curl -X POST "https://<api-id>.execute-api.us-east-1.amazonaws.com/prod/klaviyo-webhook" \
- -H "Content-Type: application/json" \
- -d '{
-"endpoint": "/api/events/",
-"payload": {
-"data": {
-"type": "event",
-"attributes": {
-"metric": {"data": {"type": "metric", "attributes": {"name": "Test Event"}}},
-"profile": {"data": {"type": "profile", "attributes": {"email": "test@example.com"}}},
-"properties": {"source": "webhook"},
-"time": 1731091200
-}
-}
-}
-}'
-
-You may adjust the payload according to the Klaviyo API you are calling.
+There is no API Gateway exposed for this workflow. The job runs automatically on the defined schedule.
 
 ---
 

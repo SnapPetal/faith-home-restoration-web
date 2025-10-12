@@ -1,5 +1,4 @@
 import {
-  CfnOutput,
   Stack,
   StackProps,
   CfnParameter,
@@ -9,10 +8,11 @@ import * as route53 from "aws-cdk-lib/aws-route53";
 import { Construct } from "constructs";
 import { CreateCloudfrontSite } from "cdk-simplewebsite-deploy";
 import { HttpsRedirect } from "aws-cdk-lib/aws-route53-patterns";
-import * as apigw from "aws-cdk-lib/aws-apigateway";
 import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
 import { Runtime } from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
+import * as events from "aws-cdk-lib/aws-events";
+import * as targets from "aws-cdk-lib/aws-events-targets";
 import * as path from "path";
 
 export class FaithHomeStack extends Stack {
@@ -53,53 +53,66 @@ export class FaithHomeStack extends Stack {
       default: "https://a.klaviyo.com",
     });
 
-    // Import the secret reference and grant read to Lambda
+    // Parameters for Aplos integration
+    const aplosSecretName = new CfnParameter(this, "AplosApiKeySecretName", {
+      type: "String",
+      description:
+        "Name of the Secrets Manager secret holding the Aplos API key/token (raw string or JSON with APLOS_API_KEY).",
+      default: "AplosApiKey",
+    });
+
+    const aplosBaseUrl = new CfnParameter(this, "AplosBaseUrl", {
+      type: "String",
+      description: "Base URL for Aplos API.",
+      default: "https://api.aplos.com",
+    });
+
+    // Import secret references and grant read to Lambda
     const klaviyoSecret = secretsmanager.Secret.fromSecretNameV2(
       this,
       "KlaviyoSecret",
       klaviyoSecretName.valueAsString,
     );
 
-    // Lambda to forward webhook calls to Klaviyo
-    const webhookFn = new NodejsFunction(this, "KlaviyoWebhookFunction", {
-      entry: path.join(__dirname, "../lambda/klaviyo-webhook.ts"),
-      handler: "handler",
-      runtime: Runtime.NODEJS_18_X,
-      timeout: Duration.seconds(10),
-      environment: {
-        KLAVIYO_API_KEY_SECRET_NAME: klaviyoSecretName.valueAsString,
-        KLAVIYO_BASE_URL: klaviyoBaseUrl.valueAsString,
-      },
-      bundling: {
-        externalModules: ["aws-sdk"],
-        target: "node18",
-        platform: "node",
-      },
-    });
-
-    klaviyoSecret.grantRead(webhookFn);
-
-    // API Gateway REST API with POST /klaviyo-webhook
-    const api = new apigw.RestApi(this, "WebhookApi", {
-      restApiName: "FaithHomeWebhookApi",
-      defaultCorsPreflightOptions: {
-        allowOrigins: apigw.Cors.ALL_ORIGINS,
-        allowMethods: ["OPTIONS", "POST"],
-        allowHeaders: ["Content-Type", "Authorization"],
-      },
-      deployOptions: {
-        stageName: "prod",
-      },
-    });
-
-    const resource = api.root.addResource("klaviyo-webhook");
-    resource.addMethod(
-      "POST",
-      new apigw.LambdaIntegration(webhookFn, { proxy: true }),
+    const aplosSecret = secretsmanager.Secret.fromSecretNameV2(
+      this,
+      "AplosSecret",
+      aplosSecretName.valueAsString,
     );
 
-    new CfnOutput(this, "KlaviyoWebhookUrl", {
-      value: api.urlForPath("/klaviyo-webhook"),
+    // Scheduled Lambda to fetch from Aplos and create a Klaviyo event
+    const aplosToKlaviyoFn = new NodejsFunction(
+      this,
+      "AplosToKlaviyoFunction",
+      {
+        entry: path.join(__dirname, "../lambda/aplos-to-klaviyo.ts"),
+        handler: "handler",
+        runtime: Runtime.NODEJS_18_X,
+        timeout: Duration.seconds(30),
+        environment: {
+          KLAVIYO_API_KEY_SECRET_NAME: klaviyoSecretName.valueAsString,
+          KLAVIYO_BASE_URL: klaviyoBaseUrl.valueAsString,
+          APLOS_API_KEY_SECRET_NAME: aplosSecretName.valueAsString,
+          APLOS_BASE_URL: aplosBaseUrl.valueAsString,
+          // Optional overrides
+          APLOS_ENDPOINT: "/api/v1/donations",
+          APLOS_AUTH_SCHEME: "Bearer",
+        },
+        bundling: {
+          externalModules: ["aws-sdk"],
+          target: "node18",
+          platform: "node",
+        },
+      },
+    );
+
+    klaviyoSecret.grantRead(aplosToKlaviyoFn);
+    aplosSecret.grantRead(aplosToKlaviyoFn);
+
+    // EventBridge rule to run once per day
+    const dailyRule = new events.Rule(this, "DailyAplosSyncRule", {
+      schedule: events.Schedule.rate(Duration.days(1)),
     });
+    dailyRule.addTarget(new targets.LambdaFunction(aplosToKlaviyoFn));
   }
 }
