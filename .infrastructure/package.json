@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-secrets-manager": "^3.645.0",
-    "aws-cdk-lib": "2.219.0",
+    "aws-cdk-lib": "2.220.0",
     "cdk-simplewebsite-deploy": "2.1.2",
     "constructs": "10.4.2",
     "klaviyo-api": "^19.0.0",
