@@ -3120,10 +3120,10 @@ jsonschema@~1.4.1:
   resolved "https://registry.yarnpkg.com/jsonschema/-/jsonschema-1.4.1.tgz#cc4c3f0077fb4542982973d8a083b6b34f482dab"
   integrity sha512-S6cATIPVv1z0IlxdN+zUk5EPjkGCdnhN4wVSBlvoUO1tOLJootbo9CquNJmbIh4yikWHiUedhRYrNPn1arpEmQ==
 
-klaviyo-api@^19.0.0:
-  version "19.0.2"
-  resolved "https://registry.yarnpkg.com/klaviyo-api/-/klaviyo-api-19.0.2.tgz#2e492415b4eea256f6efbeaf4d19f56a590b9228"
-  integrity sha512-ivoDYHj8Fg9f8ncXSZ1IJ4ao6GMMucntTX1UMIgF8gCTrreliIilZ8wp623LBGtcrTHiCqRv4lih3vbNRymLHQ==
+klaviyo-api@^20.0.0:
+  version "20.0.0"
+  resolved "https://registry.yarnpkg.com/klaviyo-api/-/klaviyo-api-20.0.0.tgz#c6c11e9c4bbd47e92cc3c2b6973ffd68ae05c7b7"
+  integrity sha512-z9LGzZjVKXqxYCOLHxu4uNQZY09GZUTe3FxkLhLkCuUyx8O7CyjEJmAbqVhzJqUsNqXw2muWQAqhI9ck0DY6dw==
   dependencies:
     axios "^1.7.7"
     form-data "^4.0.0"

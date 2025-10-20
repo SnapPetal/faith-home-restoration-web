@@ -28,6 +28,6 @@
     "cdk-simplewebsite-deploy": "2.1.2",
     "constructs": "10.4.2",
     "dotenv": "^17.2.3",
-    "klaviyo-api": "^19.0.0"
+    "klaviyo-api": "^20.0.0"
   }
 }
