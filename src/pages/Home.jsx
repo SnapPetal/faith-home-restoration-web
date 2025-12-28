@@ -1,6 +1,7 @@
 import React from "react";
 import { Container, Row, Col, Card, Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
+import FacebookFeed from "../components/FacebookFeed";
 
 export default function Home() {
   return (
@@ -32,7 +33,7 @@ export default function Home() {
                 <p className="lead fs-4 mb-5">
                   Rebuilding lives through Christ-centered recovery and hope
                 </p>
-                <div className="d-flex justify-content-center gap-3">
+                <div className="d-flex justify-content-center gap-3 flex-wrap">
                   <Button
                     as={Link}
                     to="/about"
@@ -251,6 +252,51 @@ export default function Home() {
               <Button as={Link} to="/testimonials" variant="primary">
                 Read More Testimonials
               </Button>
+            </Col>
+          </Row>
+        </Container>
+      </section>
+
+      {/* Facebook Feed Section */}
+      <section className="bg-light py-5">
+        <Container>
+          <Row className="justify-content-center mb-4">
+            <Col md={8} className="text-center">
+              <h2 className="fw-bold mb-3">Stay Connected</h2>
+              <p className="lead mb-4">
+                Follow us on Facebook and Instagram for daily inspiration,
+                updates, and prayer requests
+              </p>
+              <div className="d-flex justify-content-center gap-3 mb-4">
+                <Button
+                  href="https://www.facebook.com/faithhomerestoration/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="primary"
+                  size="lg"
+                  className="d-flex align-items-center gap-2"
+                >
+                  <i className="bi bi-facebook fs-5"></i>
+                  <span>Follow on Facebook</span>
+                </Button>
+                <Button
+                  href="https://www.instagram.com/faithhomerestoration/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="danger"
+                  size="lg"
+                  className="d-flex align-items-center gap-2"
+                  style={{ backgroundColor: "#E1306C", borderColor: "#E1306C" }}
+                >
+                  <i className="bi bi-instagram fs-5"></i>
+                  <span>Follow on Instagram</span>
+                </Button>
+              </div>
+            </Col>
+          </Row>
+          <Row className="justify-content-center">
+            <Col lg={10} xl={8}>
+              <FacebookFeed width={500} height={600} />
             </Col>
           </Row>
         </Container>

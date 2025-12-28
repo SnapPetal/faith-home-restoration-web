@@ -26,7 +26,7 @@ export default function Layout() {
           </Navbar.Brand>
           <Navbar.Toggle
             aria-controls="basic-navbar-nav"
-            onClick={() => setExpanded(expanded ? false : true)}
+            onClick={() => setExpanded(!expanded)}
           />
           <Navbar.Collapse id="basic-navbar-nav">
             <Nav className="ms-auto">
@@ -100,10 +100,10 @@ export default function Layout() {
                 </li>
                 <li className="list-inline-item">
                   <a
-                    href="https://www.youtube.com/channel/UCbOxN5LJ8-Pfw6FQHf5iG_A"
+                    href="https://www.instagram.com/faithhomerestoration/"
                     className="text-light me-3 text-decoration-none social-link"
                   >
-                    <i className="bi bi-youtube me-1"></i> YouTube
+                    <i className="bi bi-instagram me-1"></i> Instagram
                   </a>
                 </li>
                 <li className="list-inline-item">

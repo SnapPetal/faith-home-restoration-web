@@ -110,25 +110,29 @@ Notes and security
 Important: The CDK stack does not create these Secrets Manager secrets. You must create them yourself (or supply different names via stack parameters). Each secret can be a raw string or a small JSON object.
 
 Klaviyo secret (one of):
+
 - Name: KlaviyoApiKey (default expected by the stack)
   - Plain text value: YOUR_KLAVIYO_API_KEY
   - or JSON value: { "KLAVIYO_API_KEY": "YOUR_KLAVIYO_API_KEY" }
 
 Aplos private key secret (one of):
+
 - Name: AplosPrivateKey (default expected by the stack)
   - Plain text value: -----BEGIN PRIVATE KEY-----\n...PEM CONTENT...\n-----END PRIVATE KEY-----
   - or JSON value (recommended):
     {
-      "PRIVATE_KEY": "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----",
-      "aplos-account-id": "YOUR_ACCOUNT_ID"
+    "PRIVATE_KEY": "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----",
+    "aplos-account-id": "YOUR_ACCOUNT_ID"
     }
 
 Notes:
+
 - The Lambda will prefer the aplos-account-id from this secret (JSON field names tried: APLOS_ACCOUNT_ID, aplos-account-id, ACCOUNT_ID, ACCOUNTID). If not present, it falls back to the APLOS_ACCOUNT_ID environment variable.
 
 You will also need your Aplos Client ID (a stack parameter). The Lambda will request an encrypted access token using this client ID and decrypt it with your private key.
 
 Tip: You can create these via the AWS Console (Secrets Manager) or CLI, for example:
+
 - aws secretsmanager create-secret --name KlaviyoApiKey --secret-string 'YOUR_KLAVIYO_API_KEY'
 - aws secretsmanager create-secret --name AplosPrivateKey --secret-string '{"PRIVATE_KEY":"-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"}'
 
@@ -137,10 +141,12 @@ Tip: You can create these via the AWS Console (Secrets Manager) or CLI, for exam
 You can run the scheduled Lambda locally without deploying to AWS. This is useful for verifying your Aplos auth flow and Klaviyo event calls.
 
 Prerequisites:
+
 - Node.js 22+
 - From the repo root: `cd .infrastructure && yarn install`
 
 Provide credentials via environment variables to bypass Secrets Manager during local runs:
+
 - KLAVIYO_API_KEY: your Klaviyo Private API key (for the official SDK)
 - APLOS_CLIENT_ID: your Aplos client ID
 - APLOS_PRIVATE_KEY_PEM: your PEM-encoded private key (used to decrypt the Aplos token)
@@ -188,6 +194,7 @@ Parameters
 - AplosAccessTokenParamName (default: access_token)
 
 Environment variables (pre-configured in the stack, can be overridden in code):
+
 - APLOS_ENDPOINT (default: /api/v1/contributions)
 - APLOS_ACCESS_TOKEN_PARAM_NAME (default: access_token)
 

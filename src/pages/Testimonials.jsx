@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import LazyLoad from "react-lazyload";
 import { Container, Row, Col, Card } from "react-bootstrap";
+import FacebookShareButton from "../components/FacebookShareButton";
 
 // Categories for filtering testimonials
 const CATEGORIES = {
@@ -170,52 +171,62 @@ export default function Testimonials() {
                             />
                           ))}
                         </blockquote>
-                        <div className="mt-auto d-flex align-items-center">
-                          {testimonial.image ? (
-                            <LazyLoad height={80}>
-                              <img
-                                src={testimonial.image}
-                                alt={`Testimonial from ${testimonial.name}`}
-                                className="rounded-circle me-3"
+                        <div className="mt-auto">
+                          <div className="d-flex align-items-center mb-3">
+                            {testimonial.image ? (
+                              <LazyLoad height={80}>
+                                <img
+                                  src={testimonial.image}
+                                  alt={`Testimonial from ${testimonial.name}`}
+                                  className="rounded-circle me-3"
+                                  style={{
+                                    width: "64px",
+                                    height: "64px",
+                                    objectFit: "cover",
+                                  }}
+                                />
+                              </LazyLoad>
+                            ) : (
+                              <div
+                                className="d-flex align-items-center justify-content-center rounded-circle me-3 bg-primary text-white"
                                 style={{
                                   width: "64px",
                                   height: "64px",
-                                  objectFit: "cover",
+                                  fontSize: "1.5rem",
+                                  fontWeight: "bold",
                                 }}
-                              />
-                            </LazyLoad>
-                          ) : (
-                            <div
-                              className="d-flex align-items-center justify-content-center rounded-circle me-3 bg-primary text-white"
-                              style={{
-                                width: "64px",
-                                height: "64px",
-                                fontSize: "1.5rem",
-                                fontWeight: "bold",
-                              }}
-                            >
-                              {testimonial.name
-                                .split(" ")
-                                .map((n) => n[0])
-                                .join("")}
-                            </div>
-                          )}
-                          <div className="text-start">
-                            <div className="fw-bold">{testimonial.name}</div>
-                            <div className="text-secondary small">
-                              {testimonial.role}
-                            </div>
-                            <div className="mt-2">
-                              {testimonial.categories.map((cat) => (
-                                <span
-                                  key={cat}
-                                  className="badge bg-light text-primary me-1 mb-1"
-                                >
-                                  {CATEGORIES[cat]}
-                                </span>
-                              ))}
+                              >
+                                {testimonial.name
+                                  .split(" ")
+                                  .map((n) => n[0])
+                                  .join("")}
+                              </div>
+                            )}
+                            <div className="text-start">
+                              <div className="fw-bold">{testimonial.name}</div>
+                              <div className="text-secondary small">
+                                {testimonial.role}
+                              </div>
+                              <div className="mt-2">
+                                {testimonial.categories.map((cat) => (
+                                  <span
+                                    key={cat}
+                                    className="badge bg-light text-primary me-1 mb-1"
+                                  >
+                                    {CATEGORIES[cat]}
+                                  </span>
+                                ))}
+                              </div>
                             </div>
                           </div>
+                          <FacebookShareButton
+                            url="https://www.faithhomerestoration.org/testimonials"
+                            quote={`"${testimonial.content[0].substring(0, 200)}..." - ${testimonial.name}, Faith Home Restoration`}
+                            hashtag="#FaithHomeRestoration"
+                            size="sm"
+                            variant="outline-primary"
+                            className="w-100"
+                          />
                         </div>
                       </Card.Body>
                     </Card>
