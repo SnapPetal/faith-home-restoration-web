@@ -1,5 +1,6 @@
 import React from "react";
 import { Container, Row, Col, Card, Button } from "react-bootstrap";
+import { Link } from "react-router-dom";
 import LazyLoad from "react-lazyload";
 
 export default function About() {
@@ -58,7 +59,7 @@ export default function About() {
             <Col lg={4} className="d-none d-lg-block">
               <LazyLoad height={300}>
                 <img
-                  src="/images/faith-home-building.jpg"
+                  src="/images/house.jpg"
                   alt="Faith Home Building"
                   className="img-fluid rounded shadow-sm"
                   onError={(e) => {
@@ -243,10 +244,15 @@ export default function About() {
             Your support helps us provide a safe home and restoration for women
             in need.
           </p>
-          <Button variant="secondary" className="me-3">
+          <Button as={Link} to="/donate" variant="secondary" className="me-3">
             Donate Now
           </Button>
-          <Button variant="outline-secondary">Volunteer</Button>
+          <Button
+            href="mailto:board@faithhomerestoration.org?subject=Volunteer Inquiry"
+            variant="outline-secondary"
+          >
+            Volunteer
+          </Button>
         </Container>
       </section>
     </div>

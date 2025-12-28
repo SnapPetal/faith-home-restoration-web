@@ -1,16 +1,91 @@
 version: 2
 updates:
+  # Frontend dependencies
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "frontend"
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # Group React packages together
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "react-router-dom"
+          - "react-bootstrap"
+          - "react-*"
+      # Group testing libraries
+      testing:
+        patterns:
+          - "@testing-library/*"
+          - "jest"
+          - "jest-*"
+      # Group Bootstrap/styling packages
+      styling:
+        patterns:
+          - "bootstrap"
+          - "bootstrap-icons"
+      # Group build tools
+      build-tools:
+        patterns:
+          - "react-scripts"
+          - "web-vitals"
+      # Group minor and patch updates for non-critical packages
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+        exclude-patterns:
+          - "react"
+          - "react-dom"
+          - "react-router-dom"
+    ignore:
+      # Don't update these packages automatically
+      - dependency-name: "react-scripts"
+        update-types: ["version-update:semver-major"]
 
+  # Infrastructure dependencies
   - package-ecosystem: "npm"
     directory: "/.infrastructure"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "infrastructure"
+    commit-message:
+      prefix: "chore(infra)"
+    groups:
+      # Group AWS CDK packages
+      aws-cdk:
+        patterns:
+          - "aws-cdk"
+          - "aws-cdk-lib"
+          - "@aws-cdk/*"
+          - "cdk-*"
+      # Group minor and patch updates
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
 
+  # GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "chore(ci)"
