@@ -41,7 +41,7 @@ function FacebookFeed({ width = 1000, height = 800 }) {
         data-width={width}
         data-height={height}
         data-small-header="false"
-        data-adapt-container-width="true"
+        data-adapt-container-width="false"
         data-hide-cover="false"
         data-show-facepile="true"
       >
