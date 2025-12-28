@@ -5,7 +5,7 @@ import PropTypes from "prop-types";
  * FacebookFeed Component
  * Embeds the Faith Home Restoration Facebook page feed with like/follow button
  */
-function FacebookFeed({ width = 500, height = 600 }) {
+function FacebookFeed({ width = 1000, height = 800 }) {
   useEffect(() => {
     // Load Facebook SDK
     if (window.FB) {

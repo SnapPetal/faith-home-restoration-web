@@ -296,7 +296,7 @@ export default function Home() {
           </Row>
           <Row className="justify-content-center">
             <Col lg={10} xl={8}>
-              <FacebookFeed width={500} height={600} />
+              <FacebookFeed width={1000} height={800} />
             </Col>
           </Row>
         </Container>
