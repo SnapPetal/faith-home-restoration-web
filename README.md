@@ -1,84 +1,82 @@
-# Getting Started with Create React App
+# Faith Home Restoration
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
-
-## Available Scripts
-
-In the project directory, you can run:
-
-### `yarn start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `yarn test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `yarn build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `yarn eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `yarn build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
-
-# FaithHomeWeb
+Website for Faith Home Restoration - a Christ-centered recovery program providing a safe, structured environment for women seeking freedom from substance abuse.
 
 This repository contains the React web app and an AWS CDK infrastructure project used to host the site and expose a webhook for Klaviyo.
 
 - App: React (Create React App) in the root
 - Infrastructure: .infrastructure (AWS CDK v2, TypeScript)
 
-## Web App (CRA)
+## About the Organization
 
-The default CRA documentation follows below. For infrastructure instructions, see the next section.
+Faith Home Restoration was established in August 2013, providing a safe, Christ-centered home for women seeking recovery from substance abuse. The organization offers:
+
+- Structured recovery programs with spiritual guidance
+- Bible study and prayer support
+- Life skills development and job readiness training
+- Supportive community living environment
+- Volunteer mentoring and practical assistance
+
+## Website Features
+
+This React-based website includes:
+
+- **Home Page**: Mission overview, program highlights, and testimonials
+- **About Page**: Organization history, leadership, and vision
+- **Testimonials**: Stories of lives transformed through the program
+- **Donate Page**: Information for supporters and donors
+- **Social Media Integration**: Facebook and Instagram feed integration
+
+### Technology Stack
+
+- React 19
+- React Router for navigation
+- React Bootstrap for UI components
+- Bootstrap Icons
+- React Lazyload for performance optimization
+
+## Development
+
+### Prerequisites
+
+- Node.js 22+
+- Yarn package manager
+
+### Getting Started
+
+Install dependencies:
+
+```bash
+yarn install
+```
+
+### Available Scripts
+
+#### `yarn start`
+
+Runs the app in development mode. Open [http://localhost:3000](http://localhost:3000) to view it in your browser. The page will reload when you make changes.
+
+#### `yarn build`
+
+Builds the app for production to the `build` folder. The build is optimized and minified for deployment.
+
+#### `yarn test`
+
+Launches the test runner in interactive watch mode.
+
+#### `yarn lint`
+
+Runs ESLint to check for code quality issues.
+
+#### `yarn lint:fix`
+
+Runs ESLint and automatically fixes fixable issues.
+
+#### `yarn format`
+
+Formats code using Prettier.
+
+---
 
 ## Infrastructure: CDK for Daily Aplos → Klaviyo Sync (EventBridge + Lambda)
 
@@ -204,73 +202,30 @@ There is no API Gateway exposed for this workflow. The job runs automatically on
 
 ---
 
-# Getting Started with Create React App
+## Project Structure
+
+```
+FaithHomeWeb/
+├── public/               # Static assets
+├── src/
+│   ├── components/      # Reusable React components
+│   ├── pages/           # Page components (Home, About, Donate, etc.)
+│   ├── App.jsx          # Main application component
+│   ├── Layout.jsx       # Layout wrapper component
+│   └── index.jsx        # Application entry point
+├── .infrastructure/     # AWS CDK infrastructure code
+└── build/              # Production build output (generated)
+```
+
+## Contact
+
+For more information about Faith Home Restoration:
+
+- Website: [faithhomerestoration.org](https://faithhomerestoration.org)
+- Facebook: [@faithhomerestoration](https://www.facebook.com/faithhomerestoration/)
+- Instagram: [@faithhomerestoration](https://www.instagram.com/faithhomerestoration/)
+- Email: amycrawford@faithhomerestoration.org
+
+## License
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
-
-## Available Scripts
-
-In the project directory, you can run:
-
-### `yarn start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `yarn test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `yarn build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `yarn eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `yarn build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
