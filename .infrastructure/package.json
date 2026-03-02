@@ -1,6 +1,9 @@
 {
   "name": "faith-home",
   "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "AWS CDK infrastructure for Faith Home Restoration website",
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w",
@@ -8,12 +11,15 @@
     "cdk": "cdk",
     "compile": "tsc",
     "lint": "prettier . --check",
-    "fix": "prettier . --write"
+    "fix": "prettier . --write",
+    "deploy": "yarn build && cdk deploy --require-approval never",
+    "synth": "cdk synth",
+    "diff": "cdk diff"
   },
   "devDependencies": {
     "@types/jest": "30.0.0",
-    "@types/node": "25.3.0",
-    "aws-cdk": "2.1106.1",
+    "@types/node": "25.3.3",
+    "aws-cdk": "2.1108.0",
     "esbuild": "0.27.3",
     "jest": "30.2.0",
     "prettier": "3.8.1",
@@ -22,7 +28,7 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
-    "aws-cdk-lib": "2.238.0",
+    "aws-cdk-lib": "2.240.0",
     "cdk-simplewebsite-deploy": "2.1.9",
     "constructs": "10.5.1"
   }
