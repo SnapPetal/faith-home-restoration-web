@@ -1,5 +1,6 @@
 import React from "react";
 import { Container, Row, Col, Card, Button, ListGroup } from "react-bootstrap";
+import FacebookShareButton from "../components/FacebookShareButton";
 
 export default function Donate() {
   return (
@@ -171,9 +172,16 @@ export default function Donate() {
         <Row className="text-center mb-5">
           <Col>
             <h2 className="fw-bold mb-4">Your Impact</h2>
-            <p className="lead mb-5">
+            <p className="lead mb-4">
               Every donation makes a difference in the lives of our residents
             </p>
+            <FacebookShareButton
+              url="https://www.faithhomerestoration.org/donate"
+              quote="Support Faith Home Restoration — help women rebuild their lives through Christ-centered recovery."
+              className="mx-auto"
+              size="lg"
+              label="Share & Spread the Word"
+            />
           </Col>
         </Row>
       </Container>

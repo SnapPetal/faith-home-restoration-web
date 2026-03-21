@@ -2,6 +2,7 @@ import React from "react";
 import { Container, Row, Col, Card, Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import LazyLoad from "react-lazyload";
+import FacebookShareButton from "../components/FacebookShareButton";
 
 export default function About() {
   // Define all styles as objects for inline usage
@@ -244,15 +245,22 @@ export default function About() {
             Your support helps us provide a safe home and restoration for women
             in need.
           </p>
-          <Button as={Link} to="/donate" variant="secondary" className="me-3">
-            Donate Now
-          </Button>
-          <Button
-            href="mailto:board@faithhomerestoration.org?subject=Volunteer Inquiry"
-            variant="outline-secondary"
-          >
-            Volunteer
-          </Button>
+          <div className="d-flex justify-content-center gap-3 flex-wrap">
+            <Button as={Link} to="/donate" variant="secondary">
+              Donate Now
+            </Button>
+            <Button
+              href="mailto:board@faithhomerestoration.org?subject=Volunteer Inquiry"
+              variant="outline-secondary"
+            >
+              Volunteer
+            </Button>
+            <FacebookShareButton
+              url="https://www.faithhomerestoration.org/about"
+              quote="Learn about Faith Home Restoration — guiding women through recovery with faith, hope, and compassion."
+              label="Share Our Mission"
+            />
+          </div>
         </Container>
       </section>
     </div>

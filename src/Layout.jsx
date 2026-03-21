@@ -93,7 +93,10 @@ export default function Layout() {
                 <li className="list-inline-item">
                   <a
                     href="https://www.facebook.com/faithhomerestoration/"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-light me-3 text-decoration-none social-link"
+                    aria-label="Visit Faith Home Restoration on Facebook"
                   >
                     <i className="bi bi-facebook me-1"></i> Facebook
                   </a>
@@ -101,7 +104,10 @@ export default function Layout() {
                 <li className="list-inline-item">
                   <a
                     href="https://www.instagram.com/faithhomerestoration/"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-light me-3 text-decoration-none social-link"
+                    aria-label="Visit Faith Home Restoration on Instagram"
                   >
                     <i className="bi bi-instagram me-1"></i> Instagram
                   </a>
@@ -110,6 +116,7 @@ export default function Layout() {
                   <a
                     href="mailto:board@faithhomerestoration.org"
                     className="text-light text-decoration-none social-link"
+                    aria-label="Email Faith Home Restoration"
                   >
                     <i className="bi bi-envelope me-1"></i> Contact
                   </a>
