@@ -24,7 +24,11 @@ jobs:
           aws-region: "us-east-1"
       - name: Deploy cdk
         working-directory: .infrastructure
+        env:
+          APLOS_CLIENT_ID: ${{ secrets.APLOS_CLIENT_ID }}
         run: |
+          test -n "$APLOS_CLIENT_ID"
           yarn
           yarn cdk synth
-          yarn cdk deploy --all --require-approval never
+          yarn cdk deploy --all --require-approval never \
+            --parameters AplosClientId=$APLOS_CLIENT_ID
