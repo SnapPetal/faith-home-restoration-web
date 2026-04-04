@@ -1,6 +1,7 @@
 import { Duration, Stack, StackProps, CfnParameter } from "aws-cdk-lib";
 import * as route53 from "aws-cdk-lib/aws-route53";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
+import * as certificatemanager from "aws-cdk-lib/aws-certificatemanager";
 import * as events from "aws-cdk-lib/aws-events";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as lambdaNodejs from "aws-cdk-lib/aws-lambda-nodejs";
@@ -81,14 +82,30 @@ export class FaithHomeStack extends Stack {
       // enableLogging: true,  // Uncomment to enable (adds minimal cost)
     });
 
+    const hostedZone = route53.HostedZone.fromHostedZoneAttributes(
+      this,
+      "HostedZone",
+      {
+        hostedZoneId: "Z0878553POS6ZQYYVRG9",
+        zoneName: "faithhomerestoration.org",
+      },
+    );
+    const redirectCertificate = new certificatemanager.Certificate(
+      this,
+      "RedirectCertificate",
+      {
+        domainName: "faithhomerestoration.org",
+        subjectAlternativeNames: ["faithhomerestoration.org"],
+        validation: certificatemanager.CertificateValidation.fromDns(hostedZone),
+      },
+    );
+
     // HTTPS redirect from apex domain to www subdomain
     new HttpsRedirect(this, "Redirect", {
       recordNames: ["faithhomerestoration.org"],
       targetDomain: "www.faithhomerestoration.org",
-      zone: route53.HostedZone.fromHostedZoneAttributes(this, "HostedZone", {
-        hostedZoneId: "Z0878553POS6ZQYYVRG9",
-        zoneName: "faithhomerestoration.org",
-      }),
+      zone: hostedZone,
+      certificate: redirectCertificate,
     });
 
     const klaviyoSecret = secretsmanager.Secret.fromSecretNameV2(

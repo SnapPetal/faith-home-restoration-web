@@ -27,6 +27,8 @@
     "@aws-cdk/aws-iam:minimizePolicies": true,
     "@aws-cdk/core:validateSnapshotRemovalPolicy": true,
     "@aws-cdk/aws-codepipeline:crossAccountKeyAliasStackSafeResourceName": true,
+    "@aws-cdk/aws-route53-patterns:useCertificate": true,
+    "@aws-cdk/aws-route53-patterns:useDistribution": true,
     "@aws-cdk/core:target-partitions": ["aws", "aws-cn"]
   }
 }
