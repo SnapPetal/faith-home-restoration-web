@@ -46,6 +46,12 @@
       "last 1 safari version"
     ]
   },
+  "resolutions": {
+    "@tootallnate/once": "3.0.1",
+    "nth-check": "2.1.1",
+    "serialize-javascript": "7.0.5",
+    "underscore": "1.13.8"
+  },
   "devDependencies": {
     "jest": "30.3.0",
     "postcss": "^8.5.8",
