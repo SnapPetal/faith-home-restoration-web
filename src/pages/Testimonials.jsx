@@ -20,9 +20,9 @@ const TESTIMONIALS = [
     image: "/images/stacie.png",
     categories: ["faith-journey", "personal-growth"],
     content: [
-      "I have been at Faith Home for a year and a half, and my life has changed so much for the better. I've developed a close relationship with the Lord, more profound than I ever imagined. Being at Faith Home has allowed me to truly understand what it means to have people in my life who love me. The other women here are like my sisters, and Amy is amazing; she radiates the Lord in everything she does.",
-      "Faith Home provides numerous resources, including clothes, food, financial aid, and much more. I love living here, and I'm incredibly grateful for this chapter in my life. I'm happier than I've ever been because I have a newfound peace since learning how much the Lord loves me. I never felt worthy before, but I do now. This feels like my home for now, and I love helping out in any way I can.",
-      "I highly recommend Faith Home to anyone interested in coming here. I am very, very grateful to Amy and the board for all their help. The support here is beyond what I ever thought was available. I can't say enough about this home.",
+      "I have been at Faith Home for a year and a half, and my life has changed so much for the better. I have developed a close relationship with the Lord, deeper than I ever imagined. Being at Faith Home has helped me truly understand what it means to have people in my life who love me. The other women here are like my sisters, and Amy is amazing; she reflects the Lord in everything she does.",
+      "Faith Home provides so many resources, including clothes, food, financial assistance, and much more. I love living here, and I am incredibly grateful for this chapter in my life. I am happier than I have ever been because I have found a new peace through learning how much the Lord loves me. I never felt worthy before, but now I do. This feels like home for me right now, and I love helping in any way I can.",
+      "I highly recommend Faith Home to anyone considering coming here. I am deeply grateful to Amy and the board for all their help. The support here is beyond anything I ever thought was available. I cannot say enough about this home.",
     ],
   },
   {
@@ -32,8 +32,8 @@ const TESTIMONIALS = [
     image: "/images/rachel.png",
     categories: ["faith-journey", "rehabilitation"],
     content: [
-      "I was in a terrible place when I came to Faith Home. It was a Godsend and truly saved my life. Faith Home has allowed me to draw closer to God and become the person He intended me to be. I'm incredibly thankful that Faith Home was here to help me get my life together. I don't know what I would have done without these women.",
-      "Amy is an amazing mentor, and she has taught me so many things, including how to pray. I believe that God led me here, shaping me into the woman He meant me to be. Faith Home has been instrumental in my journey of transformation, and I am profoundly grateful.",
+      "I was in a terrible place when I came to Faith Home. It was a Godsend and truly saved my life. Faith Home has helped me draw closer to God and become the person He intended me to be. I am incredibly thankful that Faith Home was here to help me rebuild my life. I do not know what I would have done without these women.",
+      "Amy is an amazing mentor, and she has taught me so many things, including how to pray. I believe God led me here and is shaping me into the woman He created me to be. Faith Home has been instrumental in my journey of transformation, and I am profoundly grateful.",
     ],
   },
   {
@@ -43,8 +43,8 @@ const TESTIMONIALS = [
     image: "/images/toni.png",
     categories: ["faith-journey", "personal-growth"],
     content: [
-      "Over the last 24 years, I have been on a journey filled with both ups and downs. It was during the lows in my life that I reached out to God. My relationship with God was scattered at best, and deep down, I had a thirst to learn more about Christianity. However, every time I tried to grow in my relationship with Christ, the devil wreaked havoc in my life, which in turn scared me away from learning more about my God.",
-      "I was not equipped with the knowledge or spiritual warfare abilities needed to move forward in Christ. Only through the power of Jesus and my growing faith in this past year have I been able to build my relationship with the most important and miraculous being: my God, Jesus Christ, the Faithful Son, and the Holy Spirit.",
+      "Over the last 24 years, I have been on a journey filled with both highs and lows. It was during the lowest points in my life that I reached out to God. My relationship with Him was scattered at best, and deep down, I had a strong desire to learn more about Christianity. However, every time I tried to grow in my relationship with Christ, the enemy brought chaos into my life, which scared me away from learning more about God.",
+      "I was not equipped with the knowledge or spiritual strength I needed to move forward in Christ. Only through the power of Jesus and my growing faith over the past year have I been able to build a relationship with the most important and miraculous One: God, Jesus Christ, the Faithful Son, and the Holy Spirit.",
     ],
   },
   {
@@ -54,8 +54,8 @@ const TESTIMONIALS = [
     image: "/images/kristi.png",
     categories: ["faith-journey", "family-restoration"],
     content: [
-      "The Lord has profoundly transformed my life. Through Him, I now have a home to find stillness, and God has blessed me with a good job. I've rebuilt relationships with family and friends. I am deeply grateful to God and Faith Home for providing me with this time and place to grow and become a woman of integrity. Most importantly, I am thankful for my relationship with Jesus Christ, my Savior. The opportunity and blessing that this home is are truly unique!",
-      "Unfortunately, in my fleshly state, I had placed God on the back burner. Today, He is front and center in my life. He was always there. He never left. It was me who left and was running away from my Lord and Savior. What a blessing it is that He never gave up on me, even after I had given up on myself. Faith Home has become a place to rest, repent, and reconnect with Jesus. With love in my heart.",
+      "The Lord has profoundly transformed my life. Through Him, I now have a home where I can find stillness, and God has blessed me with a good job. I have rebuilt relationships with family and friends. I am deeply grateful to God and to Faith Home for providing me with the time and place to grow and become a woman of integrity. Most importantly, I am thankful for my relationship with Jesus Christ, my Savior. The opportunity and blessing of this home are truly unique.",
+      "In my fleshly state, I had placed God on the back burner. Today, He is front and center in my life. He was always there. He never left. I was the one who left and ran from my Lord and Savior. What a blessing it is that He never gave up on me, even after I had given up on myself. Faith Home has become a place to rest, repent, and reconnect with Jesus.",
     ],
   },
   {
@@ -65,12 +65,12 @@ const TESTIMONIALS = [
     image: null,
     categories: ["addiction-recovery", "family-restoration", "faith-journey"],
     content: [
-      "God has transformed my life in ways I never thought possible. For over a decade, I was trapped in a cycle of addiction, incarceration, and broken relationships. The weight of my past, losing my parents and being separated from my daughter, drove me deeper into despair. I was lost, angry, and completely disconnected from who I was meant to be.",
-      "My turning point came during my last incarceration in 2021. What seemed like an 8-year sentence became my greatest blessing, a divine intervention that saved my life. Like Joseph in the Bible, what was meant for harm, God used for good (Genesis 50:20). In that season of isolation, I discovered true freedom through Christ.",
-      "Through God&apos;s grace, I found the courage to take responsibility for my actions, forgive those who hurt me, and most importantly, forgive myself. I learned that vulnerability isn&apos;t weakness, it&apos;s the foundation of true strength. My time in prison became a wilderness experience where I drew closer to God than ever before, guided by Psalm 27:8: &quot;When You said, &apos;Seek My face,&apos; my heart said to You, &apos;Your face, Lord, I will seek.&apos;&quot;",
-      "Today, I&apos;m living proof of God&apos;s redeeming love. I have a job I love, recently got my driver&apos;s license after 10 years, and just bought my first car. But the greatest miracles are the restored relationships with my daughter and family, blessings I once thought were lost forever.",
+      "God has transformed my life in ways I never thought possible. For more than a decade, I was trapped in a cycle of addiction, incarceration, and broken relationships. The weight of my past, including the loss of my parents and separation from my daughter, drove me deeper into despair. I was lost, angry, and completely disconnected from who I was created to be.",
+      "My turning point came during my last incarceration in 2021. What seemed like an eight-year sentence became my greatest blessing, a divine intervention that saved my life. Like Joseph in the Bible, what was meant for harm, God used for good (Genesis 50:20). In that season of isolation, I discovered true freedom through Christ.",
+      "Through God&apos;s grace, I found the courage to take responsibility for my actions, forgive those who hurt me, and, most importantly, forgive myself. I learned that vulnerability is not weakness; it is the foundation of true strength. My time in prison became a wilderness season in which I drew closer to God than ever before, guided by Psalm 27:8: &quot;When You said, &apos;Seek My face,&apos; my heart said to You, &apos;Your face, Lord, I will seek.&apos;&quot;",
+      "Today, I am living proof of God&apos;s redeeming love. I have a job I love, recently got my driver&apos;s license after ten years, and just bought my first car. But the greatest miracles are the restored relationships with my daughter and family, blessings I once thought were lost forever.",
       "&quot;For I know the plans I have for you,&quot; declares the Lord, &quot;plans to prosper you and not to harm you, plans to give you hope and a future.&quot; - Jeremiah 29:11",
-      "Faith Home Restoration has been an answered prayer in my journey. The peace and purpose I&apos;ve found in Christ surpass anything I could have imagined. To anyone struggling, don&apos;t give up. God can take your broken pieces and create something beautiful. I&apos;m living proof of His redeeming love.",
+      "Faith Home Restoration has been an answered prayer in my journey. The peace and purpose I have found in Christ surpass anything I could have imagined. To anyone who is struggling: do not give up. God can take your broken pieces and create something beautiful. I am living proof of His redeeming love.",
     ],
   },
 ];
