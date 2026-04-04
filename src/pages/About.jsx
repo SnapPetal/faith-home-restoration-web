@@ -1,158 +1,153 @@
 import React from "react";
 import { Container, Row, Col, Card, Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import LazyLoad from "react-lazyload";
-import FacebookShareButton from "../components/FacebookShareButton";
+
+const applicationUrl =
+  "https://docs.google.com/document/d/1uw-jh1Z7SSRskY8ICMrtQlWHQonsvww6og8G48Wsbfg/edit?usp=sharing";
+
+const highlights = [
+  {
+    icon: "bi-shield-heart-fill",
+    title: "Safe and Supportive",
+    text: "We provide women with a place of stability, encouragement, and accountability as they begin again.",
+  },
+  {
+    icon: "bi-book-half",
+    title: "Christ-Centered",
+    text: "Faith, prayer, and biblical truth are central to the restoration process at Faith Home.",
+  },
+  {
+    icon: "bi-people-fill",
+    title: "Practical and Personal",
+    text: "Each resident is met with compassion, guidance, and help toward real-life goals and independence.",
+  },
+];
+
+const historyItems = [
+  {
+    title: "A Ministry of Restoration",
+    text: "Faith Home Restoration was created with a desire to offer women a safe place to heal, grow, and rebuild their lives.",
+  },
+  {
+    title: "Built by Service and Support",
+    text: "The ministry is sustained by committed volunteers who help with mentoring, prayer, transportation, computer support, resumes, and day-to-day encouragement.",
+  },
+  {
+    title: "Focused on Restoration",
+    text: "From the beginning, the goal has been to help each woman move toward responsibility, stability, and a renewed life grounded in Christ.",
+  },
+];
 
 export default function About() {
-  // Define all styles as objects for inline usage
-  const styles = {
-    dividerCustom: {
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-      margin: "1.25rem 0",
-    },
-    dividerCustomLine: {
-      width: "100%",
-      maxWidth: "7rem",
-      height: "0.25rem",
-      backgroundColor: "#dee2e6",
-      borderRadius: "1rem",
-    },
-    dividerCustomIcon: {
-      fontSize: "1.5rem",
-      margin: "0 1rem",
-      color: "#6c757d",
-    },
-    timeline: {
-      position: "relative",
-      padding: "20px 0",
-    },
-    timelineBadge: {
-      width: "50px",
-      height: "50px",
-      borderRadius: "50%",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      color: "white",
-      fontWeight: "bold",
-      marginBottom: "15px",
-    },
-  };
-
   return (
-    <div className="about-page">
-      {/* Header Section - More subtle */}
-      <section className="bg-light py-5">
+    <>
+      <section className="py-5 bg-white border-bottom">
         <Container>
-          <Row className="align-items-center">
-            <Col lg={8}>
+          <Row className="align-items-center g-4">
+            <Col lg={7}>
+              <div className="text-uppercase small fw-semibold text-success mb-2">
+                About the Ministry
+              </div>
               <h1 className="display-4 fw-bold mb-4">
-                About Faith Home Restoration
+                A Home for Restoration, Hope, and New Beginnings
               </h1>
-              <p className="lead mb-4 text-secondary">
-                Guiding women through restoration with faith, hope, and
-                compassion since 2013.
+              <p className="lead text-secondary mb-4">
+                Faith Home Restoration guides women through recovery with faith,
+                compassion, and practical support. Our desire is to provide a
+                safe home where women can heal, grow, and begin building a new
+                future.
+              </p>
+              <div className="d-flex gap-3 flex-wrap">
+                <Button
+                  href={applicationUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  variant="success"
+                  size="lg"
+                >
+                  Start Application
+                </Button>
+                <Button as={Link} to="/donate" variant="outline-secondary" size="lg">
+                  Support the Ministry
+                </Button>
+              </div>
+            </Col>
+            <Col lg={5}>
+              <img
+                src="/images/house.jpg"
+                alt="Faith Home Restoration house"
+                className="img-fluid rounded-4 shadow"
+              />
+            </Col>
+          </Row>
+        </Container>
+      </section>
+
+      <section className="py-5" style={{ backgroundColor: "#f5f1e8" }}>
+        <Container>
+          <Row className="justify-content-center text-center mb-5">
+            <Col lg={8}>
+              <h2 className="fw-bold mb-4">Our Mission and Vision</h2>
+              <p className="lead text-secondary">
+                We exist to walk with women through restoration by sharing
+                faith, strength, and hope. Our vision is to see women healed,
+                equipped, and empowered to live as active, faithful members of
+                their families, churches, and communities.
               </p>
             </Col>
-            <Col lg={4} className="d-none d-lg-block">
-              <LazyLoad height={300}>
-                <img
-                  src="/images/house.jpg"
-                  alt="Faith Home Building"
-                  className="img-fluid rounded shadow-sm"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src =
-                      "https://via.placeholder.com/400x300?text=Faith+Home";
-                  }}
-                />
-              </LazyLoad>
-            </Col>
+          </Row>
+
+          <Row className="g-4">
+            {highlights.map((item) => (
+              <Col key={item.title} md={4}>
+                <Card className="h-100 border-0 shadow-sm">
+                  <Card.Body className="p-4 text-center">
+                    <div className="text-success mb-3">
+                      <i className={`bi ${item.icon} fs-1`}></i>
+                    </div>
+                    <h4 className="fw-bold mb-3">{item.title}</h4>
+                    <p className="text-secondary mb-0">{item.text}</p>
+                  </Card.Body>
+                </Card>
+              </Col>
+            ))}
           </Row>
         </Container>
       </section>
 
-      {/* Mission & Vision Section - Simplified cards */}
-      <section className="py-5">
+      <section className="py-5 bg-white">
         <Container>
-          <Row className="mb-5">
-            <Col lg={6} className="mb-4 mb-lg-0">
-              <Card className="h-100 border-0 shadow-sm">
-                <Card.Body className="p-4">
-                  <h3 className="fw-bold mb-3">Our Mission</h3>
-                  <Card.Text>
-                    The mission of Faith Home Restoration is to guide women
-                    through the restoration process with God, sharing our
-                    experience, strength, and hope to encourage each woman every
-                    step of the way. Our aim is to provide them with a safe
-                    place they can call home.
-                  </Card.Text>
-                </Card.Body>
-              </Card>
-            </Col>
-            <Col lg={6}>
-              <Card className="h-100 border-0 shadow-sm">
-                <Card.Body className="p-4">
-                  <h3 className="fw-bold mb-3">Our Vision</h3>
-                  <Card.Text>
-                    Faith Home Restoration is dedicated to expanding its reach
-                    and providing support for more women in need. Our goal is to
-                    empower those within our home to become employable, active
-                    members of society—individuals who walk in faith and the
-                    fullness of God.
-                  </Card.Text>
-                </Card.Body>
-              </Card>
-            </Col>
-          </Row>
-        </Container>
-      </section>
-
-      {/* Leadership Section - Simplified */}
-      <section className="py-5 bg-light">
-        <Container>
-          <Row className="mb-4">
-            <Col className="text-center">
-              <h2 className="fw-bold mb-3">Our Leadership</h2>
-              <hr className="mx-auto" style={{ maxWidth: "100px" }} />
-            </Col>
-          </Row>
-          <Row className="justify-content-center">
-            <Col md={10} lg={8} xl={7}>
-              {" "}
-              {/* Increased from md={8} lg={6} xl={5} */}
-              <Card className="border-0 shadow-sm overflow-hidden">
-                <Row className="g-0">
-                  <Col md={4}>
-                    {" "}
-                    {/* Decreased from md={5} to give more space to the content */}
-                    <LazyLoad height={200}>
-                      <img
-                        className="w-100 h-100 object-fit-cover"
-                        src="/images/amy.png"
-                        alt="Amy Crawford"
-                        style={{ objectFit: "cover" }}
-                      />
-                    </LazyLoad>
+          <Row className="align-items-center g-4">
+            <Col lg={5}>
+              <Card className="border-0 shadow rounded-4 overflow-hidden h-100">
+                <Row className="g-0 h-100">
+                  <Col md={5}>
+                    <img
+                      src="/images/amy.png"
+                      alt="Amy Crawford"
+                      className="w-100 h-100"
+                      style={{ objectFit: "cover", minHeight: "100%" }}
+                    />
                   </Col>
-                  <Col md={8}>
-                    {" "}
-                    {/* Increased from md={7} to make the content area wider */}
+                  <Col md={7}>
                     <Card.Body className="p-4">
-                      <h4 className="fw-bold mb-1">Amy Crawford</h4>
+                      <div className="text-uppercase small fw-semibold text-success mb-2">
+                        Leadership
+                      </div>
+                      <h3 className="fw-bold mb-1">Amy Crawford</h3>
                       <p className="text-muted mb-3">
                         House Manager & Administrator
                       </p>
-                      <hr className="my-3" />
+                      <p className="text-secondary">
+                        Amy oversees the daily life of the home and serves women
+                        with steady leadership, care, and practical support.
+                      </p>
                       <div className="mb-2">
-                        <i className="bi bi-telephone me-2"></i>
+                        <i className="bi bi-telephone me-2 text-success"></i>
                         <span>(512) 552-3259</span>
                       </div>
                       <div>
-                        <i className="bi bi-envelope me-2"></i>
+                        <i className="bi bi-envelope me-2 text-success"></i>
                         <a
                           href="mailto:amycrawford@faithhomerestoration.org"
                           className="text-decoration-none"
@@ -165,71 +160,44 @@ export default function About() {
                 </Row>
               </Card>
             </Col>
-          </Row>
-        </Container>
-      </section>
-
-      {/* History Section - Simplified */}
-      <section className="py-5">
-        <Container>
-          <Row className="mb-4">
-            <Col>
-              <h2 className="fw-bold mb-3">Our History</h2>
-              <hr style={{ maxWidth: "100px" }} />
-            </Col>
-          </Row>
-          <Row>
-            <Col lg={12}>
-              <div style={styles.timeline}>
-                <div className="mb-4">
-                  <Card className="border-0 shadow-sm">
-                    <Card.Body className="p-4">
-                      <h4 className="fw-bold mb-3">
-                        Faith Home Was Established
-                      </h4>
-                      <p>
-                        Faith Home was established in August 2013, founded on
-                        over 20 years of experience serving women and helping
-                        them understand their responsibilities in society.
-                      </p>
-                    </Card.Body>
-                  </Card>
+            <Col lg={7}>
+              <div className="text-uppercase small fw-semibold text-success mb-2">
+                What We Value
+              </div>
+              <h2 className="fw-bold mb-4">Recovery That Reaches the Whole Life</h2>
+              <p className="lead mb-4">
+                Restoration is not only about breaking destructive patterns. It
+                is also about learning how to live with faith, peace,
+                responsibility, and renewed purpose.
+              </p>
+              <div className="mb-3 d-flex">
+                <i className="bi bi-check2-circle text-success fs-4 me-3"></i>
+                <div>
+                  <h5 className="mb-1">Spiritual encouragement</h5>
+                  <p className="mb-0 text-secondary">
+                    Daily opportunities for prayer, biblical truth, and growth
+                    in Christ.
+                  </p>
                 </div>
-                <div className="mb-4">
-                  <Card className="border-0 shadow-sm">
-                    <Card.Body className="p-4">
-                      <h4 className="fw-bold mb-3">
-                        Dedicated Volunteers & Support
-                      </h4>
-                      <p className="mb-3">
-                        Amy Crawford volunteers as the administrator overseeing
-                        all daily activities and bills at Faith Home. In
-                        addition to Amy, several other volunteers contribute by
-                        offering prayer, mentoring, transportation, computer and
-                        resume assistance, lawn maintenance, and addressing the
-                        women&apos;s personal needs.
-                      </p>
-                      <p>
-                        Our primary objective is to provide a goal plan to each
-                        woman upon arrival, guiding them toward the ability to
-                        achieve it.
-                      </p>
-                    </Card.Body>
-                  </Card>
+              </div>
+              <div className="mb-3 d-flex">
+                <i className="bi bi-check2-circle text-success fs-4 me-3"></i>
+                <div>
+                  <h5 className="mb-1">Personal accountability</h5>
+                  <p className="mb-0 text-secondary">
+                    A structured environment that helps women rebuild healthy
+                    habits and rhythms.
+                  </p>
                 </div>
-                <div className="mb-4">
-                  <Card className="border-0 shadow-sm">
-                    <Card.Body className="p-4">
-                      <h4 className="fw-bold mb-3">Our Support Structure</h4>
-                      <p className="mb-0">
-                        Our home represents our first leased property, rented
-                        from Moxie Management, Inc. We depend on the rental
-                        income from the residents we serve. Additionally, we
-                        receive monetary support from Hill Country Bible Church,
-                        along with charitable donations from private parties.
-                      </p>
-                    </Card.Body>
-                  </Card>
+              </div>
+              <div className="d-flex">
+                <i className="bi bi-check2-circle text-success fs-4 me-3"></i>
+                <div>
+                  <h5 className="mb-1">Practical next steps</h5>
+                  <p className="mb-0 text-secondary">
+                    Support toward work, responsibility, and long-term
+                    stability.
+                  </p>
                 </div>
               </div>
             </Col>
@@ -237,32 +205,67 @@ export default function About() {
         </Container>
       </section>
 
-      {/* Call to Action Section - More subtle */}
-      <section className="py-5 bg-light text-center">
-        <Container className="py-4">
-          <h2 className="fw-bold mb-4">Join Us in Making a Difference</h2>
-          <p className="text-muted mb-4">
-            Your support helps us provide a safe home and restoration for women
-            in need.
-          </p>
-          <div className="d-flex justify-content-center gap-3 flex-wrap">
-            <Button as={Link} to="/donate" variant="secondary">
-              Donate Now
-            </Button>
-            <Button
-              href="mailto:board@faithhomerestoration.org?subject=Volunteer Inquiry"
-              variant="outline-secondary"
-            >
-              Volunteer
-            </Button>
-            <FacebookShareButton
-              url="https://www.faithhomerestoration.org/about"
-              quote="Learn about Faith Home Restoration — guiding women through recovery with faith, hope, and compassion."
-              label="Share Our Mission"
-            />
-          </div>
+      <section className="py-5 bg-light">
+        <Container>
+          <Row className="justify-content-center text-center mb-5">
+            <Col lg={8}>
+              <h2 className="fw-bold mb-3">Our Story</h2>
+              <p className="lead text-secondary">
+                Faith Home Restoration has grown through years of faithful
+                service, volunteer support, and a continuing commitment to help
+                women find hope in Christ.
+              </p>
+            </Col>
+          </Row>
+          <Row className="g-4">
+            {historyItems.map((item) => (
+              <Col key={item.title} md={4}>
+                <Card className="h-100 border-0 shadow-sm">
+                  <Card.Body className="p-4">
+                    <h4 className="fw-bold mb-3">{item.title}</h4>
+                    <p className="text-secondary mb-0">{item.text}</p>
+                  </Card.Body>
+                </Card>
+              </Col>
+            ))}
+          </Row>
         </Container>
       </section>
-    </div>
+
+      <section className="py-5 bg-dark text-white">
+        <Container>
+          <Row className="justify-content-center text-center">
+            <Col lg={8}>
+              <h2 className="fw-bold mb-4">Connect With Faith Home Restoration</h2>
+              <p className="lead text-white-50 mb-4">
+                If you want to learn more, begin the application process, or
+                support the ministry, we would love to hear from you.
+              </p>
+              <div className="d-flex justify-content-center gap-3 flex-wrap">
+                <Button
+                  href={applicationUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  variant="success"
+                  size="lg"
+                >
+                  Apply Now
+                </Button>
+                <Button
+                  href="mailto:board@faithhomerestoration.org?subject=Faith%20Home%20Inquiry"
+                  variant="outline-light"
+                  size="lg"
+                >
+                  Contact Us
+                </Button>
+                <Button as={Link} to="/donate" variant="warning" size="lg">
+                  Donate
+                </Button>
+              </div>
+            </Col>
+          </Row>
+        </Container>
+      </section>
+    </>
   );
 }
