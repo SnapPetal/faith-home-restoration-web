@@ -1,4 +1,10 @@
-import { Duration, Stack, StackProps, CfnParameter } from "aws-cdk-lib";
+import {
+  Duration,
+  Stack,
+  StackProps,
+  CfnParameter,
+  SecretValue,
+} from "aws-cdk-lib";
 import * as route53 from "aws-cdk-lib/aws-route53";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import * as certificatemanager from "aws-cdk-lib/aws-certificatemanager";
@@ -108,15 +114,27 @@ export class FaithHomeStack extends Stack {
       certificate: redirectCertificate,
     });
 
-    const klaviyoSecret = secretsmanager.Secret.fromSecretNameV2(
-      this,
-      "KlaviyoApiKeySecret",
-      klaviyoApiKeySecretName.valueAsString,
-    );
-    const aplosPrivateKeySecret = secretsmanager.Secret.fromSecretNameV2(
+    const klaviyoSecret = new secretsmanager.Secret(this, "KlaviyoApiKeySecret", {
+      secretName: klaviyoApiKeySecretName.valueAsString,
+      secretStringValue: SecretValue.unsafePlainText(
+        "REPLACE_WITH_REAL_KLAVIYO_API_KEY",
+      ),
+      description:
+        "Placeholder Klaviyo private API key for Faith Home Aplos sync. Replace after deploy.",
+    });
+    const aplosPrivateKeySecret = new secretsmanager.Secret(
       this,
       "AplosPrivateKeySecret",
-      aplosPrivateKeySecretName.valueAsString,
+      {
+        secretName: aplosPrivateKeySecretName.valueAsString,
+        secretStringValue: SecretValue.unsafePlainText(
+          JSON.stringify({
+            PRIVATE_KEY: "REPLACE_WITH_REAL_APLOS_PRIVATE_KEY",
+          }),
+        ),
+        description:
+          "Placeholder Aplos private key for Faith Home donation sync. Replace after deploy.",
+      },
     );
     const syncStateParameter = new ssm.StringParameter(this, "AplosSyncState", {
       parameterName: "/faith-home/aplos-klaviyo/sync-state",

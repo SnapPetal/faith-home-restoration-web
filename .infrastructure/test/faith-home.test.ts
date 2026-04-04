@@ -83,4 +83,18 @@ describe("FaithHomeStack", () => {
       Type: "String",
     });
   });
+
+  test("Placeholder secrets are created for Aplos sync", () => {
+    template.hasResourceProperties("AWS::SecretsManager::Secret", {
+      Name: {
+        Ref: "KlaviyoApiKeySecretName",
+      },
+    });
+
+    template.hasResourceProperties("AWS::SecretsManager::Secret", {
+      Name: {
+        Ref: "AplosPrivateKeySecretName",
+      },
+    });
+  });
 });
