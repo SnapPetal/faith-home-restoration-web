@@ -1,13 +1,68 @@
-import { Stack, StackProps } from "aws-cdk-lib";
+import { Duration, Stack, StackProps, CfnParameter } from "aws-cdk-lib";
 import * as route53 from "aws-cdk-lib/aws-route53";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
+import * as events from "aws-cdk-lib/aws-events";
+import * as lambda from "aws-cdk-lib/aws-lambda";
+import * as lambdaNodejs from "aws-cdk-lib/aws-lambda-nodejs";
 import { Construct } from "constructs";
 import { CreateCloudfrontSite } from "cdk-simplewebsite-deploy";
 import { HttpsRedirect } from "aws-cdk-lib/aws-route53-patterns";
+import * as targets from "aws-cdk-lib/aws-events-targets";
+import * as ssm from "aws-cdk-lib/aws-ssm";
+import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
+import * as path from "path";
 
 export class FaithHomeStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, props);
+
+    const klaviyoApiKeySecretName = new CfnParameter(
+      this,
+      "KlaviyoApiKeySecretName",
+      {
+        type: "String",
+        default: "KlaviyoApiKey",
+      },
+    );
+    const aplosClientId = new CfnParameter(this, "AplosClientId", {
+      type: "String",
+    });
+    const aplosPrivateKeySecretName = new CfnParameter(
+      this,
+      "AplosPrivateKeySecretName",
+      {
+        type: "String",
+        default: "AplosPrivateKey",
+      },
+    );
+    const klaviyoBaseUrl = new CfnParameter(this, "KlaviyoBaseUrl", {
+      type: "String",
+      default: "https://a.klaviyo.com",
+    });
+    const aplosAuthBaseUrl = new CfnParameter(this, "AplosAuthBaseUrl", {
+      type: "String",
+      default: "https://app.aplos.com",
+    });
+    const aplosBaseUrl = new CfnParameter(this, "AplosBaseUrl", {
+      type: "String",
+      default: "https://app.aplos.com",
+    });
+    const aplosEndpoint = new CfnParameter(this, "AplosEndpoint", {
+      type: "String",
+      default: "/hermes/api/v1/contributions",
+    });
+    const aplosAccessTokenParamName = new CfnParameter(
+      this,
+      "AplosAccessTokenParamName",
+      {
+        type: "String",
+        default: "access_token",
+      },
+    );
+    const klaviyoMetricName = new CfnParameter(this, "KlaviyoMetricName", {
+      type: "String",
+      default: "Faith Home Donation",
+    });
 
     // Create CloudFront site with cost and security optimizations
     new CreateCloudfrontSite(this, "WebsiteFaithHome", {
@@ -34,6 +89,63 @@ export class FaithHomeStack extends Stack {
         hostedZoneId: "Z0878553POS6ZQYYVRG9",
         zoneName: "faithhomerestoration.org",
       }),
+    });
+
+    const klaviyoSecret = secretsmanager.Secret.fromSecretNameV2(
+      this,
+      "KlaviyoApiKeySecret",
+      klaviyoApiKeySecretName.valueAsString,
+    );
+    const aplosPrivateKeySecret = secretsmanager.Secret.fromSecretNameV2(
+      this,
+      "AplosPrivateKeySecret",
+      aplosPrivateKeySecretName.valueAsString,
+    );
+    const syncStateParameter = new ssm.StringParameter(this, "AplosSyncState", {
+      parameterName: "/faith-home/aplos-klaviyo/sync-state",
+      stringValue: JSON.stringify({
+        lastSuccessfulSyncAt: null,
+        processedContributionIds: [],
+      }),
+    });
+
+    const aplosToKlaviyoFunction = new lambdaNodejs.NodejsFunction(
+      this,
+      "AplosToKlaviyoFunction",
+      {
+        runtime: lambda.Runtime.NODEJS_22_X,
+        entry: path.join(__dirname, "..", "lambda", "aplos-to-klaviyo.ts"),
+        handler: "handler",
+        timeout: Duration.minutes(2),
+        memorySize: 512,
+        environment: {
+          KLAVIYO_API_KEY_SECRET_NAME: klaviyoApiKeySecretName.valueAsString,
+          KLAVIYO_BASE_URL: klaviyoBaseUrl.valueAsString,
+          APLOS_CLIENT_ID: aplosClientId.valueAsString,
+          APLOS_PRIVATE_KEY_SECRET_NAME:
+            aplosPrivateKeySecretName.valueAsString,
+          APLOS_AUTH_BASE_URL: aplosAuthBaseUrl.valueAsString,
+          APLOS_BASE_URL: aplosBaseUrl.valueAsString,
+          APLOS_ENDPOINT: aplosEndpoint.valueAsString,
+          APLOS_ACCESS_TOKEN_PARAM_NAME:
+            aplosAccessTokenParamName.valueAsString,
+          APLOS_SYNC_STATE_PARAM_NAME: syncStateParameter.parameterName,
+          KLAVIYO_METRIC_NAME: klaviyoMetricName.valueAsString,
+        },
+        bundling: {
+          target: "node22",
+        },
+      },
+    );
+
+    klaviyoSecret.grantRead(aplosToKlaviyoFunction);
+    aplosPrivateKeySecret.grantRead(aplosToKlaviyoFunction);
+    syncStateParameter.grantRead(aplosToKlaviyoFunction);
+    syncStateParameter.grantWrite(aplosToKlaviyoFunction);
+
+    new events.Rule(this, "AplosToKlaviyoSchedule", {
+      schedule: events.Schedule.rate(Duration.minutes(15)),
+      targets: [new targets.LambdaFunction(aplosToKlaviyoFunction)],
     });
   }
 }

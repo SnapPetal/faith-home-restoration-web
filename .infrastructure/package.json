@@ -14,7 +14,8 @@
     "fix": "prettier . --write",
     "deploy": "yarn build && cdk deploy --require-approval never",
     "synth": "cdk synth",
-    "diff": "cdk diff"
+    "diff": "cdk diff",
+    "lambda:aplos:local": "node -r ts-node/register/transpile-only scripts/run-aplos-to-klaviyo-local.ts"
   },
   "devDependencies": {
     "@types/jest": "30.0.0",
@@ -28,6 +29,8 @@
     "typescript": "6.0.2"
   },
   "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.911.0",
+    "@aws-sdk/client-ssm": "^3.911.0",
     "aws-cdk-lib": "2.248.0",
     "cdk-simplewebsite-deploy": "2.1.10",
     "constructs": "10.6.0"
