@@ -54,7 +54,7 @@
   },
   "devDependencies": {
     "jest": "30.3.0",
-    "postcss": "^8.5.8",
-    "prettier": "3.8.1"
+    "postcss": "^8.5.9",
+    "prettier": "3.8.2"
   }
 }
