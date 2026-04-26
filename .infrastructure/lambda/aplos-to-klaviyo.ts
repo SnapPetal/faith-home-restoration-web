@@ -515,7 +515,7 @@ export function getContactEmail(
   return fallbackEmail?.trim() || "";
 }
 
-function buildKlaviyoEventPayload(
+export function buildKlaviyoEventPayload(
   contribution: AplosContribution,
   contact: AplosContact | null,
   contactEmail: string,
@@ -536,7 +536,7 @@ function buildKlaviyoEventPayload(
     is_non_tax_deductible: line.is_ntd || false,
     non_tax_deductible_amount: line.ntd_amount || 0,
   }));
-  const eventTime =
+  const aplosEventTime =
     parseDate(contribution.modified)?.toISOString() ||
     parseDate(contribution.created)?.toISOString() ||
     (contribution.date
@@ -572,6 +572,7 @@ function buildKlaviyoEventPayload(
       donation_date: contribution.date || null,
       created_at: contribution.created || null,
       modified_at: contribution.modified || null,
+      aplos_event_time: aplosEventTime || null,
       source: "Aplos",
       purpose_names: purposeNames,
       line_items: lineItems,
@@ -591,10 +592,6 @@ function buildKlaviyoEventPayload(
       },
     },
   };
-
-  if (eventTime) {
-    eventAttributes.time = eventTime;
-  }
 
   return {
     data: {

@@ -1,5 +1,6 @@
 import {
   buildAplosHeaders,
+  buildKlaviyoEventPayload,
   getContactEmail,
   getContributionCheckpoint,
   normalizeAplosPrivateKey,
@@ -93,5 +94,48 @@ describe("Aplos to Klaviyo Lambda helpers", () => {
         ],
       }),
     ).toBe("primary@example.com");
+  });
+
+  test("preserves Aplos event time as a property without backdating Klaviyo event time", () => {
+    const payload = buildKlaviyoEventPayload(
+      {
+        id: 10737538,
+        amount: 309.26,
+        date: "2026-04-24",
+        created: "2026-04-24T11:59:39.349-0700",
+        modified: "2026-04-24T11:59:39.349-0700",
+        lines: [
+          {
+            amount: 309.26,
+            contact: {
+              firstname: "Patti",
+              lastname: "Turner",
+            },
+          },
+        ],
+      },
+      null,
+      "patti@example.com",
+      "Faith Home Donation",
+    );
+
+    const attributes = (
+      payload as {
+        data: {
+          attributes: {
+            time?: string;
+            properties: {
+              aplos_event_time: string | null;
+              donation_date: string | null;
+            };
+          };
+        };
+      }
+    ).data.attributes;
+    expect(attributes.time).toBeUndefined();
+    expect(attributes.properties.aplos_event_time).toBe(
+      "2026-04-24T18:59:39.349Z",
+    );
+    expect(attributes.properties.donation_date).toBe("2026-04-24");
   });
 });
