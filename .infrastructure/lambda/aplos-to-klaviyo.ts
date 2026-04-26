@@ -61,6 +61,7 @@ type AplosContact = {
   companyname?: string;
   type?: string;
   email?: string;
+  emails?: { address?: string; is_primary?: boolean; name?: string }[];
   phones?: { telnum?: string; is_primary?: boolean }[];
 };
 
@@ -358,6 +359,7 @@ async function getContributionDetails(
 
 async function getContactDetails(
   contactId: number,
+  fallbackContact: AplosContributionLine["contact"] | undefined,
   accessToken: string,
   accountId: string | undefined,
   baseUrl: string,
@@ -377,9 +379,31 @@ async function getContactDetails(
   const contact = response.data?.contacts?.[0] || null;
   if (contact) {
     cache.set(contactId, contact);
+    return contact;
   }
 
-  return contact;
+  const fallbackName = [fallbackContact?.firstname, fallbackContact?.lastname]
+    .filter((value): value is string => Boolean(value?.trim()))
+    .join(" ");
+  if (!fallbackName) {
+    return null;
+  }
+
+  const searchUrl = new URL(`${baseUrl}/hermes/api/v1/contacts`);
+  searchUrl.searchParams.set("f_name", fallbackName);
+  const searchResponse = await fetchJson<{
+    data?: { contacts?: AplosContact[] };
+  }>(searchUrl.toString(), {
+    headers: buildAplosHeaders(accessToken, accountId),
+  });
+  const searchedContact =
+    searchResponse.data?.contacts?.find((item) => item.id === contactId) ||
+    null;
+  if (searchedContact) {
+    cache.set(contactId, searchedContact);
+  }
+
+  return searchedContact;
 }
 
 function parseDate(value: string | undefined): Date | null {
@@ -463,6 +487,32 @@ async function putSyncState(
 
 function getContactPhone(contact: AplosContact | null): string | undefined {
   return contact?.phones?.find((phone) => phone.is_primary)?.telnum;
+}
+
+export function getContactEmail(
+  contact: AplosContact | null,
+  fallbackEmail?: string,
+): string {
+  const directEmail = contact?.email?.trim();
+  if (directEmail) {
+    return directEmail;
+  }
+
+  const primaryEmail = contact?.emails?.find(
+    (email) => email.is_primary && email.address?.trim(),
+  )?.address;
+  if (primaryEmail?.trim()) {
+    return primaryEmail.trim();
+  }
+
+  const anyEmail = contact?.emails?.find((email) =>
+    email.address?.trim(),
+  )?.address;
+  if (anyEmail?.trim()) {
+    return anyEmail.trim();
+  }
+
+  return fallbackEmail?.trim() || "";
 }
 
 function buildKlaviyoEventPayload(
@@ -665,13 +715,14 @@ export async function runSync(): Promise<SyncResult> {
     const contact = primaryContactId
       ? await getContactDetails(
           primaryContactId,
+          primaryLine.contact,
           token,
           accountId,
           aplosBaseUrl,
           contactCache,
         )
       : null;
-    const contactEmail = contact?.email || primaryLine?.contact?.email || "";
+    const contactEmail = getContactEmail(contact, primaryLine?.contact?.email);
 
     if (!contactEmail) {
       skippedContributionIds.push(contribution.id);

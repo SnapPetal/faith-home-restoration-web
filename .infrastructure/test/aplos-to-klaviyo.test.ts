@@ -1,5 +1,6 @@
 import {
   buildAplosHeaders,
+  getContactEmail,
   getContributionCheckpoint,
   normalizeAplosPrivateKey,
 } from "../lambda/aplos-to-klaviyo";
@@ -54,5 +55,43 @@ describe("Aplos to Klaviyo Lambda helpers", () => {
         created: "2026-04-04T16:07:17.284+0000",
       }),
     ).toBe("2026-04-04T16:07:17.284Z");
+  });
+
+  test("uses alternate Aplos contact email addresses when top-level email is missing", () => {
+    expect(
+      getContactEmail(
+        {
+          id: 1,
+          emails: [
+            {
+              name: "Other",
+              address: "other@example.com",
+              is_primary: false,
+            },
+          ],
+        },
+        "",
+      ),
+    ).toBe("other@example.com");
+  });
+
+  test("prefers primary Aplos contact email addresses", () => {
+    expect(
+      getContactEmail({
+        id: 1,
+        emails: [
+          {
+            name: "Other",
+            address: "other@example.com",
+            is_primary: false,
+          },
+          {
+            name: "Home",
+            address: "primary@example.com",
+            is_primary: true,
+          },
+        ],
+      }),
+    ).toBe("primary@example.com");
   });
 });
