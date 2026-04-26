@@ -36,6 +36,16 @@ yarn lambda:aplos:local  # Run the Aplos→Klaviyo Lambda locally
 
 To deploy the full site: run `yarn build` from the root first (CDK references `../build`), then deploy from `.infrastructure/`.
 
+AWS access for this repo uses the local `thonbecker` profile:
+
+```bash
+aws-vault exec thonbecker -- aws sts get-caller-identity
+aws-vault exec thonbecker -- yarn cdk diff
+aws-vault exec thonbecker -- yarn cdk deploy --require-approval never
+```
+
+Do not pass an explicit `--backend` to `aws-vault` unless the user's environment specifically requires it.
+
 ## Architecture
 
 ### React App
@@ -51,7 +61,41 @@ To deploy the full site: run `yarn build` from the root first (CDK references `.
 
 - `bin/faith-home.ts` — CDK app entry point; stack name `faith-home-app-stack`, region `us-east-1`
 - `lib/faith-home-stack.ts` — CDK stack: CloudFront site via `cdk-simplewebsite-deploy`, HTTPS redirect from apex to `www`
-- Lambda (Aplos→Klaviyo sync): triggered daily via EventBridge; reads Aplos contributions API and posts a Klaviyo event. API keys stored in AWS Secrets Manager (`KlaviyoApiKey`, `AplosPrivateKey`). The stack does **not** create these secrets — they must be created manually before deploying.
+- Lambda (Aplos→Klaviyo sync): triggered every 15 minutes via EventBridge; reads Aplos contributions API and posts a Klaviyo event. API keys are stored in AWS Secrets Manager (`KlaviyoApiKey`, `AplosPrivateKey`). The CDK stack creates placeholder secrets, but the secret values must be replaced manually with real credentials after deploy.
+
+### Aplos→Klaviyo Troubleshooting
+
+- Current stack: `faith-home-app-stack` in `us-east-1`, AWS account `664759038511`
+- Lambda logical ID: `AplosToKlaviyoFunction86B1F945`
+- Current Lambda physical name can be found with:
+
+```bash
+aws-vault exec thonbecker -- aws cloudformation describe-stack-resources \
+  --stack-name faith-home-app-stack \
+  --region us-east-1
+```
+
+- Recent Lambda logs:
+
+```bash
+aws-vault exec thonbecker -- aws logs tail \
+  /aws/lambda/<physical-lambda-name> \
+  --since 1h \
+  --region us-east-1 \
+  --format short
+```
+
+- Sync state is stored in SSM Parameter Store at `/faith-home/aplos-klaviyo/sync-state`:
+
+```bash
+aws-vault exec thonbecker -- aws ssm get-parameter \
+  --name /faith-home/aplos-klaviyo/sync-state \
+  --region us-east-1
+```
+
+- Aplos API auth expects the contribution/contact request header in the documented `Authorization: Bearer: <token>` format, including the colon after `Bearer`.
+- The Aplos private key secret may be stored as PEM or raw base64 PKCS#8. The Lambda normalizes both formats.
+- If logs repeatedly show the same `skippedContributionIds`, check whether skipped records are advancing `lastSuccessfulSyncAt` and being added to `processedContributionIds`. Records without donor email should not pin the checkpoint forever.
 
 ### Routing
 

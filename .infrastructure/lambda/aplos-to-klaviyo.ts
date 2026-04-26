@@ -125,8 +125,21 @@ function ensureLeadingSlash(path: string): string {
   return path.startsWith("/") ? path : `/${path}`;
 }
 
-function normalizePemKey(value: string): string {
-  return value.includes("\\n") ? value.replace(/\\n/g, "\n") : value;
+export function normalizeAplosPrivateKey(value: string): string {
+  const normalized = value.includes("\\n")
+    ? value.replace(/\\n/g, "\n")
+    : value;
+  if (normalized.includes("-----BEGIN")) {
+    return normalized;
+  }
+
+  const base64Key = normalized.replace(/\s+/g, "");
+  const lines = base64Key.match(/.{1,64}/g) || [];
+  return [
+    "-----BEGIN PRIVATE KEY-----",
+    ...lines,
+    "-----END PRIVATE KEY-----",
+  ].join("\n");
 }
 
 function parseSecretValue(secretString: string): string {
@@ -176,11 +189,13 @@ async function getKlaviyoApiKey(): Promise<string> {
 
 async function getAplosPrivateKey(): Promise<string> {
   if (process.env.APLOS_PRIVATE_KEY_PEM?.trim()) {
-    return normalizePemKey(getRequiredEnv("APLOS_PRIVATE_KEY_PEM"));
+    return normalizeAplosPrivateKey(getRequiredEnv("APLOS_PRIVATE_KEY_PEM"));
   }
 
   const secretName = getRequiredEnv("APLOS_PRIVATE_KEY_SECRET_NAME");
-  return normalizePemKey(parseSecretValue(await getSecret(secretName)).trim());
+  return normalizeAplosPrivateKey(
+    parseSecretValue(await getSecret(secretName)).trim(),
+  );
 }
 
 async function getAplosAccountId(): Promise<string | undefined> {
@@ -188,7 +203,10 @@ async function getAplosAccountId(): Promise<string | undefined> {
     return getRequiredEnv("APLOS_ACCOUNT_ID");
   }
 
-  if (process.env.LOCAL_RUN === "true" || process.env.APLOS_PRIVATE_KEY_PEM?.trim()) {
+  if (
+    process.env.LOCAL_RUN === "true" ||
+    process.env.APLOS_PRIVATE_KEY_PEM?.trim()
+  ) {
     return undefined;
   }
 
@@ -208,7 +226,10 @@ async function getAplosAccountId(): Promise<string | undefined> {
   return typeof accountId === "string" ? accountId.trim() : undefined;
 }
 
-function decryptAplosToken(encryptedToken: string, privateKeyPem: string): string {
+function decryptAplosToken(
+  encryptedToken: string,
+  privateKeyPem: string,
+): string {
   const decryptedBuffer = privateDecrypt(
     {
       key: privateKeyPem,
@@ -223,8 +244,9 @@ function decryptAplosToken(encryptedToken: string, privateKeyPem: string): strin
 async function fetchJson<T>(input: string, init?: RequestInit): Promise<T> {
   const response = await fetch(input, init);
   if (!response.ok) {
+    const body = await response.text();
     throw new Error(
-      `Request failed: ${response.status} ${response.statusText} for ${input}`,
+      `Request failed: ${response.status} ${response.statusText} for ${input}: ${body}`,
     );
   }
   return (await response.json()) as T;
@@ -247,12 +269,12 @@ async function getAplosAccessToken(
   return decryptAplosToken(encryptedToken, privateKeyPem);
 }
 
-function buildAplosHeaders(
+export function buildAplosHeaders(
   accessToken: string,
   accountId?: string,
 ): Record<string, string> {
   const headers: Record<string, string> = {
-    Authorization: `Bearer ${accessToken}`,
+    Authorization: `Bearer: ${accessToken}`,
     Accept: "application/json",
   };
 
@@ -264,7 +286,8 @@ function buildAplosHeaders(
 }
 
 function toAplosTimestamp(date: Date): string {
-  const pad = (value: number, digits = 2) => value.toString().padStart(digits, "0");
+  const pad = (value: number, digits = 2) =>
+    value.toString().padStart(digits, "0");
   const year = date.getUTCFullYear();
   const month = pad(date.getUTCMonth() + 1);
   const day = pad(date.getUTCDate());
@@ -325,7 +348,9 @@ async function getContributionDetails(
   });
 
   if (!response.data?.contribution) {
-    throw new Error(`Contribution ${contributionId} was missing from response.`);
+    throw new Error(
+      `Contribution ${contributionId} was missing from response.`,
+    );
   }
 
   return response.data.contribution;
@@ -367,6 +392,16 @@ function parseDate(value: string | undefined): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
+export function getContributionCheckpoint(
+  contribution: Pick<AplosContribution, "modified" | "created">,
+): string | null {
+  return (
+    parseDate(contribution.modified)?.toISOString() ||
+    parseDate(contribution.created)?.toISOString() ||
+    null
+  );
+}
+
 async function getSyncState(paramName: string): Promise<SyncState> {
   if (process.env.LOCAL_RUN === "true") {
     return { lastSuccessfulSyncAt: null, processedContributionIds: [] };
@@ -387,8 +422,8 @@ async function getSyncState(paramName: string): Promise<SyncState> {
     return {
       lastSuccessfulSyncAt: parsed.lastSuccessfulSyncAt || null,
       processedContributionIds: Array.isArray(parsed.processedContributionIds)
-        ? parsed.processedContributionIds.filter((value): value is number =>
-            typeof value === "number",
+        ? parsed.processedContributionIds.filter(
+            (value): value is number => typeof value === "number",
           )
         : [],
     };
@@ -398,14 +433,20 @@ async function getSyncState(paramName: string): Promise<SyncState> {
       typeof error === "object" && error !== null && "__type" in error
         ? String((error as { __type?: string }).__type)
         : "";
-    if (message.includes("ParameterNotFound") || errorType.includes("ParameterNotFound")) {
+    if (
+      message.includes("ParameterNotFound") ||
+      errorType.includes("ParameterNotFound")
+    ) {
       return { lastSuccessfulSyncAt: null, processedContributionIds: [] };
     }
     throw error;
   }
 }
 
-async function putSyncState(paramName: string, state: SyncState): Promise<void> {
+async function putSyncState(
+  paramName: string,
+  state: SyncState,
+): Promise<void> {
   if (process.env.LOCAL_RUN === "true") {
     return;
   }
@@ -448,7 +489,9 @@ function buildKlaviyoEventPayload(
   const eventTime =
     parseDate(contribution.modified)?.toISOString() ||
     parseDate(contribution.created)?.toISOString() ||
-    (contribution.date ? new Date(`${contribution.date}T12:00:00.000Z`).toISOString() : undefined);
+    (contribution.date
+      ? new Date(`${contribution.date}T12:00:00.000Z`).toISOString()
+      : undefined);
 
   const profileAttributes: JsonRecord = {
     email: contactEmail,
@@ -559,19 +602,22 @@ export async function runSync(): Promise<SyncResult> {
   const dryRun = getBooleanEnv("DRY_RUN", false);
   const aplosEndpoint = getEnv("APLOS_ENDPOINT", DEFAULT_APLOS_ENDPOINT);
 
-  const [privateKeyPem, klaviyoApiKey, accountId, syncState] = await Promise.all([
-    getAplosPrivateKey(),
-    getKlaviyoApiKey(),
-    getAplosAccountId(),
-    getSyncState(syncStateParamName),
-  ]);
+  const [privateKeyPem, klaviyoApiKey, accountId, syncState] =
+    await Promise.all([
+      getAplosPrivateKey(),
+      getKlaviyoApiKey(),
+      getAplosAccountId(),
+      getSyncState(syncStateParamName),
+    ]);
 
   const token = await getAplosAccessToken(
     aplosClientId,
     privateKeyPem,
     aplosAuthBaseUrl,
   );
-  const fallbackStartDate = new Date(Date.now() - syncLookbackHours * 60 * 60 * 1000);
+  const fallbackStartDate = new Date(
+    Date.now() - syncLookbackHours * 60 * 60 * 1000,
+  );
   const checkpointDate =
     parseDate(syncState.lastSuccessfulSyncAt || undefined) || fallbackStartDate;
   const overlapCheckpoint = new Date(checkpointDate.getTime() - 5 * 60 * 1000);
@@ -594,13 +640,16 @@ export async function runSync(): Promise<SyncResult> {
 
   const sortedContributions = updatedContributions.sort((left, right) => {
     const leftDate = parseDate(left.modified || left.created)?.getTime() || 0;
-    const rightDate = parseDate(right.modified || right.created)?.getTime() || 0;
+    const rightDate =
+      parseDate(right.modified || right.created)?.getTime() || 0;
     return leftDate - rightDate;
   });
 
   for (const contributionSummary of sortedContributions) {
     if (seenIds.has(contributionSummary.id)) {
       skippedContributionIds.push(contributionSummary.id);
+      newestCheckpoint =
+        getContributionCheckpoint(contributionSummary) || newestCheckpoint;
       continue;
     }
 
@@ -622,11 +671,13 @@ export async function runSync(): Promise<SyncResult> {
           contactCache,
         )
       : null;
-    const contactEmail =
-      contact?.email || primaryLine?.contact?.email || "";
+    const contactEmail = contact?.email || primaryLine?.contact?.email || "";
 
     if (!contactEmail) {
       skippedContributionIds.push(contribution.id);
+      seenIds.add(contribution.id);
+      newestCheckpoint =
+        getContributionCheckpoint(contribution) || newestCheckpoint;
       continue;
     }
 
@@ -645,9 +696,7 @@ export async function runSync(): Promise<SyncResult> {
     seenIds.add(contribution.id);
 
     const candidateCheckpoint =
-      parseDate(contribution.modified)?.toISOString() ||
-      parseDate(contribution.created)?.toISOString() ||
-      newestCheckpoint;
+      getContributionCheckpoint(contribution) || newestCheckpoint;
 
     newestCheckpoint = candidateCheckpoint || newestCheckpoint;
   }
@@ -657,6 +706,7 @@ export async function runSync(): Promise<SyncResult> {
     processedContributionIds: uniqueNumbers([
       ...syncState.processedContributionIds,
       ...processedContributionIds,
+      ...skippedContributionIds,
     ]).slice(-MAX_PROCESSED_IDS),
   };
 
