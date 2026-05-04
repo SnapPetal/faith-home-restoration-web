@@ -20,7 +20,7 @@
   "devDependencies": {
     "@types/jest": "30.0.0",
     "@types/node": "25.6.0",
-    "aws-cdk": "2.1119.0",
+    "aws-cdk": "2.1120.0",
     "esbuild": "0.28.0",
     "jest": "30.3.0",
     "prettier": "3.8.3",
@@ -31,7 +31,7 @@
   "dependencies": {
     "@aws-sdk/client-secrets-manager": "^3.1037.0",
     "@aws-sdk/client-ssm": "^3.1037.0",
-    "aws-cdk-lib": "2.251.0",
+    "aws-cdk-lib": "2.252.0",
     "cdk-simplewebsite-deploy": "2.2.3",
     "constructs": "10.6.0"
   }
