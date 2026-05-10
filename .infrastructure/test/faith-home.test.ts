@@ -77,6 +77,32 @@ describe("FaithHomeStack", () => {
     });
   });
 
+  test("Aplos to Klaviyo Lambda has failure monitoring", () => {
+    template.hasResourceProperties("AWS::SNS::Topic", {
+      DisplayName: "Faith Home Aplos sync alerts",
+    });
+
+    template.hasResourceProperties("AWS::SNS::Subscription", {
+      Protocol: "email",
+      Endpoint: {
+        Ref: "AplosSyncAlarmEmail",
+      },
+    });
+
+    template.hasResourceProperties("AWS::CloudWatch::Alarm", {
+      ComparisonOperator: "GreaterThanOrEqualToThreshold",
+      EvaluationPeriods: 1,
+      Threshold: 1,
+      TreatMissingData: "notBreaching",
+    });
+  });
+
+  test("Aplos to Klaviyo Lambda logs have bounded retention", () => {
+    template.hasResourceProperties("AWS::Logs::LogGroup", {
+      RetentionInDays: 90,
+    });
+  });
+
   test("Aplos sync state parameter is created", () => {
     template.hasResourceProperties("AWS::SSM::Parameter", {
       Name: "/faith-home/aplos-klaviyo/sync-state",

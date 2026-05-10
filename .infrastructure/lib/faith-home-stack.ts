@@ -4,18 +4,24 @@ import {
   StackProps,
   CfnParameter,
   SecretValue,
+  CfnCondition,
+  Fn,
 } from "aws-cdk-lib";
 import * as route53 from "aws-cdk-lib/aws-route53";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
+import * as cloudwatch from "aws-cdk-lib/aws-cloudwatch";
+import * as cloudwatchActions from "aws-cdk-lib/aws-cloudwatch-actions";
 import * as events from "aws-cdk-lib/aws-events";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as lambdaNodejs from "aws-cdk-lib/aws-lambda-nodejs";
+import * as logs from "aws-cdk-lib/aws-logs";
 import { Construct } from "constructs";
 import { CreateCloudfrontSite } from "cdk-simplewebsite-deploy";
 import { HttpsRedirect } from "aws-cdk-lib/aws-route53-patterns";
 import * as targets from "aws-cdk-lib/aws-events-targets";
 import * as ssm from "aws-cdk-lib/aws-ssm";
 import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
+import * as sns from "aws-cdk-lib/aws-sns";
 import * as path from "path";
 
 export class FaithHomeStack extends Stack {
@@ -61,6 +67,25 @@ export class FaithHomeStack extends Stack {
       type: "String",
       default: "Faith Home Donation",
     });
+    const aplosSyncAlarmEmail = new CfnParameter(
+      this,
+      "AplosSyncAlarmEmail",
+      {
+        type: "String",
+        default: "thon.becker@gmail.com",
+        description:
+          "Optional email address to subscribe to Aplos sync Lambda failure alerts.",
+      },
+    );
+    const hasAplosSyncAlarmEmail = new CfnCondition(
+      this,
+      "HasAplosSyncAlarmEmail",
+      {
+        expression: Fn.conditionNot(
+          Fn.conditionEquals(aplosSyncAlarmEmail.valueAsString, ""),
+        ),
+      },
+    );
 
     // Create CloudFront site with cost and security optimizations
     new CreateCloudfrontSite(this, "WebsiteFaithHome", {
@@ -118,6 +143,13 @@ export class FaithHomeStack extends Stack {
         processedContributionIds: [],
       }),
     });
+    const aplosToKlaviyoLogGroup = new logs.LogGroup(
+      this,
+      "AplosToKlaviyoLogGroup",
+      {
+        retention: logs.RetentionDays.THREE_MONTHS,
+      },
+    );
 
     const aplosToKlaviyoFunction = new lambdaNodejs.NodejsFunction(
       this,
@@ -128,6 +160,7 @@ export class FaithHomeStack extends Stack {
         handler: "handler",
         timeout: Duration.minutes(2),
         memorySize: 512,
+        logGroup: aplosToKlaviyoLogGroup,
         environment: {
           KLAVIYO_API_KEY_SECRET_NAME: klaviyoApiKeySecretName.valueAsString,
           KLAVIYO_BASE_URL: klaviyoBaseUrl.valueAsString,
@@ -155,5 +188,44 @@ export class FaithHomeStack extends Stack {
       schedule: events.Schedule.rate(Duration.minutes(30)),
       targets: [new targets.LambdaFunction(aplosToKlaviyoFunction)],
     });
+
+    const aplosSyncAlarmTopic = new sns.Topic(
+      this,
+      "AplosToKlaviyoAlarmTopic",
+      {
+        displayName: "Faith Home Aplos sync alerts",
+      },
+    );
+    const aplosSyncAlarmSubscription = new sns.CfnSubscription(
+      this,
+      "AplosToKlaviyoAlarmEmailSubscription",
+      {
+        protocol: "email",
+        topicArn: aplosSyncAlarmTopic.topicArn,
+        endpoint: aplosSyncAlarmEmail.valueAsString,
+      },
+    );
+    aplosSyncAlarmSubscription.cfnOptions.condition = hasAplosSyncAlarmEmail;
+
+    const aplosSyncErrorAlarm = new cloudwatch.Alarm(
+      this,
+      "AplosToKlaviyoErrorAlarm",
+      {
+        metric: aplosToKlaviyoFunction.metricErrors({
+          period: Duration.minutes(30),
+          statistic: "Sum",
+        }),
+        threshold: 1,
+        evaluationPeriods: 1,
+        comparisonOperator:
+          cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+        treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+        alarmDescription:
+          "Aplos to Klaviyo sync Lambda failed at least once in a 30-minute period.",
+      },
+    );
+    aplosSyncErrorAlarm.addAlarmAction(
+      new cloudwatchActions.SnsAction(aplosSyncAlarmTopic),
+    );
   }
 }
