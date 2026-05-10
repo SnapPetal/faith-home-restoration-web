@@ -73,7 +73,7 @@ describe("FaithHomeStack", () => {
     });
 
     template.hasResourceProperties("AWS::Events::Rule", {
-      ScheduleExpression: "rate(15 minutes)",
+      ScheduleExpression: "rate(30 minutes)",
     });
   });
 

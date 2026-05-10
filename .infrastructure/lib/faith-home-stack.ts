@@ -57,14 +57,6 @@ export class FaithHomeStack extends Stack {
       type: "String",
       default: "/hermes/api/v1/contributions",
     });
-    const aplosAccessTokenParamName = new CfnParameter(
-      this,
-      "AplosAccessTokenParamName",
-      {
-        type: "String",
-        default: "access_token",
-      },
-    );
     const klaviyoMetricName = new CfnParameter(this, "KlaviyoMetricName", {
       type: "String",
       default: "Faith Home Donation",
@@ -145,8 +137,6 @@ export class FaithHomeStack extends Stack {
           APLOS_AUTH_BASE_URL: aplosAuthBaseUrl.valueAsString,
           APLOS_BASE_URL: aplosBaseUrl.valueAsString,
           APLOS_ENDPOINT: aplosEndpoint.valueAsString,
-          APLOS_ACCESS_TOKEN_PARAM_NAME:
-            aplosAccessTokenParamName.valueAsString,
           APLOS_SYNC_STATE_PARAM_NAME: syncStateParameter.parameterName,
           KLAVIYO_METRIC_NAME: klaviyoMetricName.valueAsString,
         },
@@ -162,7 +152,7 @@ export class FaithHomeStack extends Stack {
     syncStateParameter.grantWrite(aplosToKlaviyoFunction);
 
     new events.Rule(this, "AplosToKlaviyoSchedule", {
-      schedule: events.Schedule.rate(Duration.minutes(15)),
+      schedule: events.Schedule.rate(Duration.minutes(30)),
       targets: [new targets.LambdaFunction(aplosToKlaviyoFunction)],
     });
   }
