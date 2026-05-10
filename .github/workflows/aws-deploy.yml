@@ -31,4 +31,5 @@ jobs:
           yarn
           yarn cdk synth
           yarn cdk deploy --all --require-approval never \
-            --parameters AplosClientId=$APLOS_CLIENT_ID
+            --parameters AplosClientId=$APLOS_CLIENT_ID \
+            --parameters AplosSyncAlarmEmail=thon.becker+faithhome-alerts@gmail.com
