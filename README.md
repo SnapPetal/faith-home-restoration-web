@@ -78,24 +78,27 @@ Formats code using Prettier.
 
 ---
 
-## Infrastructure: CDK for Daily Aplos → Klaviyo Sync (EventBridge + Lambda)
+## Infrastructure: CDK for Aplos → Klaviyo Sync (EventBridge + Lambda)
 
-This project provisions a scheduled job (EventBridge Rule) that triggers a Node.js (Node 22) Lambda once per day. The Lambda reads from the Aplos API and posts a Klaviyo event via the Klaviyo API. Both API keys are stored securely in AWS Secrets Manager.
+This project provisions a scheduled job (EventBridge Rule) that triggers a Node.js (Node 22) Lambda every 30 minutes. The Lambda reads updated Aplos contributions and posts donation events to Klaviyo. API credentials are stored in AWS Secrets Manager, while sync checkpoint state is stored in SSM Parameter Store.
 
 What it does
 
-- Triggers once per day using Amazon EventBridge (rate(1 day))
+- Triggers every 30 minutes using Amazon EventBridge (`rate(30 minutes)`)
 - Reads the Klaviyo API key and the Aplos private key from Secrets Manager (secret names are configurable)
 - Authenticates to Aplos using public-key cryptography:
   - Requests an encrypted access token using your Aplos Client ID
   - Decrypts the token with your private key
-  - Calls an Aplos endpoint including the decrypted access token as a query parameter
-- Posts a minimal Klaviyo Event (JSON:API format) using the official Klaviyo Node SDK (klaviyo-api)
+  - Calls Aplos APIs with the documented `Authorization: Bearer: <token>` header
+- Posts a Klaviyo Event using Klaviyo's Events API
+- Stores `lastSuccessfulSyncAt` and recently processed contribution IDs in `/faith-home/aplos-klaviyo/sync-state`
+- Publishes Lambda failure alerts to SNS when the Lambda has at least one error in a 30-minute period
 
 Notes and security
 
 - Do not hardcode your API keys. Store them in Secrets Manager.
-- You can adjust the Aplos endpoint, auth scheme, and event mapping later if needed.
+- Secrets Manager stores sensitive credentials. SSM Parameter Store stores non-secret sync state.
+- The Lambda log group is retained for 90 days.
 
 ### Prerequisites
 
@@ -105,7 +108,7 @@ Notes and security
 
 ### Configure the secrets
 
-Important: The CDK stack does not create these Secrets Manager secrets. You must create them yourself (or supply different names via stack parameters). Each secret can be a raw string or a small JSON object.
+Important: The CDK stack creates placeholder Secrets Manager secrets. Replace their values after deploy, or supply different names via stack parameters. Each secret can be a raw string or a small JSON object.
 
 Klaviyo secret (one of):
 
@@ -162,7 +165,7 @@ yarn lambda:aplos:local
 
 The script imports the Lambda handler and invokes it once. When `KLAVIYO_API_KEY` and `APLOS_PRIVATE_KEY_PEM` are provided, the function will not attempt to read from Secrets Manager.
 
-Tip: For a dry run against Aplos without posting to Klaviyo, temporarily comment out the Klaviyo call in the handler or point Klaviyo to a test workspace.
+Tip: For a dry run against Aplos without posting to Klaviyo, set `DRY_RUN=true` when running locally.
 
 ### Deploy
 
@@ -188,15 +191,26 @@ Parameters
 - AplosClientId (no default)
 - AplosPrivateKeySecretName (default: AplosPrivateKey)
 - AplosAuthBaseUrl (default: https://app.aplos.com)
-- AplosBaseUrl (default: https://api.aplos.com)
-- AplosAccessTokenParamName (default: access_token)
+- AplosBaseUrl (default: https://app.aplos.com)
+- AplosEndpoint (default: /hermes/api/v1/contributions)
+- KlaviyoMetricName (default: Faith Home Donation)
+- AplosSyncAlarmTopicArn (default: arn:aws:sns:us-east-1:664759038511:nextcloud-monitoring-stack-NextcloudRecoveryTopic032445D7-yZKC3bssjsY2)
 
 Environment variables (pre-configured in the stack, can be overridden in code):
 
-- APLOS_ENDPOINT (default: /api/v1/contributions)
-- APLOS_ACCESS_TOKEN_PARAM_NAME (default: access_token)
+- APLOS_ENDPOINT (default: /hermes/api/v1/contributions)
+- APLOS_SYNC_STATE_PARAM_NAME (default: /faith-home/aplos-klaviyo/sync-state)
+- APLOS_SYNC_LOOKBACK_HOURS (default: 72)
+- APLOS_PAGE_SIZE (default: 100)
+- DRY_RUN (default: false)
 
-Note: Earlier drafts referenced /api/v1/donations as a placeholder. That path is not used by this stack. The Aplos documented resource for this workflow is /api/v1/contributions.
+Note: The stack does not store or read an Aplos access token from Parameter Store. Each run requests an encrypted token from Aplos, decrypts it with the private key, and uses it for that run.
+
+Monitoring:
+
+- Lambda errors alarm: `Errors >= 1` over 30 minutes
+- Alert topic: existing confirmed Nextcloud SNS recovery topic
+- Lambda logs: retained for 90 days
 
 There is no API Gateway exposed for this workflow. The job runs automatically on the defined schedule.
 

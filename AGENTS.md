@@ -61,7 +61,8 @@ Do not pass an explicit `--backend` to `aws-vault` unless the user's environment
 
 - `bin/faith-home.ts` — CDK app entry point; stack name `faith-home-app-stack`, region `us-east-1`
 - `lib/faith-home-stack.ts` — CDK stack: CloudFront site via `cdk-simplewebsite-deploy`, HTTPS redirect from apex to `www`
-- Lambda (Aplos→Klaviyo sync): triggered every 15 minutes via EventBridge; reads Aplos contributions API and posts a Klaviyo event. API keys are stored in AWS Secrets Manager (`KlaviyoApiKey`, `AplosPrivateKey`). The CDK stack creates placeholder secrets, but the secret values must be replaced manually with real credentials after deploy.
+- Lambda (Aplos→Klaviyo sync): triggered every 30 minutes via EventBridge; reads Aplos contributions API and posts a Klaviyo event. API keys are stored in AWS Secrets Manager (`KlaviyoApiKey`, `AplosPrivateKey`). Sync checkpoint state is stored in SSM Parameter Store at `/faith-home/aplos-klaviyo/sync-state`. The CDK stack creates placeholder secrets, but the secret values must be replaced manually with real credentials after deploy.
+- Monitoring: the Aplos sync Lambda has a CloudWatch alarm for `Errors >= 1` over a 30-minute period. Alerts publish to the existing confirmed Nextcloud SNS topic (`nextcloud-monitoring-stack-NextcloudRecoveryTopic032445D7-yZKC3bssjsY2`). Lambda logs are retained for 90 days.
 
 ### Aplos→Klaviyo Troubleshooting
 

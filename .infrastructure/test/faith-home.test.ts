@@ -78,18 +78,12 @@ describe("FaithHomeStack", () => {
   });
 
   test("Aplos to Klaviyo Lambda has failure monitoring", () => {
-    template.hasResourceProperties("AWS::SNS::Topic", {
-      DisplayName: "Faith Home Aplos sync alerts",
-    });
-
-    template.hasResourceProperties("AWS::SNS::Subscription", {
-      Protocol: "email",
-      Endpoint: {
-        Ref: "AplosSyncAlarmEmail",
-      },
-    });
-
     template.hasResourceProperties("AWS::CloudWatch::Alarm", {
+      AlarmActions: [
+        {
+          Ref: "AplosSyncAlarmTopicArn",
+        },
+      ],
       ComparisonOperator: "GreaterThanOrEqualToThreshold",
       EvaluationPeriods: 1,
       Threshold: 1,

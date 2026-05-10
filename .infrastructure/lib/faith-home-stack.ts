@@ -4,8 +4,6 @@ import {
   StackProps,
   CfnParameter,
   SecretValue,
-  CfnCondition,
-  Fn,
 } from "aws-cdk-lib";
 import * as route53 from "aws-cdk-lib/aws-route53";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
@@ -67,23 +65,15 @@ export class FaithHomeStack extends Stack {
       type: "String",
       default: "Faith Home Donation",
     });
-    const aplosSyncAlarmEmail = new CfnParameter(
+    const aplosSyncAlarmTopicArn = new CfnParameter(
       this,
-      "AplosSyncAlarmEmail",
+      "AplosSyncAlarmTopicArn",
       {
         type: "String",
-        default: "thon.becker+faithhome-alerts@gmail.com",
+        default:
+          "arn:aws:sns:us-east-1:664759038511:nextcloud-monitoring-stack-NextcloudRecoveryTopic032445D7-yZKC3bssjsY2",
         description:
-          "Optional email address to subscribe to Aplos sync Lambda failure alerts.",
-      },
-    );
-    const hasAplosSyncAlarmEmail = new CfnCondition(
-      this,
-      "HasAplosSyncAlarmEmail",
-      {
-        expression: Fn.conditionNot(
-          Fn.conditionEquals(aplosSyncAlarmEmail.valueAsString, ""),
-        ),
+          "Existing SNS topic ARN for Aplos sync Lambda failure alerts.",
       },
     );
 
@@ -189,23 +179,11 @@ export class FaithHomeStack extends Stack {
       targets: [new targets.LambdaFunction(aplosToKlaviyoFunction)],
     });
 
-    const aplosSyncAlarmTopic = new sns.Topic(
+    const aplosSyncAlarmTopic = sns.Topic.fromTopicArn(
       this,
       "AplosToKlaviyoAlarmTopic",
-      {
-        displayName: "Faith Home Aplos sync alerts",
-      },
+      aplosSyncAlarmTopicArn.valueAsString,
     );
-    const aplosSyncAlarmSubscription = new sns.CfnSubscription(
-      this,
-      "AplosToKlaviyoAlarmEmailSubscription",
-      {
-        protocol: "email",
-        topicArn: aplosSyncAlarmTopic.topicArn,
-        endpoint: aplosSyncAlarmEmail.valueAsString,
-      },
-    );
-    aplosSyncAlarmSubscription.cfnOptions.condition = hasAplosSyncAlarmEmail;
 
     const aplosSyncErrorAlarm = new cloudwatch.Alarm(
       this,

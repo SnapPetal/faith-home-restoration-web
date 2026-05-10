@@ -1,15 +1,57 @@
-# Welcome to your CDK TypeScript project
+# Faith Home Infrastructure
 
-You should explore the contents of this project. It demonstrates a CDK app with an instance of a stack (`InfrastructureStack`)
-which contains an Amazon SQS queue that is subscribed to an Amazon SNS topic.
+AWS CDK v2 infrastructure for faithhomerestoration.org.
 
-The `cdk.json` file tells the CDK Toolkit how to execute your app.
+## What This Stack Deploys
 
-## Useful commands
+- Static React site to S3 + CloudFront using `cdk-simplewebsite-deploy`
+- Route53 records for `www.faithhomerestoration.org`
+- HTTPS redirect from apex `faithhomerestoration.org` to `www`
+- A scheduled Aplos to Klaviyo donation sync Lambda
+- Secrets Manager placeholders for Klaviyo and Aplos credentials
+- SSM Parameter Store sync checkpoint state
+- CloudWatch alarm for Lambda failures, published to the existing confirmed Nextcloud SNS topic
 
-- `npm run build` compile typescript to js
-- `npm run watch` watch for changes and compile
-- `npm run test` perform the jest unit tests
-- `cdk deploy` deploy this stack to your default AWS account/region
-- `cdk diff` compare deployed stack with current state
-- `cdk synth` emits the synthesized CloudFormation template
+## Commands
+
+Run from `.infrastructure/`:
+
+```bash
+yarn install
+yarn build
+yarn test
+yarn cdk synth
+yarn cdk diff
+yarn cdk deploy
+yarn lambda:aplos:local
+```
+
+For AWS operations, use the local profile:
+
+```bash
+aws-vault exec thonbecker -- yarn cdk diff
+aws-vault exec thonbecker -- yarn cdk deploy --require-approval never
+```
+
+## Aplos To Klaviyo Sync
+
+The Lambda runs every 30 minutes through EventBridge.
+
+Secrets Manager:
+
+- `KlaviyoApiKey`
+- `AplosPrivateKey`
+
+SSM Parameter Store:
+
+- `/faith-home/aplos-klaviyo/sync-state`
+
+The Lambda does not use a stored Aplos access token. Each run requests an encrypted token from Aplos, decrypts it with the Aplos private key, and uses it in the documented `Authorization: Bearer: <token>` header.
+
+## Monitoring
+
+- Lambda log retention: 90 days
+- CloudWatch alarm: Lambda `Errors >= 1` over 30 minutes
+- Alert SNS topic: `nextcloud-monitoring-stack-NextcloudRecoveryTopic032445D7-yZKC3bssjsY2`
+
+The stack imports the existing Nextcloud topic by ARN instead of managing an email subscription directly.
