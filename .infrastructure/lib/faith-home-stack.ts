@@ -72,7 +72,7 @@ export class FaithHomeStack extends Stack {
       "AplosSyncAlarmEmail",
       {
         type: "String",
-        default: "thon.becker@gmail.com",
+        default: "thon.becker+faithhome-alerts@gmail.com",
         description:
           "Optional email address to subscribe to Aplos sync Lambda failure alerts.",
       },
