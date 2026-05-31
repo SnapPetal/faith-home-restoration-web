@@ -61,14 +61,16 @@ describe("FaithHomeStack", () => {
 
   test("Certificate is created for the domain", () => {
     // ACM certificate should be created
-    const certificates = template.findResources("AWS::CertificateManager::Certificate");
+    const certificates = template.findResources(
+      "AWS::CertificateManager::Certificate",
+    );
     expect(Object.keys(certificates).length).toBeGreaterThanOrEqual(1);
   });
 
   test("Aplos to Klaviyo Lambda is created on a schedule", () => {
     template.hasResourceProperties("AWS::Lambda::Function", {
       Handler: "index.handler",
-      Runtime: "nodejs22.x",
+      Runtime: "nodejs24.x",
       Timeout: 120,
     });
 

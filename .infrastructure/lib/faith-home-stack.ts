@@ -104,14 +104,18 @@ export class FaithHomeStack extends Stack {
       }),
     });
 
-    const klaviyoSecret = new secretsmanager.Secret(this, "KlaviyoApiKeySecret", {
-      secretName: klaviyoApiKeySecretName.valueAsString,
-      secretStringValue: SecretValue.unsafePlainText(
-        "REPLACE_WITH_REAL_KLAVIYO_API_KEY",
-      ),
-      description:
-        "Placeholder Klaviyo private API key for Faith Home Aplos sync. Replace after deploy.",
-    });
+    const klaviyoSecret = new secretsmanager.Secret(
+      this,
+      "KlaviyoApiKeySecret",
+      {
+        secretName: klaviyoApiKeySecretName.valueAsString,
+        secretStringValue: SecretValue.unsafePlainText(
+          "REPLACE_WITH_REAL_KLAVIYO_API_KEY",
+        ),
+        description:
+          "Placeholder Klaviyo private API key for Faith Home Aplos sync. Replace after deploy.",
+      },
+    );
     const aplosPrivateKeySecret = new secretsmanager.Secret(
       this,
       "AplosPrivateKeySecret",
@@ -145,7 +149,7 @@ export class FaithHomeStack extends Stack {
       this,
       "AplosToKlaviyoFunction",
       {
-        runtime: lambda.Runtime.NODEJS_22_X,
+        runtime: lambda.Runtime.NODEJS_24_X,
         entry: path.join(__dirname, "..", "lambda", "aplos-to-klaviyo.ts"),
         handler: "handler",
         timeout: Duration.minutes(2),
@@ -164,7 +168,7 @@ export class FaithHomeStack extends Stack {
           KLAVIYO_METRIC_NAME: klaviyoMetricName.valueAsString,
         },
         bundling: {
-          target: "node22",
+          target: "node24",
         },
       },
     );
