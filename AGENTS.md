@@ -12,36 +12,36 @@ Website for Faith Home Restoration (faithhomerestoration.org) — a Christ-cente
 ## React App Commands
 
 ```bash
-yarn install       # Install dependencies
-yarn start         # Dev server at http://localhost:3000
-yarn build         # Production build to build/
-yarn test          # Run tests (interactive watch mode)
-yarn test --watchAll=false  # Run tests once (CI mode)
-yarn lint          # ESLint check
-yarn lint:fix      # ESLint auto-fix
-yarn format        # Prettier format
+pnpm install       # Install dependencies
+pnpm start         # Dev server at http://localhost:3000
+pnpm build         # Production build to build/
+pnpm test          # Run tests (interactive watch mode)
+pnpm test --watchAll=false  # Run tests once (CI mode)
+pnpm lint          # ESLint check
+pnpm lint:fix      # ESLint auto-fix
+pnpm format        # Prettier format
 ```
 
 ## Infrastructure Commands (run from `.infrastructure/`)
 
 ```bash
 cd .infrastructure
-yarn install       # Install CDK deps
-yarn build         # TypeScript compile
-yarn test          # Run CDK tests
-yarn cdk synth     # Synthesize CloudFormation
-yarn cdk deploy    # Deploy to AWS (us-east-1, account 664759038511)
-yarn lambda:aplos:local  # Run the Aplos→Klaviyo Lambda locally
+pnpm install       # Install CDK deps
+pnpm build         # TypeScript compile
+pnpm test          # Run CDK tests
+pnpm cdk synth     # Synthesize CloudFormation
+pnpm cdk deploy    # Deploy to AWS (us-east-1, account 664759038511)
+pnpm lambda:aplos:local  # Run the Aplos→Klaviyo Lambda locally
 ```
 
-To deploy the full site: run `yarn build` from the root first (CDK references `../build`), then deploy from `.infrastructure/`.
+To deploy the full site: run `pnpm build` from the root first (CDK references `../build`), then deploy from `.infrastructure/`.
 
 AWS access for this repo uses the local `thonbecker` profile:
 
 ```bash
 aws-vault exec thonbecker -- aws sts get-caller-identity
-aws-vault exec thonbecker -- yarn cdk diff
-aws-vault exec thonbecker -- yarn cdk deploy --require-approval never
+aws-vault exec thonbecker -- pnpm cdk diff
+aws-vault exec thonbecker -- pnpm cdk deploy --require-approval never
 ```
 
 Do not pass an explicit `--backend` to `aws-vault` unless the user's environment specifically requires it.

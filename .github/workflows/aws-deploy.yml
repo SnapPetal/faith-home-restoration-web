@@ -13,13 +13,18 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.10.0
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
+          cache: pnpm
       - name: Install web dependencies
-        run: yarn
+        run: pnpm install --frozen-lockfile
       - name: Build web package
-        run: yarn run build
+        run: pnpm run build
       - name: Verify AWS role
         run: |
           test -n "${{ secrets.AWS_ROLE_TO_ASSUME }}"
@@ -35,7 +40,6 @@ jobs:
           APLOS_CLIENT_ID: ${{ secrets.APLOS_CLIENT_ID }}
         run: |
           test -n "$APLOS_CLIENT_ID"
-          yarn
-          yarn cdk synth
-          yarn cdk deploy --all --require-approval never \
+          pnpm cdk synth
+          pnpm cdk deploy --all --require-approval never \
             --parameters AplosClientId=$APLOS_CLIENT_ID

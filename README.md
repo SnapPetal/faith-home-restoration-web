@@ -40,39 +40,39 @@ This React-based website includes:
 ### Prerequisites
 
 - Node.js 22+
-- Yarn package manager
+- pnpm package manager
 
 ### Getting Started
 
 Install dependencies:
 
 ```bash
-yarn install
+pnpm install
 ```
 
 ### Available Scripts
 
-#### `yarn start`
+#### `pnpm start`
 
 Runs the app in development mode. Open [http://localhost:3000](http://localhost:3000) to view it in your browser. The page will reload when you make changes.
 
-#### `yarn build`
+#### `pnpm build`
 
 Builds the app for production to the `build` folder. The build is optimized and minified for deployment.
 
-#### `yarn test`
+#### `pnpm test`
 
 Launches the test runner in interactive watch mode.
 
-#### `yarn lint`
+#### `pnpm lint`
 
 Runs ESLint to check for code quality issues.
 
-#### `yarn lint:fix`
+#### `pnpm lint:fix`
 
 Runs ESLint and automatically fixes fixable issues.
 
-#### `yarn format`
+#### `pnpm format`
 
 Formats code using Prettier.
 
@@ -144,7 +144,7 @@ You can run the scheduled Lambda locally without deploying to AWS. This is usefu
 Prerequisites:
 
 - Node.js 22+
-- From the repo root: `cd .infrastructure && yarn install`
+- From the repo root: `pnpm install`
 
 Provide credentials via environment variables to bypass Secrets Manager during local runs:
 
@@ -161,7 +161,7 @@ KLAVIYO_API_KEY=pk_XXXX \\
 APLOS_CLIENT_ID=YOUR_CLIENT_ID \\
 APLOS_PRIVATE_KEY_PEM="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----" \\
 APLOS_ACCOUNT_ID=123456 \\
-yarn lambda:aplos:local
+pnpm lambda:aplos:local
 
 The script imports the Lambda handler and invokes it once. When `KLAVIYO_API_KEY` and `APLOS_PRIVATE_KEY_PEM` are provided, the function will not attempt to read from Secrets Manager.
 
@@ -172,15 +172,15 @@ Tip: For a dry run against Aplos without posting to Klaviyo, set `DRY_RUN=true` 
 From the project root:
 
 - Build the web app (so CloudFront deploy has the latest build):
-  yarn build
+  pnpm build
 
 - Install infrastructure dependencies (first time or when deps change):
   cd .infrastructure
-  yarn install
+  pnpm install
 
 - Synthesize and deploy the CDK stack:
-  yarn cdk synth
-  yarn cdk deploy
+  pnpm cdk synth
+  pnpm cdk deploy
 
 By default, the stack name is faith-home-app-stack and the region is us-east-1 (see .infrastructure/bin/faith-home.ts). You can change these as needed.
 

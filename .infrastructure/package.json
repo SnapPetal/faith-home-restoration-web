@@ -2,6 +2,7 @@
   "name": "faith-home",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@11.10.0",
   "license": "UNLICENSED",
   "description": "AWS CDK infrastructure for Faith Home Restoration website",
   "scripts": {
@@ -12,27 +13,27 @@
     "compile": "tsc",
     "lint": "prettier . --check",
     "fix": "prettier . --write",
-    "deploy": "yarn build && cdk deploy --require-approval never",
+    "deploy": "pnpm run build && pnpm cdk deploy --require-approval never",
     "synth": "cdk synth",
     "diff": "cdk diff",
     "lambda:aplos:local": "node -r ts-node/register/transpile-only scripts/run-aplos-to-klaviyo-local.ts"
   },
   "devDependencies": {
     "@types/jest": "30.0.0",
-    "@types/node": "25.8.0",
-    "aws-cdk": "2.1124.1",
-    "esbuild": "0.28.0",
+    "@types/node": "26.1.0",
+    "aws-cdk": "2.1129.0",
+    "esbuild": "0.28.1",
     "jest": "30.4.2",
-    "prettier": "3.8.3",
-    "ts-jest": "29.4.9",
+    "prettier": "3.9.4",
+    "ts-jest": "29.4.11",
     "ts-node": "^10.9.2",
     "typescript": "6.0.3"
   },
   "dependencies": {
-    "@aws-sdk/client-secrets-manager": "^3.1048.0",
-    "@aws-sdk/client-ssm": "^3.1048.0",
-    "aws-cdk-lib": "2.257.0",
-    "cdk-simplewebsite-deploy": "2.2.4",
+    "@aws-sdk/client-secrets-manager": "^3.1079.0",
+    "@aws-sdk/client-ssm": "^3.1079.0",
+    "aws-cdk-lib": "2.261.0",
+    "cdk-simplewebsite-deploy": "2.2.6",
     "constructs": "10.6.0"
   }
 }
