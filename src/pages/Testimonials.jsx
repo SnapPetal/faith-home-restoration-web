@@ -60,17 +60,28 @@ const TESTIMONIALS = [
   },
   {
     id: 5,
+    name: "Katie Light",
+    role: "Resident",
+    image: null,
+    categories: ["addiction-recovery", "faith-journey", "personal-growth"],
+    content: [
+      "Thank you so much for your help with rent. You are not only covering my rent; you are helping me stay in a place dedicated to my healing and recovery. That is a huge deal.",
+      "Here at Faith Home, I can connect with Celebrate Recovery, Alcoholics Anonymous, and other places dedicated to healing and growth. I am able to learn life skills and connect with Christian friends. It means so much to me that people who were once perfect strangers are now perfectly loved friends who are helping fund my journey to recovery.",
+      "Thank you so much.",
+    ],
+  },
+  {
+    id: 6,
     name: "Sarah H.",
     role: "Resident",
     image: null,
     categories: ["addiction-recovery", "family-restoration", "faith-journey"],
     content: [
-      "God has transformed my life in ways I never thought possible. For more than a decade, I was trapped in a cycle of addiction, incarceration, and broken relationships. The weight of my past, including the loss of my parents and separation from my daughter, drove me deeper into despair. I was lost, angry, and completely disconnected from who I was created to be.",
-      "My turning point came during my last incarceration in 2021. What seemed like an eight-year sentence became my greatest blessing, a divine intervention that saved my life. Like Joseph in the Bible, what was meant for harm, God used for good (Genesis 50:20). In that season of isolation, I discovered true freedom through Christ.",
-      "Through God&apos;s grace, I found the courage to take responsibility for my actions, forgive those who hurt me, and, most importantly, forgive myself. I learned that vulnerability is not weakness; it is the foundation of true strength. My time in prison became a wilderness season in which I drew closer to God than ever before, guided by Psalm 27:8: &quot;When You said, &apos;Seek My face,&apos; my heart said to You, &apos;Your face, Lord, I will seek.&apos;&quot;",
-      "Today, I am living proof of God&apos;s redeeming love. I have a job I love, recently got my driver&apos;s license after ten years, and just bought my first car. But the greatest miracles are the restored relationships with my daughter and family, blessings I once thought were lost forever.",
-      "&quot;For I know the plans I have for you,&quot; declares the Lord, &quot;plans to prosper you and not to harm you, plans to give you hope and a future.&quot; - Jeremiah 29:11",
-      "Faith Home Restoration has been an answered prayer in my journey. The peace and purpose I have found in Christ surpass anything I could have imagined. To anyone who is struggling: do not give up. God can take your broken pieces and create something beautiful. I am living proof of His redeeming love.",
+      "My name is Sarah, and I have been a resident at Faith Home Restoration for over a year and a half. Ever since I made parole from TDCJ, I have been blessed to live here and become part of a lovely community of people.",
+      "What I treasure most is the restored relationship with my family and the ability to spend time with them. Trust has gradually been rebuilt, and soon I will have my daughter with me for four days in a row—the longest time we will have together since I first lost the battle to darkness many years ago. Through God's grace, I have been clean for over five years and am grateful for my freedom every day.",
+      "I am also grateful for God's peace and the ability to turn things over to Him. In moments of frustration, all it takes is lifting my eyes from the circumstances to the cross to be filled with renewed joy and strength. He is my strength and my song, truly closer to me than my heartbeat.",
+      "I am so happy to be part of the home I have found here among these women of faith, where we build each other up and pray for one another, celebrating the joys and offering comfort during the hard times.",
+      "Thank you for letting me share.",
     ],
   },
 ];
@@ -188,21 +199,12 @@ export default function Testimonials() {
                         </blockquote>
                         <div className="mt-auto">
                           <div className="d-flex align-items-center mb-3">
-                            {testimonial.image ? (
-                              <img
-                                src={testimonial.image}
-                                alt={`Testimonial from ${testimonial.name}`}
-                                className="rounded-circle me-3 testimonial-avatar"
-                                width="64"
-                                height="64"
-                                loading="lazy"
-                                decoding="async"
-                              />
-                            ) : (
-                              <div className="testimonial-avatar-placeholder d-flex align-items-center justify-content-center rounded-circle me-3 bg-primary text-white">
-                                {testimonial.initials}
-                              </div>
-                            )}
+                            <div
+                              className="testimonial-quote-mark d-flex align-items-center justify-content-center rounded-circle me-3 bg-primary text-white"
+                              aria-hidden="true"
+                            >
+                              <i className="bi bi-quote"></i>
+                            </div>
                             <div className="text-start">
                               <div className="fw-bold">{testimonial.name}</div>
                               <div className="text-secondary small">
