@@ -22,3 +22,21 @@
   font-size: 0.7rem;
   font-weight: 500;
 }
+
+.testimonial-quote-mark {
+  width: 48px;
+  height: 48px;
+  font-size: 1.5rem;
+}
+
+.featured-testimonial-card {
+  border-left: 4px solid var(--bs-success);
+}
+
+.testimonial-details summary {
+  cursor: pointer;
+}
+
+.testimonial-details summary::marker {
+  color: var(--bs-success);
+}

@@ -1,6 +1,7 @@
 import React, { useDeferredValue, useMemo, useState } from "react";
-import { Container, Row, Col, Card } from "react-bootstrap";
+import { Container, Row, Col, Card, Button } from "react-bootstrap";
 import FacebookShareButton from "../components/FacebookShareButton";
+import { Link } from "react-router-dom";
 import "./Testimonials.css";
 
 const CATEGORIES = {
@@ -133,6 +134,49 @@ export default function Testimonials() {
               he has done for my soul.&rdquo;
             </p>
 
+            <Row className="g-4 text-start mb-5">
+              <Col md={6}>
+                <Card className="h-100 border-0 shadow-sm featured-testimonial-card">
+                  <Card.Body className="p-4">
+                    <div className="text-success mb-3" aria-hidden="true">
+                      <i className="bi bi-quote fs-1"></i>
+                    </div>
+                    <p className="fs-5 fst-italic mb-3">
+                      &ldquo;You are helping me stay in a place dedicated to my
+                      healing and recovery. That is a huge deal.&rdquo;
+                    </p>
+                    <div className="fw-semibold">Katie Light</div>
+                    <div className="text-secondary small">Resident</div>
+                  </Card.Body>
+                </Card>
+              </Col>
+              <Col md={6}>
+                <Card className="h-100 border-0 shadow-sm featured-testimonial-card">
+                  <Card.Body className="p-4">
+                    <div className="text-success mb-3" aria-hidden="true">
+                      <i className="bi bi-quote fs-1"></i>
+                    </div>
+                    <p className="fs-5 fst-italic mb-3">
+                      &ldquo;I am so happy to be part of the home I have found
+                      here among these women of faith.&rdquo;
+                    </p>
+                    <div className="fw-semibold">Sarah H.</div>
+                    <div className="text-secondary small">Resident</div>
+                  </Card.Body>
+                </Card>
+              </Col>
+            </Row>
+
+            <div className="text-start bg-white rounded-4 shadow-sm p-4 mb-5">
+              <h3 className="h5 fw-bold mb-2">
+                Your support makes stories like these possible.
+              </h3>
+              <p className="text-secondary mb-0">
+                Gifts help provide safe housing, daily essentials, spiritual
+                care, and practical support as women rebuild their lives.
+              </p>
+            </div>
+
             <div className="mb-5">
               <div className="mb-4">
                 <input
@@ -189,13 +233,28 @@ export default function Testimonials() {
                     <Card className="h-100 shadow border-0 p-4 testimonial-card">
                       <Card.Body className="d-flex flex-column">
                         <blockquote className="mb-4">
-                          {testimonial.content.map((paragraph, index) => (
-                            <p
-                              key={index}
-                              className="text-start mb-3"
-                              dangerouslySetInnerHTML={{ __html: paragraph }}
-                            />
-                          ))}
+                          <p
+                            className="text-start mb-3"
+                            dangerouslySetInnerHTML={{
+                              __html: testimonial.content[0],
+                            }}
+                          />
+                          {testimonial.content.length > 1 && (
+                            <details className="text-start testimonial-details">
+                              <summary className="text-success fw-semibold">
+                                Read full testimony
+                              </summary>
+                              <div className="pt-3">
+                                {testimonial.content.slice(1).map((paragraph, index) => (
+                                  <p
+                                    key={index}
+                                    className="mb-3"
+                                    dangerouslySetInnerHTML={{ __html: paragraph }}
+                                  />
+                                ))}
+                              </div>
+                            </details>
+                          )}
                         </blockquote>
                         <div className="mt-auto">
                           <div className="d-flex align-items-center mb-3">
@@ -255,6 +314,14 @@ export default function Testimonials() {
             )}
           </Col>
         </Row>
+        <div className="text-center pb-2">
+          <p className="text-secondary mb-3">
+            Do you have a story of hope to share?
+          </p>
+          <Button as={Link} to="/about" variant="outline-success">
+            Connect With Faith Home
+          </Button>
+        </div>
       </Container>
     </section>
   );
