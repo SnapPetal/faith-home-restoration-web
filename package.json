@@ -7,7 +7,7 @@
     "@popperjs/core": "^2.11.8",
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/react": "16.3.2",
-    "@testing-library/user-event": "^14.6.1",
+    "@testing-library/user-event": "^14.6.3",
     "bootstrap": "^5.3.8",
     "bootstrap-icons": "^1.13.1",
     "clsx": "^2.1.1",
@@ -51,7 +51,7 @@
   "devDependencies": {
     "esbuild": "0.28.1",
     "jest": "30.4.2",
-    "postcss": "^8.5.25",
+    "postcss": "^8.5.26",
     "prettier": "3.9.6"
   }
 }
