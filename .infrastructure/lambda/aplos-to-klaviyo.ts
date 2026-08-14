@@ -81,6 +81,7 @@ const DEFAULT_APLOS_SYNC_STATE_PARAM_NAME =
 const DEFAULT_APLOS_SYNC_LOOKBACK_HOURS = 72;
 const DEFAULT_APLOS_PAGE_SIZE = 100;
 const DEFAULT_KLAVIYO_METRIC_NAME = "Faith Home Donation";
+const DEFAULT_KLAVIYO_MARKETING_LIST_ID = "WCLiLQ";
 const KLAVIYO_REVISION = "2025-04-15";
 const MAX_PROCESSED_IDS = 500;
 
@@ -601,6 +602,40 @@ export function buildKlaviyoEventPayload(
   };
 }
 
+export function buildKlaviyoSubscriptionPayload(
+  email: string,
+  listId: string,
+): JsonRecord {
+  return {
+    data: {
+      type: "profile-subscription-bulk-create-job",
+      attributes: {
+        custom_source: "Faith Home Restoration donation form",
+        profiles: {
+          data: [
+            {
+              type: "profile",
+              attributes: {
+                email,
+                subscriptions: {
+                  email: {
+                    marketing: { consent: "SUBSCRIBED" },
+                  },
+                },
+              },
+            },
+          ],
+        },
+      },
+      relationships: {
+        list: {
+          data: { type: "list", id: listId },
+        },
+      },
+    },
+  };
+}
+
 async function postKlaviyoEvent(
   apiKey: string,
   baseUrl: string,
@@ -624,6 +659,32 @@ async function postKlaviyoEvent(
   }
 }
 
+async function subscribeKlaviyoProfile(
+  apiKey: string,
+  baseUrl: string,
+  payload: JsonRecord,
+): Promise<void> {
+  const response = await fetch(
+    `${baseUrl}/api/profile-subscription-bulk-create-jobs`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Klaviyo-API-Key ${apiKey}`,
+        Accept: "application/vnd.api+json",
+        "Content-Type": "application/vnd.api+json",
+        revision: "2026-07-15",
+      },
+      body: JSON.stringify(payload),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Klaviyo subscription request failed: ${response.status} ${response.statusText}`,
+    );
+  }
+}
+
 function uniqueNumbers(values: number[]): number[] {
   return Array.from(new Set(values));
 }
@@ -637,6 +698,10 @@ export async function runSync(): Promise<SyncResult> {
   const aplosBaseUrl = getEnv("APLOS_BASE_URL", DEFAULT_APLOS_BASE_URL);
   const klaviyoBaseUrl = getEnv("KLAVIYO_BASE_URL", DEFAULT_KLAVIYO_BASE_URL);
   const metricName = getEnv("KLAVIYO_METRIC_NAME", DEFAULT_KLAVIYO_METRIC_NAME);
+  const marketingListId = getEnv(
+    "KLAVIYO_MARKETING_LIST_ID",
+    DEFAULT_KLAVIYO_MARKETING_LIST_ID,
+  );
   const syncStateParamName = getEnv(
     "APLOS_SYNC_STATE_PARAM_NAME",
     DEFAULT_APLOS_SYNC_STATE_PARAM_NAME,
@@ -738,6 +803,11 @@ export async function runSync(): Promise<SyncResult> {
 
     if (!dryRun) {
       await postKlaviyoEvent(klaviyoApiKey, klaviyoBaseUrl, payload);
+      await subscribeKlaviyoProfile(
+        klaviyoApiKey,
+        klaviyoBaseUrl,
+        buildKlaviyoSubscriptionPayload(contactEmail, marketingListId),
+      );
     }
 
     processedContributionIds.push(contribution.id);

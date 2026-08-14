@@ -24,6 +24,9 @@ jobs:
       - name: Install web dependencies
         run: pnpm install --frozen-lockfile
       - name: Build web package
+        env:
+          REACT_APP_KLAVIYO_PUBLIC_API_KEY: ${{ secrets.KLAVIYO_PUBLIC_API_KEY }}
+          REACT_APP_KLAVIYO_LIST_ID: WCLiLQ
         run: pnpm run build
       - name: Verify AWS role
         run: |

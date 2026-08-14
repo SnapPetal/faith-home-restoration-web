@@ -88,10 +88,10 @@ export default function MarketingSignup() {
           },
           body: JSON.stringify({
             data: {
-              type: "subscription",
+              type: "profile-subscription-bulk-create-job",
               attributes: {
                 custom_source: "Faith Home Restoration website signup form",
-                profile: { data: profile },
+                profiles: { data: [profile] },
               },
               relationships: {
                 list: {

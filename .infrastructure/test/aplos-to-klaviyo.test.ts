@@ -1,6 +1,7 @@
 import {
   buildAplosHeaders,
   buildKlaviyoEventPayload,
+  buildKlaviyoSubscriptionPayload,
   getContactEmail,
   getContributionCheckpoint,
   normalizeAplosPrivateKey,
@@ -137,5 +138,35 @@ describe("Aplos to Klaviyo Lambda helpers", () => {
       "2026-04-24T18:59:39.349Z",
     );
     expect(attributes.properties.donation_date).toBe("2026-04-24");
+  });
+
+  test("builds a Klaviyo email subscription payload for the marketing list", () => {
+    expect(buildKlaviyoSubscriptionPayload("donor@example.com", "WCLiLQ"))
+      .toEqual({
+        data: {
+          type: "profile-subscription-bulk-create-job",
+          attributes: {
+            custom_source: "Faith Home Restoration donation form",
+            profiles: {
+              data: [
+                {
+                  type: "profile",
+                  attributes: {
+                    email: "donor@example.com",
+                    subscriptions: {
+                      email: {
+                        marketing: { consent: "SUBSCRIBED" },
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+          },
+          relationships: {
+            list: { data: { type: "list", id: "WCLiLQ" } },
+          },
+        },
+      });
   });
 });
