@@ -35,6 +35,16 @@ This React-based website includes:
 - Bootstrap Icons
 - React Lazyload for performance optimization
 
+### Email and SMS signup
+
+The site includes a shared email/SMS signup form backed by Klaviyo's public
+client subscription endpoint. Configure `REACT_APP_KLAVIYO_PUBLIC_API_KEY` and
+`REACT_APP_KLAVIYO_LIST_ID` before building the site. The configured Klaviyo
+list must have double opt-in enabled; Klaviyo then sends the confirmation
+message for each selected channel and does not mark the subscriber as opted in
+until confirmation is completed. SMS must also be enabled and configured in
+Klaviyo with a sending number.
+
 ## Development
 
 ### Prerequisites

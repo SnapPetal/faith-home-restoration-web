@@ -18,6 +18,7 @@
 .env.development.local
 .env.test.local
 .env.production.local
+api/.env
 
 # Claude Code - exclude only local settings, not project files
 .claude/*.local.*

@@ -1,6 +1,7 @@
 import { Outlet, Link } from "react-router-dom";
 import React, { useState } from "react";
 import { Navbar, Nav, Container } from "react-bootstrap";
+import MarketingSignup from "./components/MarketingSignup";
 
 export default function Layout() {
   const [expanded, setExpanded] = useState(false);
@@ -77,6 +78,7 @@ export default function Layout() {
 
       <main className="flex-grow-1 bg-light">
         <Outlet />
+        <MarketingSignup />
       </main>
 
       <footer className="bg-dark text-white py-4">

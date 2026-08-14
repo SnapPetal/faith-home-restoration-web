@@ -98,6 +98,13 @@ aws-vault exec thonbecker -- aws ssm get-parameter \
 - The Aplos private key secret may be stored as PEM or raw base64 PKCS#8. The Lambda normalizes both formats.
 - If logs repeatedly show the same `skippedContributionIds`, check whether skipped records are advancing `lastSuccessfulSyncAt` and being added to `processedContributionIds`. Records without donor email should not pin the checkpoint forever.
 
+### Klaviyo Audience Administration
+
+- The local Klaviyo private API key and audience configuration are stored in `api/.env`; never print or commit the key.
+- The configured marketing list is `Email Subscribers` with list ID `WCLiLQ`.
+- Before any destructive profile operation, verify the list name and member count, export a backup when appropriate, and get explicit confirmation immediately before deletion.
+- Removing profiles from a list is different from permanently deleting profiles. Prefer suppression or unsubscribe when the goal is only to stop marketing email.
+
 ### Routing
 
 All routes are client-side. The CloudFront distribution must be configured to serve `index.html` for all paths (handled by `cdk-simplewebsite-deploy`).

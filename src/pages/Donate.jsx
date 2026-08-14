@@ -220,6 +220,15 @@ export default function Donate() {
                   </p>
                   <div className="mt-auto d-grid gap-3">
                     <Button
+                      href="https://www.amazon.com/registries/gl/guest-view/2T4492AP2K133?ref_=cm_sw_r_cp_ud_ggr-subnav-share_BGMNK156RSBAS2MSR4XP_2"
+                      target="_blank"
+                      rel="noreferrer"
+                      variant="warning"
+                      size="lg"
+                    >
+                      Shop Our Amazon Wishlist
+                    </Button>
+                    <Button
                       href="mailto:board@faithhomerestoration.org?subject=Item%20Donation%20Inquiry"
                       variant="outline-secondary"
                       size="lg"
