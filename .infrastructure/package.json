@@ -20,8 +20,8 @@
   },
   "devDependencies": {
     "@types/jest": "30.0.0",
-    "@types/node": "26.2.0",
-    "aws-cdk": "2.1136.0",
+    "@types/node": "26.4.0",
+    "aws-cdk": "2.1139.0",
     "esbuild": "0.28.2",
     "jest": "30.4.2",
     "prettier": "3.9.6",
@@ -30,10 +30,10 @@
     "typescript": "7.0.2"
   },
   "dependencies": {
-    "@aws-sdk/client-secrets-manager": "^3.1110.0",
-    "@aws-sdk/client-ssm": "^3.1110.0",
-    "aws-cdk-lib": "2.264.0",
-    "cdk-simplewebsite-deploy": "2.2.6",
+    "@aws-sdk/client-secrets-manager": "^3.1120.0",
+    "@aws-sdk/client-ssm": "^3.1120.0",
+    "aws-cdk-lib": "2.267.0",
+    "cdk-simplewebsite-deploy": "2.2.7",
     "constructs": "10.8.1"
   }
 }
