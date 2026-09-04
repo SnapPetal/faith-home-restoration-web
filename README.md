@@ -35,15 +35,18 @@ This React-based website includes:
 - Bootstrap Icons
 - React Lazyload for performance optimization
 
-### Email and SMS signup
+### Faith Home updates signup
 
-The site includes a shared email/SMS signup form backed by Klaviyo's public
-client subscription endpoint. Configure `REACT_APP_KLAVIYO_PUBLIC_API_KEY` and
-`REACT_APP_KLAVIYO_LIST_ID` before building the site. The configured Klaviyo
-list must have double opt-in enabled; Klaviyo then sends the confirmation
-message for each selected channel and does not mark the subscriber as opted in
-until confirmation is completed. SMS must also be enabled and configured in
-Klaviyo with a sending number.
+The site includes a shared email updates form for people who want to stay up to
+date with everything happening at Faith Home Restoration, including ministry
+news, prayer needs, events, and ways to get involved. The form submits to the
+private `api.faithhomerestoration.org/newsletter/subscribe` API, which reads
+the Klaviyo private key from Secrets Manager and adds the address to the
+`Email Subscribers` list. The list should have double opt-in enabled so
+Klaviyo sends the confirmation email before the subscription becomes active.
+
+The React build can override the API URL with
+`REACT_APP_NEWSLETTER_API_URL`; the default is the production API URL.
 
 ## Development
 
@@ -90,7 +93,7 @@ Formats code using Prettier.
 
 ## Infrastructure: CDK for Aplos → Klaviyo Sync (EventBridge + Lambda)
 
-This project provisions a scheduled job (EventBridge Rule) that triggers a Node.js (Node 22) Lambda every 30 minutes. The Lambda reads updated Aplos contributions and posts donation events to Klaviyo. API credentials are stored in AWS Secrets Manager, while sync checkpoint state is stored in SSM Parameter Store.
+This project provisions a scheduled job (EventBridge Rule) that triggers a Node.js (Node 22) Lambda every 30 minutes. The Lambda reads updated Aplos contributions and posts donation events to Klaviyo. It also provisions a separate API Gateway + Lambda endpoint for the Faith Home email updates form. API credentials are stored in AWS Secrets Manager, while sync checkpoint state is stored in SSM Parameter Store.
 
 What it does
 
@@ -103,6 +106,14 @@ What it does
 - Posts a Klaviyo Event using Klaviyo's Events API
 - Stores `lastSuccessfulSyncAt` and recently processed contribution IDs in `/faith-home/aplos-klaviyo/sync-state`
 - Publishes Lambda failure alerts to SNS when the Lambda has at least one error in a 30-minute period
+
+Newsletter API
+
+- Endpoint: `POST https://api.faithhomerestoration.org/newsletter/subscribe`
+- Request body: `{ "email": "person@example.com" }`
+- CORS allows `https://www.faithhomerestoration.org` and `https://faithhomerestoration.org`
+- Uses the existing Klaviyo private API key secret and `Email Subscribers` list
+- Returns a generic error response so Klaviyo details and credentials are not exposed
 
 Notes and security
 

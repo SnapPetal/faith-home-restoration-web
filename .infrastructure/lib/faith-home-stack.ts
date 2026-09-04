@@ -20,6 +20,9 @@ import * as targets from "aws-cdk-lib/aws-events-targets";
 import * as ssm from "aws-cdk-lib/aws-ssm";
 import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
 import * as sns from "aws-cdk-lib/aws-sns";
+import * as apigateway from "aws-cdk-lib/aws-apigateway";
+import * as acm from "aws-cdk-lib/aws-certificatemanager";
+import * as route53targets from "aws-cdk-lib/aws-route53-targets";
 import * as path from "path";
 
 export class FaithHomeStack extends Stack {
@@ -209,5 +212,83 @@ export class FaithHomeStack extends Stack {
     aplosSyncErrorAlarm.addAlarmAction(
       new cloudwatchActions.SnsAction(aplosSyncAlarmTopic),
     );
+
+    const newsletterCertificate = new acm.Certificate(
+      this,
+      "NewsletterApiCertificate",
+      {
+        domainName: "api.faithhomerestoration.org",
+        validation: acm.CertificateValidation.fromDns(
+          route53.HostedZone.fromHostedZoneAttributes(
+            this,
+            "NewsletterApiHostedZone",
+            {
+              hostedZoneId: "Z0878553POS6ZQYYVRG9",
+              zoneName: "faithhomerestoration.org",
+            },
+          ),
+        ),
+      },
+    );
+    const newsletterLogGroup = new logs.LogGroup(this, "NewsletterLogGroup", {
+      retention: logs.RetentionDays.THREE_MONTHS,
+    });
+    const newsletterFunction = new lambdaNodejs.NodejsFunction(
+      this,
+      "NewsletterSubscribeFunction",
+      {
+        runtime: lambda.Runtime.NODEJS_24_X,
+        entry: path.join(__dirname, "..", "lambda", "newsletter-subscribe.ts"),
+        handler: "handler",
+        timeout: Duration.seconds(15),
+        memorySize: 256,
+        logGroup: newsletterLogGroup,
+        environment: {
+          KLAVIYO_API_KEY_SECRET_NAME: klaviyoApiKeySecretName.valueAsString,
+          KLAVIYO_BASE_URL: klaviyoBaseUrl.valueAsString,
+          KLAVIYO_MARKETING_LIST_ID: "WCLiLQ",
+        },
+        bundling: { target: "node24" },
+      },
+    );
+    klaviyoSecret.grantRead(newsletterFunction);
+
+    const newsletterApi = new apigateway.RestApi(this, "NewsletterApi", {
+      restApiName: "Faith Home Newsletter API",
+      description: "Email updates signup API for Faith Home Restoration.",
+      endpointTypes: [apigateway.EndpointType.REGIONAL],
+      defaultCorsPreflightOptions: {
+        allowOrigins: [
+          "https://www.faithhomerestoration.org",
+          "https://faithhomerestoration.org",
+        ],
+        allowMethods: ["POST", "OPTIONS"],
+        allowHeaders: ["Content-Type"],
+      },
+      domainName: {
+        domainName: "api.faithhomerestoration.org",
+        certificate: newsletterCertificate,
+        endpointType: apigateway.EndpointType.REGIONAL,
+      },
+    });
+    newsletterApi.root
+      .addResource("newsletter")
+      .addResource("subscribe")
+      .addMethod("POST", new apigateway.LambdaIntegration(newsletterFunction));
+
+    new route53.ARecord(this, "NewsletterApiAlias", {
+      zone: route53.HostedZone.fromHostedZoneAttributes(
+        this,
+        "NewsletterApiAliasHostedZone",
+        {
+          hostedZoneId: "Z0878553POS6ZQYYVRG9",
+          zoneName: "faithhomerestoration.org",
+        },
+      ),
+      recordName: "api",
+      target: route53.RecordTarget.fromAlias(
+        new route53targets.ApiGatewayDomain(newsletterApi.domainName!),
+      ),
+    });
   }
 }
