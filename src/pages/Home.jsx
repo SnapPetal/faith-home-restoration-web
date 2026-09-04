@@ -2,7 +2,6 @@ import React from "react";
 import { Container, Row, Col, Card, Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import AplosDonationButton from "../components/AplosDonationButton";
-import FacebookFeed from "../components/FacebookFeed";
 
 const applicationUrl =
   "https://docs.google.com/document/d/1uw-jh1Z7SSRskY8ICMrtQlWHQonsvww6og8G48Wsbfg/edit?usp=sharing";
@@ -357,11 +356,6 @@ export default function Home() {
                   <span>Follow on Instagram</span>
                 </Button>
               </div>
-            </Col>
-          </Row>
-          <Row className="justify-content-center">
-            <Col lg={12}>
-              <FacebookFeed width={1000} height={800} />
             </Col>
           </Row>
         </Container>

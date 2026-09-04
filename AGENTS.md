@@ -54,7 +54,7 @@ Do not pass an explicit `--backend` to `aws-vault` unless the user's environment
 - `src/App.jsx` — Route definitions using React Router v7 nested routes
 - `src/Layout.jsx` — Shell with dark navbar, `<Outlet />`, and footer; nav links close mobile menu on click
 - `src/pages/` — Page components: `Home`, `About`, `Donate`, `Testimonials`, `NoPage`
-- `src/components/` — Reusable components: `FacebookFeed`, `FacebookShareButton`
+- `src/components/` — Reusable components: `FacebookShareButton`
 - `public/images/` — Static images served directly (logo, etc.)
 
 ### Infrastructure (`.infrastructure/`)

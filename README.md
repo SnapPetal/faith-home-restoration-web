@@ -25,7 +25,7 @@ This React-based website includes:
 - **About Page**: Organization history, leadership, and vision
 - **Testimonials**: Stories of lives transformed through the program
 - **Donate Page**: Information for supporters and donors
-- **Social Media Integration**: Facebook and Instagram feed integration
+- **Social Media Links**: Direct links to the Faith Home Facebook and Instagram pages
 
 ### Technology Stack
 
