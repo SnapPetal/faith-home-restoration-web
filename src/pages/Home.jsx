@@ -1,7 +1,6 @@
 import React from "react";
 import { Container, Row, Col, Card, Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import AplosDonationButton from "../components/AplosDonationButton";
 
 const applicationUrl =
   "https://docs.google.com/document/d/1uw-jh1Z7SSRskY8ICMrtQlWHQonsvww6og8G48Wsbfg/edit?usp=sharing";
@@ -34,27 +33,31 @@ export default function Home() {
             "linear-gradient(rgba(21, 33, 25, 0.7), rgba(21, 33, 25, 0.78)), url('/images/house.jpg')",
           backgroundPosition: "center",
           backgroundSize: "cover",
-          minHeight: "78vh",
+          minHeight: "72vh",
         }}
       >
         <Container className="position-relative py-5">
           <Row
             className="align-items-center justify-content-center"
-            style={{ minHeight: "78vh" }}
+            style={{ minHeight: "72vh" }}
           >
             <Col xl={8} className="text-center text-white">
-              <div className="text-uppercase small fw-semibold mb-3 tracking-wide">
+              <div className="d-inline-flex align-items-center rounded-pill border border-light border-opacity-50 px-3 py-2 mb-4 small fw-semibold text-uppercase tracking-wide">
+                <i className="bi bi-house-heart-fill text-warning me-2"></i>
                 Faith Home Restoration
               </div>
-              <h1 className="display-2 fw-bold mb-4">
+              <h1 className="display-2 fw-bold mb-4 lh-sm">
                 A Safe Place for Women to Begin Again
               </h1>
-              <p className="lead fs-3 mb-4 mx-auto" style={{ maxWidth: "760px" }}>
+              <p
+                className="lead fs-3 mb-4 mx-auto"
+                style={{ maxWidth: "760px" }}
+              >
                 Faith Home Restoration is a Christ-centered recovery home
                 helping women find healing, stability, and hope through faith,
                 community, and practical support.
               </p>
-              <div className="d-flex justify-content-center gap-3 flex-wrap mb-3">
+              <div className="d-flex justify-content-center gap-3 flex-wrap mb-4">
                 <Button
                   href={applicationUrl}
                   target="_blank"
@@ -65,15 +68,18 @@ export default function Home() {
                 >
                   Apply for the Program
                 </Button>
-                <AplosDonationButton
+                <Button
+                  as={Link}
+                  to="/about"
                   variant="outline-light"
                   size="lg"
                   className="px-4 py-3 fw-semibold"
                 >
-                  Support a Resident
-                </AplosDonationButton>
+                  Learn About Faith Home
+                </Button>
               </div>
-              <p className="mb-0 text-white-50 fw-semibold">
+              <p className="mb-0 text-white-50">
+                <i className="bi bi-heart-fill text-warning me-2"></i>
                 Christ-centered recovery, support, and hope
               </p>
             </Col>
@@ -85,12 +91,15 @@ export default function Home() {
         <Container>
           <Row className="justify-content-center text-center mb-5">
             <Col lg={8}>
+              <div className="text-uppercase small fw-semibold text-success mb-2">
+                A place to heal and grow
+              </div>
               <h2 className="fw-bold mb-4">Who We Serve</h2>
               <p className="lead text-secondary">
                 We serve women seeking freedom from addiction and a new
-                foundation for life. Our home provides structure,
-                encouragement, spiritual growth, and practical guidance in a
-                safe and supportive environment.
+                foundation for life. Our home provides structure, encouragement,
+                spiritual growth, and practical guidance in a safe and
+                supportive environment.
               </p>
             </Col>
           </Row>
@@ -98,12 +107,17 @@ export default function Home() {
           <Row className="g-4">
             {supportItems.map((item) => (
               <Col key={item.title} md={4}>
-                <Card className="h-100 border-0 shadow-sm">
+                <Card className="h-100 border-0 shadow-sm rounded-4">
                   <Card.Body className="p-4 text-center">
-                    <div className="mb-3 text-success">
-                      <i className={`bi ${item.icon} fs-1`}></i>
+                    <div
+                      className="d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10 text-success mb-3"
+                      style={{ width: "72px", height: "72px" }}
+                    >
+                      <i className={`bi ${item.icon} fs-2`}></i>
                     </div>
-                    <Card.Title className="fw-bold mb-3">{item.title}</Card.Title>
+                    <Card.Title className="fw-bold mb-3">
+                      {item.title}
+                    </Card.Title>
                     <Card.Text className="text-secondary mb-0">
                       {item.text}
                     </Card.Text>
@@ -129,7 +143,9 @@ export default function Home() {
               <div className="text-uppercase small fw-semibold text-success mb-2">
                 How the Program Helps
               </div>
-              <h2 className="fw-bold mb-4">A Christ-Centered Home for Healing</h2>
+              <h2 className="fw-bold mb-4">
+                A Christ-Centered Home for Healing
+              </h2>
               <p className="lead mb-4">
                 Women at Faith Home are welcomed into a place of safety,
                 consistency, and care. Recovery is not only about leaving the
@@ -204,10 +220,10 @@ export default function Home() {
                     <Col md={9}>
                       <blockquote className="mb-4">
                         <p className="fs-5 fst-italic mb-3">
-                          &ldquo;I have been at Faith Home for a year and a half,
-                          and my life has changed so much for the better.
-                          I&apos;ve developed a close relationship with the Lord,
-                          more profound than I ever imagined.&rdquo;
+                          &ldquo;I have been at Faith Home for a year and a
+                          half, and my life has changed so much for the better.
+                          I&apos;ve developed a close relationship with the
+                          Lord, more profound than I ever imagined.&rdquo;
                         </p>
                         <p className="text-secondary mb-0">
                           &ldquo;Being at Faith Home has allowed me to truly
@@ -215,7 +231,11 @@ export default function Home() {
                           love me.&rdquo;
                         </p>
                       </blockquote>
-                      <Button as={Link} to="/testimonials" variant="outline-success">
+                      <Button
+                        as={Link}
+                        to="/testimonials"
+                        variant="outline-success"
+                      >
                         Read More Stories
                       </Button>
                     </Col>
@@ -227,72 +247,18 @@ export default function Home() {
         </Container>
       </section>
 
-      <section className="py-5 bg-dark text-white">
+      <section className="py-5 bg-light">
         <Container>
-          <Row className="align-items-center g-4">
-            <Col lg={7}>
-              <div className="text-uppercase small fw-semibold text-warning mb-2">
-                Support the Ministry
-              </div>
-              <h2 className="fw-bold mb-4">You Can Help Restore a Life</h2>
-              <p className="lead mb-4 text-white-50">
-                Each gift helps provide housing, daily essentials, spiritual
-                care, and practical support for women rebuilding their lives.
-              </p>
-              <Row className="g-3 mb-4">
-                <Col sm={4}>
-                  <Card className="h-100 border-0 bg-white text-dark">
-                    <Card.Body className="text-center">
-                      <div className="fw-bold fs-3 text-success">$750</div>
-                      <div className="small text-secondary">
-                        Approximate monthly cost to support one resident
-                      </div>
-                    </Card.Body>
-                  </Card>
-                </Col>
-                <Col sm={4}>
-                  <Card className="h-100 border-0 bg-white text-dark">
-                    <Card.Body className="text-center">
-                      <div className="fw-bold fs-3 text-success">Faithful Care</div>
-                      <div className="small text-secondary">
-                        Christ-centered ministry and recovery support
-                      </div>
-                    </Card.Body>
-                  </Card>
-                </Col>
-                <Col sm={4}>
-                  <Card className="h-100 border-0 bg-white text-dark">
-                    <Card.Body className="text-center">
-                      <div className="fw-bold fs-3 text-success">Ongoing</div>
-                      <div className="small text-secondary">
-                        Need for supplies, scholarships, and prayer support
-                      </div>
-                    </Card.Body>
-                  </Card>
-                </Col>
-              </Row>
-              <div className="d-flex gap-3 flex-wrap">
-                <AplosDonationButton
-                  variant="warning"
-                  size="lg"
-                  className="fw-semibold"
-                >
-                  Donate Now
-                </AplosDonationButton>
-                <Button as={Link} to="/donate" variant="outline-light" size="lg">
-                  View Ongoing Needs
-                </Button>
-              </div>
-            </Col>
-            <Col lg={5}>
+          <Row className="justify-content-center">
+            <Col lg={6}>
               <Card className="border-0 shadow rounded-4">
-                <Card.Body className="p-4 p-lg-5">
+                <Card.Body className="p-4 p-lg-5 text-center">
                   <div className="text-uppercase small fw-semibold text-success mb-2">
                     Need Help?
                   </div>
-                  <h3 className="fw-bold text-dark mb-3">
+                  <h2 className="fw-bold text-dark mb-3">
                     Looking for help or want to learn more?
-                  </h3>
+                  </h2>
                   <p className="text-secondary mb-4">
                     Contact Faith Home Restoration or begin the application
                     process today.

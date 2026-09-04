@@ -32,7 +32,8 @@ export default function MarketingSignup() {
       setWebsite("");
       setStatus({
         type: "success",
-        message: "Thank you! Please check your email to confirm your subscription.",
+        message:
+          "Thank you! Please check your email to confirm your subscription.",
       });
     } catch {
       setStatus({
@@ -46,8 +47,11 @@ export default function MarketingSignup() {
   }
 
   return (
-    <section className="py-5 bg-white border-top" aria-labelledby="updates-heading">
-      <Card className="border-0 bg-dark text-white shadow-sm">
+    <section
+      className="py-5 bg-white border-top"
+      aria-labelledby="updates-heading"
+    >
+      <Card className="border-0 bg-dark text-white shadow rounded-4 overflow-hidden">
         <Card.Body className="p-4 p-lg-5">
           <Row className="align-items-center g-4">
             <Col lg={5}>
@@ -55,18 +59,21 @@ export default function MarketingSignup() {
                 Stay Connected
               </div>
               <h2 id="updates-heading" className="fw-bold">
-                Receive Faith Home updates
+                Stay connected with Faith Home
               </h2>
               <p className="text-white-50 mb-0">
-                Stay up to date with all that’s happening at Faith Home Restoration—
-                ministry news, prayer needs, events, and ways to get involved.
+                Stay up to date with all that’s happening at Faith Home
+                Restoration—ministry news, prayer needs, events, and ways to get
+                involved.
               </p>
             </Col>
             <Col lg={7}>
               <Form onSubmit={handleSubmit} noValidate>
                 <Row className="g-3">
                   <Col xs={12}>
-                    <Form.Label htmlFor="signup-email">Email address</Form.Label>
+                    <Form.Label htmlFor="signup-email">
+                      Email address
+                    </Form.Label>
                     <Form.Control
                       id="signup-email"
                       type="email"
@@ -90,12 +97,23 @@ export default function MarketingSignup() {
                       not active until you confirm it.
                     </p>
                   </Col>
-                  <Col xs={12} className="d-flex align-items-center gap-3 flex-wrap">
-                    <Button type="submit" variant="warning" disabled={submitting}>
+                  <Col
+                    xs={12}
+                    className="d-flex align-items-center gap-3 flex-wrap"
+                  >
+                    <Button
+                      type="submit"
+                      variant="warning"
+                      disabled={submitting}
+                    >
                       {submitting ? "Submitting…" : "Sign Me Up"}
                     </Button>
                     {status.message && (
-                      <Alert variant={status.type} className="mb-0 py-2 px-3" role="status">
+                      <Alert
+                        variant={status.type}
+                        className="mb-0 py-2 px-3"
+                        role="status"
+                      >
                         {status.message}
                       </Alert>
                     )}
