@@ -6,12 +6,15 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+      time: "04:00"
+      timezone: "America/Chicago"
     open-pull-requests-limit: 5
     labels:
       - "dependencies"
       - "frontend"
     commit-message:
       prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
     groups:
       # Group React packages together
       react:
@@ -57,25 +60,33 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+      time: "04:00"
+      timezone: "America/Chicago"
     open-pull-requests-limit: 5
     labels:
       - "dependencies"
       - "infrastructure"
     commit-message:
       prefix: "chore(infra)"
+      prefix-development: "chore(deps-dev)"
     groups:
-      # Group AWS CDK packages
-      aws-cdk:
+      # Group AWS packages (CDK and SDK) together to prevent lockfile conflicts
+      aws:
         patterns:
           - "aws-cdk"
           - "aws-cdk-lib"
           - "@aws-cdk/*"
           - "cdk-*"
+          - "@aws-sdk/*"
       # Group minor and patch updates
       minor-and-patch:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # ts-node does not support TypeScript 7.x yet
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   # GitHub Actions
   - package-ecosystem: "github-actions"
@@ -83,9 +94,15 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+      time: "04:00"
+      timezone: "America/Chicago"
     open-pull-requests-limit: 3
     labels:
       - "dependencies"
-      - "github-actions"
+      - "ci"
     commit-message:
       prefix: "chore(ci)"
+    groups:
+      actions:
+        patterns:
+          - "*"
