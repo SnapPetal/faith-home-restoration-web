@@ -1,14 +1,22 @@
-name: AWS Service CI/CD
+name: Deploy
+
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
   id-token: write
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
+  deploy:
+    name: Deploy
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
@@ -41,6 +49,11 @@ jobs:
           APLOS_CLIENT_ID: ${{ secrets.APLOS_CLIENT_ID }}
         run: |
           test -n "$APLOS_CLIENT_ID"
+          STATUS=$(aws cloudformation describe-stacks --stack-name faith-home-app-stack --query "Stacks[0].StackStatus" --output text 2>/dev/null || true)
+          if [ "$STATUS" = "UPDATE_IN_PROGRESS" ]; then
+            echo "Stack faith-home-app-stack is currently UPDATE_IN_PROGRESS. Waiting for update completion..."
+            aws cloudformation wait stack-update-complete --stack-name faith-home-app-stack || true
+          fi
           pnpm cdk synth
           pnpm cdk deploy --all --require-approval never \
             --parameters AplosClientId=$APLOS_CLIENT_ID
