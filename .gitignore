@@ -20,10 +20,6 @@
 .env.production.local
 api/.env
 
-# Claude Code - exclude only local settings, not project files
-.claude/*.local.*
-.claude/settings.local.json
-
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

@@ -12,25 +12,31 @@ export default function Layout() {
         bg="dark"
         variant="dark"
         expand="lg"
+        sticky="top"
         expanded={expanded}
-        className="py-3"
+        className="py-3 shadow-sm border-bottom border-secondary-subtle"
       >
         <Container>
-          <Navbar.Brand as={Link} to="/" className="d-flex align-items-center">
-            <img
-              src="/images/logo.png"
-              height="40"
-              className="me-2"
-              alt="Faith Home Restoration Logo"
-            />
-            <span className="fs-4 fw-semibold">Faith Home Restoration</span>
+          <Navbar.Brand as={Link} to="/" className="d-flex align-items-center gap-2">
+            <div className="d-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10 border border-success border-opacity-25" style={{ width: 42, height: 42 }}>
+              <img
+                src="/images/logo.png"
+                height="26"
+                className="img-fluid"
+                alt="Faith Home Restoration Logo"
+              />
+            </div>
+            <div className="d-flex flex-column">
+              <span className="small text-uppercase text-warning fw-semibold tracking-wide" style={{ letterSpacing: "0.12rem" }}>Faith Home</span>
+              <span className="fs-5 fw-semibold lh-1">Restoration</span>
+            </div>
           </Navbar.Brand>
           <Navbar.Toggle
             aria-controls="basic-navbar-nav"
             onClick={() => setExpanded(!expanded)}
           />
           <Navbar.Collapse id="basic-navbar-nav">
-            <Nav className="ms-auto">
+            <Nav className="ms-auto align-items-lg-center">
               <Nav.Link
                 as={Link}
                 to="/"
@@ -85,7 +91,7 @@ export default function Layout() {
         <Container>
           <div className="row align-items-center">
             <div className="col-md-6 text-center text-md-start mb-3 mb-md-0">
-              <span className="small">
+              <span className="small text-white-50">
                 © {new Date().getFullYear()} Faith Home Restoration Inc. All
                 Rights Reserved.
               </span>
@@ -129,46 +135,51 @@ export default function Layout() {
         </Container>
       </footer>
 
-      {/* CSS for hover effects */}
       <style>
         {`
         .nav-link-custom {
-          color: rgba(255, 255, 255, 0.85);
-          transition: all 0.3s ease;
-          padding: 0.5rem 0.75rem;
-          border-radius: 4px;
+          color: rgba(255, 255, 255, 0.86);
+          transition: all 0.25s ease;
+          padding: 0.6rem 0.9rem;
+          border-radius: 999px;
           position: relative;
+          font-weight: 600;
         }
-        
-        .nav-link-custom:hover {
-          color: white;
-          background-color: rgba(255, 255, 255, 0.1);
+
+        .nav-link-custom:hover,
+        .nav-link-custom:focus,
+        .nav-link-custom.active {
+          color: white !important;
+          background-color: rgba(255, 255, 255, 0.08);
         }
-        
+
         .nav-link-custom::after {
           content: '';
           position: absolute;
-          bottom: 0;
+          bottom: 0.2rem;
           left: 50%;
           width: 0;
           height: 2px;
-          background-color: white;
-          transition: all 0.3s ease;
+          background-color: rgba(255, 255, 255, 0.9);
+          transition: all 0.25s ease;
+          border-radius: 999px;
         }
-        
-        .nav-link-custom:hover::after {
-          width: 80%;
-          left: 10%;
+
+        .nav-link-custom:hover::after,
+        .nav-link-custom:focus::after,
+        .nav-link-custom.active::after {
+          width: 60%;
+          left: 20%;
         }
-        
+
         .social-link {
-          transition: all 0.3s ease;
+          transition: all 0.25s ease;
           padding: 0.25rem;
         }
-        
+
         .social-link:hover {
           color: white !important;
-          transform: translateY(-3px);
+          transform: translateY(-2px);
         }
         `}
       </style>

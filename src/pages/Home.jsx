@@ -23,6 +23,12 @@ const supportItems = [
   },
 ];
 
+const impactStats = [
+  { value: "24/7", label: "Structured support and accountability" },
+  { value: "1:1", label: "Pastoral care and practical guidance" },
+  { value: "100%", label: "Focused on healing, hope, and restoration" },
+];
+
 export default function Home() {
   return (
     <>
@@ -83,6 +89,21 @@ export default function Home() {
                 Christ-centered recovery, support, and hope
               </p>
             </Col>
+          </Row>
+        </Container>
+      </section>
+
+      <section className="py-4 bg-white border-bottom">
+        <Container>
+          <Row className="g-3 text-center">
+            {impactStats.map((stat) => (
+              <Col key={stat.label} md={4}>
+                <div className="bg-light rounded-4 p-4 h-100 border border-light-subtle shadow-sm">
+                  <div className="display-6 fw-bold text-success mb-2">{stat.value}</div>
+                  <div className="text-secondary small fw-semibold">{stat.label}</div>
+                </div>
+              </Col>
+            ))}
           </Row>
         </Container>
       </section>
