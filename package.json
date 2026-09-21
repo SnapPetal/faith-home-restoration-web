@@ -52,6 +52,6 @@
     "esbuild": "0.28.2",
     "jest": "30.5.1",
     "postcss": "^8.5.28",
-    "prettier": "3.9.7"
+    "prettier": "3.9.8"
   }
 }
