@@ -58,4 +58,4 @@ jobs:
           fi
           pnpm cdk synth
           pnpm cdk deploy --all --require-approval never \
-            --parameters AplosClientId=$APLOS_CLIENT_ID
+            --parameters faith-home-app-stack:AplosClientId=$APLOS_CLIENT_ID
