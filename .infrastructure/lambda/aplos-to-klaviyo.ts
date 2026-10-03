@@ -24,6 +24,15 @@ type AplosListContribution = {
   name?: string;
 };
 
+type AplosPurpose = {
+  id?: number;
+  name?: string;
+  fund?: {
+    id?: number;
+    name?: string;
+  };
+};
+
 type AplosContributionLine = {
   amount?: number;
   contact?: {
@@ -33,15 +42,20 @@ type AplosContributionLine = {
     type?: string;
     email?: string;
   };
-  purpose?: {
-    id?: number;
-    name?: string;
-  };
+  purpose?: AplosPurpose;
   note?: string;
   expense_amount?: number;
   is_ntd?: boolean;
   ntd_amount?: number;
 };
+
+type AplosRecurring =
+  | boolean
+  | string
+  | {
+      id?: number;
+      frequency?: string | null;
+    };
 
 type AplosContribution = {
   id: number;
@@ -51,6 +65,10 @@ type AplosContribution = {
   date?: string;
   description?: string;
   name?: string;
+  deposit_transaction_id?: number;
+  is_recurring?: boolean;
+  recurring?: AplosRecurring;
+  frequency?: string;
   lines?: AplosContributionLine[];
 };
 
@@ -81,7 +99,6 @@ const DEFAULT_APLOS_SYNC_STATE_PARAM_NAME =
 const DEFAULT_APLOS_SYNC_LOOKBACK_HOURS = 72;
 const DEFAULT_APLOS_PAGE_SIZE = 100;
 const DEFAULT_KLAVIYO_METRIC_NAME = "Faith Home Donation";
-const DEFAULT_KLAVIYO_MARKETING_LIST_ID = "WCLiLQ";
 const KLAVIYO_REVISION = "2025-04-15";
 const MAX_PROCESSED_IDS = 500;
 
@@ -516,6 +533,44 @@ export function getContactEmail(
   return fallbackEmail?.trim() || "";
 }
 
+function uniqueStrings(values: Array<string | undefined>): string[] {
+  return Array.from(
+    new Set(values.filter((value): value is string => Boolean(value?.trim()))),
+  );
+}
+
+export function getRecurringFlag(
+  contribution: Pick<
+    AplosContribution,
+    "is_recurring" | "recurring" | "frequency"
+  >,
+): boolean | null {
+  if (typeof contribution.is_recurring === "boolean") {
+    return contribution.is_recurring;
+  }
+
+  if (typeof contribution.recurring === "boolean") {
+    return contribution.recurring;
+  }
+
+  if (contribution.recurring && typeof contribution.recurring === "object") {
+    return true;
+  }
+
+  if (
+    typeof contribution.recurring === "string" &&
+    contribution.recurring.trim()
+  ) {
+    return true;
+  }
+
+  if (contribution.frequency?.trim()) {
+    return true;
+  }
+
+  return null;
+}
+
 export function buildKlaviyoEventPayload(
   contribution: AplosContribution,
   contact: AplosContact | null,
@@ -523,16 +578,16 @@ export function buildKlaviyoEventPayload(
   metricName: string,
 ): JsonRecord {
   const primaryLine = contribution.lines?.[0];
-  const purposeNames = Array.from(
-    new Set(
-      (contribution.lines || [])
-        .map((line) => line.purpose?.name)
-        .filter((name): name is string => Boolean(name)),
-    ),
+  const lines = contribution.lines || [];
+  const purposeNames = uniqueStrings(lines.map((line) => line.purpose?.name));
+  const fundNames = uniqueStrings(
+    lines.map((line) => line.purpose?.fund?.name),
   );
-  const lineItems = (contribution.lines || []).map((line) => ({
+  const amount = contribution.amount || 0;
+  const lineItems = lines.map((line) => ({
     amount: line.amount || 0,
     purpose: line.purpose?.name || null,
+    fund: line.purpose?.fund?.name || null,
     note: line.note || null,
     is_non_tax_deductible: line.is_ntd || false,
     non_tax_deductible_amount: line.ntd_amount || 0,
@@ -568,16 +623,25 @@ export function buildKlaviyoEventPayload(
   const eventAttributes: JsonRecord = {
     properties: {
       aplos_contribution_id: contribution.id,
-      amount: contribution.amount || 0,
+      transaction_id: contribution.deposit_transaction_id ?? null,
+      amount,
+      value: amount,
       currency: "USD",
       donation_date: contribution.date || null,
       created_at: contribution.created || null,
       modified_at: contribution.modified || null,
       aplos_event_time: aplosEventTime || null,
       source: "Aplos",
+      campaign: purposeNames[0] || null,
       purpose_names: purposeNames,
+      fund: fundNames[0] || null,
+      fund_names: fundNames,
+      recurring: getRecurringFlag(contribution),
       line_items: lineItems,
     },
+    value: amount,
+    value_currency: "USD",
+    unique_id: String(contribution.id),
     metric: {
       data: {
         type: "metric",
@@ -598,40 +662,6 @@ export function buildKlaviyoEventPayload(
     data: {
       type: "event",
       attributes: eventAttributes,
-    },
-  };
-}
-
-export function buildKlaviyoSubscriptionPayload(
-  email: string,
-  listId: string,
-): JsonRecord {
-  return {
-    data: {
-      type: "profile-subscription-bulk-create-job",
-      attributes: {
-        custom_source: "Faith Home Restoration donation form",
-        profiles: {
-          data: [
-            {
-              type: "profile",
-              attributes: {
-                email,
-                subscriptions: {
-                  email: {
-                    marketing: { consent: "SUBSCRIBED" },
-                  },
-                },
-              },
-            },
-          ],
-        },
-      },
-      relationships: {
-        list: {
-          data: { type: "list", id: listId },
-        },
-      },
     },
   };
 }
@@ -659,32 +689,6 @@ async function postKlaviyoEvent(
   }
 }
 
-async function subscribeKlaviyoProfile(
-  apiKey: string,
-  baseUrl: string,
-  payload: JsonRecord,
-): Promise<void> {
-  const response = await fetch(
-    `${baseUrl}/api/profile-subscription-bulk-create-jobs`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Klaviyo-API-Key ${apiKey}`,
-        Accept: "application/vnd.api+json",
-        "Content-Type": "application/vnd.api+json",
-        revision: "2026-07-15",
-      },
-      body: JSON.stringify(payload),
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error(
-      `Klaviyo subscription request failed: ${response.status} ${response.statusText}`,
-    );
-  }
-}
-
 function uniqueNumbers(values: number[]): number[] {
   return Array.from(new Set(values));
 }
@@ -698,10 +702,6 @@ export async function runSync(): Promise<SyncResult> {
   const aplosBaseUrl = getEnv("APLOS_BASE_URL", DEFAULT_APLOS_BASE_URL);
   const klaviyoBaseUrl = getEnv("KLAVIYO_BASE_URL", DEFAULT_KLAVIYO_BASE_URL);
   const metricName = getEnv("KLAVIYO_METRIC_NAME", DEFAULT_KLAVIYO_METRIC_NAME);
-  const marketingListId = getEnv(
-    "KLAVIYO_MARKETING_LIST_ID",
-    DEFAULT_KLAVIYO_MARKETING_LIST_ID,
-  );
   const syncStateParamName = getEnv(
     "APLOS_SYNC_STATE_PARAM_NAME",
     DEFAULT_APLOS_SYNC_STATE_PARAM_NAME,
@@ -802,12 +802,9 @@ export async function runSync(): Promise<SyncResult> {
     );
 
     if (!dryRun) {
+      // The event payload upserts the donor profile. It does not set marketing
+      // consent or add the profile to a list. Newsletter signup is separate.
       await postKlaviyoEvent(klaviyoApiKey, klaviyoBaseUrl, payload);
-      await subscribeKlaviyoProfile(
-        klaviyoApiKey,
-        klaviyoBaseUrl,
-        buildKlaviyoSubscriptionPayload(contactEmail, marketingListId),
-      );
     }
 
     processedContributionIds.push(contribution.id);

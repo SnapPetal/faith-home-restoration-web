@@ -48,6 +48,8 @@ SSM Parameter Store:
 
 The Lambda does not use a stored Aplos access token. Each run requests an encrypted token from Aplos, decrypts it with the Aplos private key, and uses it in the documented `Authorization: Bearer: <token>` header.
 
+Each synced gift is sent to Klaviyo as a `Faith Home Donation` event with the contribution id as `unique_id`. The donation sync updates the donor profile and does not subscribe that profile to email marketing. List `WCLiLQ` is used only by the website newsletter signup Lambda.
+
 ## Monitoring
 
 - Lambda log retention: 90 days
