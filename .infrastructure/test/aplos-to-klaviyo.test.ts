@@ -1,9 +1,9 @@
 import {
   buildAplosHeaders,
   buildKlaviyoEventPayload,
-  buildKlaviyoSubscriptionPayload,
   getContactEmail,
   getContributionCheckpoint,
+  getRecurringFlag,
   normalizeAplosPrivateKey,
 } from "../lambda/aplos-to-klaviyo";
 
@@ -140,33 +140,107 @@ describe("Aplos to Klaviyo Lambda helpers", () => {
     expect(attributes.properties.donation_date).toBe("2026-04-24");
   });
 
-  test("builds a Klaviyo email subscription payload for the marketing list", () => {
-    expect(buildKlaviyoSubscriptionPayload("donor@example.com", "WCLiLQ"))
-      .toEqual({
-        data: {
-          type: "profile-subscription-bulk-create-job",
-          attributes: {
-            custom_source: "Faith Home Restoration donation form",
-            profiles: {
-              data: [
-                {
-                  type: "profile",
-                  attributes: {
-                    email: "donor@example.com",
-                    subscriptions: {
-                      email: {
-                        marketing: { consent: "SUBSCRIBED" },
-                      },
-                    },
-                  },
-                },
-              ],
+  test("records a donation event without marketing consent or list membership", () => {
+    const payload = buildKlaviyoEventPayload(
+      {
+        id: 10737538,
+        amount: 50,
+        date: "2026-09-12",
+        deposit_transaction_id: 88001,
+        is_recurring: true,
+        lines: [
+          {
+            amount: 50,
+            contact: {
+              firstname: "Ada",
+              lastname: "Lovelace",
+            },
+            purpose: {
+              id: 4,
+              name: "Restoration Appeal",
+              fund: { id: 9, name: "General Fund" },
             },
           },
-          relationships: {
-            list: { data: { type: "list", id: "WCLiLQ" } },
+        ],
+      },
+      {
+        id: 42,
+        firstname: "Ada",
+        lastname: "Lovelace",
+        companyname: "Analytical Engines",
+        phones: [{ telnum: "+15555550123", is_primary: true }],
+      },
+      "ada@example.com",
+      "Faith Home Donation",
+    );
+
+    expect(payload).toEqual({
+      data: {
+        type: "event",
+        attributes: {
+          properties: {
+            aplos_contribution_id: 10737538,
+            transaction_id: 88001,
+            amount: 50,
+            value: 50,
+            currency: "USD",
+            donation_date: "2026-09-12",
+            created_at: null,
+            modified_at: null,
+            aplos_event_time: "2026-09-12T12:00:00.000Z",
+            source: "Aplos",
+            campaign: "Restoration Appeal",
+            purpose_names: ["Restoration Appeal"],
+            fund: "General Fund",
+            fund_names: ["General Fund"],
+            recurring: true,
+            line_items: [
+              {
+                amount: 50,
+                purpose: "Restoration Appeal",
+                fund: "General Fund",
+                note: null,
+                is_non_tax_deductible: false,
+                non_tax_deductible_amount: 0,
+              },
+            ],
+          },
+          value: 50,
+          value_currency: "USD",
+          unique_id: "10737538",
+          metric: {
+            data: {
+              type: "metric",
+              attributes: { name: "Faith Home Donation" },
+            },
+          },
+          profile: {
+            data: {
+              type: "profile",
+              attributes: {
+                email: "ada@example.com",
+                first_name: "Ada",
+                last_name: "Lovelace",
+                organization: "Analytical Engines",
+                phone_number: "+15555550123",
+              },
+            },
           },
         },
-      });
+      },
+    });
+
+    const serialized = JSON.stringify(payload);
+    expect(serialized).not.toContain("profile-subscription");
+    expect(serialized).not.toContain("SUBSCRIBED");
+    expect(serialized).not.toContain("WCLiLQ");
+  });
+
+  test("leaves recurring unset when Aplos does not provide a recurring flag", () => {
+    expect(getRecurringFlag({})).toBeNull();
+    expect(
+      getRecurringFlag({ recurring: { id: 7, frequency: "monthly" } }),
+    ).toBe(true);
+    expect(getRecurringFlag({ is_recurring: false })).toBe(false);
   });
 });
