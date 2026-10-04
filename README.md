@@ -103,7 +103,7 @@ What it does
   - Requests an encrypted access token using your Aplos Client ID
   - Decrypts the token with your private key
   - Calls Aplos APIs with the documented `Authorization: Bearer: <token>` header
-- Creates or updates the donor's Klaviyo profile and posts a `Faith Home Donation` event. The event uses the Aplos contribution id as `unique_id` so repeated syncs do not create a second gift. This path does not set email marketing consent and does not add the donor to a Klaviyo list.
+- Creates or updates the donor's Klaviyo profile and posts a `Faith Home Donation` event. The profile email is the address on the contribution line (`lines[].contact.email`, the email entered with the gift) when that value is a valid email, and otherwise the Aplos contact record email. The event uses the Aplos contribution id as `unique_id` so repeated syncs do not create a second gift. This path does not set email marketing consent and does not add the donor to a Klaviyo list.
 - Stores `lastSuccessfulSyncAt` and recently processed contribution IDs in `/faith-home/aplos-klaviyo/sync-state`
 - Publishes Lambda failure alerts to SNS when the Lambda has at least one error in a 30-minute period
 
