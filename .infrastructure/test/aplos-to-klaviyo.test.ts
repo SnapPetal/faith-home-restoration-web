@@ -3,8 +3,10 @@ import {
   buildKlaviyoEventPayload,
   getContactEmail,
   getContributionCheckpoint,
+  getContributionFormEmail,
   getRecurringFlag,
   normalizeAplosPrivateKey,
+  selectDonorEmail,
 } from "../lambda/aplos-to-klaviyo";
 
 describe("Aplos to Klaviyo Lambda helpers", () => {
@@ -95,6 +97,69 @@ describe("Aplos to Klaviyo Lambda helpers", () => {
         ],
       }),
     ).toBe("primary@example.com");
+  });
+
+  test("reads the donation form email from the contribution line contact", () => {
+    expect(
+      getContributionFormEmail({
+        lines: [
+          {
+            contact: { email: "  donor@example.com  " },
+          },
+        ],
+      }),
+    ).toBe("donor@example.com");
+  });
+
+  test("uses the contribution line email before the Aplos contact email", () => {
+    expect(
+      selectDonorEmail(
+        {
+          lines: [
+            {
+              contact: {
+                id: 9,
+                email: "form-donor@example.com",
+              },
+            },
+          ],
+        },
+        {
+          id: 9,
+          email: "contact-record@example.org",
+          emails: [
+            {
+              address: "contact-record@example.org",
+              is_primary: true,
+            },
+          ],
+        },
+      ),
+    ).toBe("form-donor@example.com");
+  });
+
+  test("falls back to the Aplos contact email when the form email is missing or invalid", () => {
+    const contact = {
+      id: 9,
+      email: "contact-record@example.org",
+    };
+
+    expect(
+      selectDonorEmail(
+        {
+          lines: [{ contact: { email: "not-an-email" } }],
+        },
+        contact,
+      ),
+    ).toBe("contact-record@example.org");
+
+    expect(selectDonorEmail({ lines: [{ contact: {} }] }, contact)).toBe(
+      "contact-record@example.org",
+    );
+
+    expect(selectDonorEmail({ lines: [] }, contact)).toBe(
+      "contact-record@example.org",
+    );
   });
 
   test("preserves Aplos event time as a property without backdating Klaviyo event time", () => {
