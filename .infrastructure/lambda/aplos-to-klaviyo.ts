@@ -507,69 +507,30 @@ function getContactPhone(contact: AplosContact | null): string | undefined {
   return contact?.phones?.find((phone) => phone.is_primary)?.telnum;
 }
 
-const DONOR_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-export function normalizeDonorEmail(value: string | undefined): string {
-  const email = value?.trim() ?? "";
-  if (!email || email.length > 254 || !DONOR_EMAIL_PATTERN.test(email)) {
-    return "";
-  }
-
-  return email;
-}
-
 export function getContactEmail(
   contact: AplosContact | null,
   fallbackEmail?: string,
 ): string {
-  const directEmail = normalizeDonorEmail(contact?.email);
+  const directEmail = contact?.email?.trim();
   if (directEmail) {
     return directEmail;
   }
 
-  const primaryEmail = normalizeDonorEmail(
-    contact?.emails?.find((email) => email.is_primary && email.address?.trim())
-      ?.address,
-  );
-  if (primaryEmail) {
-    return primaryEmail;
+  const primaryEmail = contact?.emails?.find(
+    (email) => email.is_primary && email.address?.trim(),
+  )?.address;
+  if (primaryEmail?.trim()) {
+    return primaryEmail.trim();
   }
 
-  const anyEmail = normalizeDonorEmail(
-    contact?.emails?.find((email) => email.address?.trim())?.address,
-  );
-  if (anyEmail) {
-    return anyEmail;
+  const anyEmail = contact?.emails?.find((email) =>
+    email.address?.trim(),
+  )?.address;
+  if (anyEmail?.trim()) {
+    return anyEmail.trim();
   }
 
-  return normalizeDonorEmail(fallbackEmail);
-}
-
-/**
- * Email entered with the gift. On the Aplos Contributions API that address
- * is `lines[].contact.email` (the contact object on each contribution line).
- * Create and update requests send it there. The published GET example does
- * not show it. The people-record address from GET /contacts (`email` and
- * `emails[]`) is only the fallback.
- */
-export function getContributionFormEmail(
-  contribution: Pick<AplosContribution, "lines">,
-): string {
-  for (const line of contribution.lines ?? []) {
-    const formEmail = normalizeDonorEmail(line.contact?.email);
-    if (formEmail) {
-      return formEmail;
-    }
-  }
-
-  return "";
-}
-
-export function selectDonorEmail(
-  contribution: Pick<AplosContribution, "lines">,
-  contact: AplosContact | null,
-): string {
-  return getContributionFormEmail(contribution) || getContactEmail(contact);
+  return fallbackEmail?.trim() || "";
 }
 
 function uniqueStrings(values: Array<string | undefined>): string[] {
@@ -823,7 +784,7 @@ export async function runSync(): Promise<SyncResult> {
           contactCache,
         )
       : null;
-    const contactEmail = selectDonorEmail(contribution, contact);
+    const contactEmail = getContactEmail(contact, primaryLine?.contact?.email);
 
     if (!contactEmail) {
       skippedContributionIds.push(contribution.id);
