@@ -137,6 +137,80 @@ describe("FaithHomeStack", () => {
     });
   });
 
+  test("CloudFront proxies PostHog through /ingest", () => {
+    template.hasResourceProperties("AWS::CloudFront::Function", {
+      FunctionCode: Match.stringLikeRegexp("/ingest"),
+    });
+
+    template.hasResourceProperties("AWS::CloudFront::CachePolicy", {
+      CachePolicyConfig: Match.objectLike({
+        MinTTL: 0,
+        DefaultTTL: 0,
+        MaxTTL: 0,
+        ParametersInCacheKeyAndForwardedToOrigin: Match.objectLike({
+          CookiesConfig: { CookieBehavior: "none" },
+          QueryStringsConfig: { QueryStringBehavior: "all" },
+          HeadersConfig: Match.objectLike({
+            HeaderBehavior: "whitelist",
+            Headers: ["Origin", "Authorization"],
+          }),
+        }),
+      }),
+    });
+
+    template.hasResourceProperties("AWS::CloudFront::CachePolicy", {
+      CachePolicyConfig: Match.objectLike({
+        MinTTL: 0,
+        DefaultTTL: 86400,
+        ParametersInCacheKeyAndForwardedToOrigin: Match.objectLike({
+          CookiesConfig: { CookieBehavior: "none" },
+          QueryStringsConfig: { QueryStringBehavior: "all" },
+        }),
+      }),
+    });
+
+    template.hasResourceProperties("AWS::CloudFront::OriginRequestPolicy", {
+      OriginRequestPolicyConfig: Match.objectLike({
+        CookiesConfig: { CookieBehavior: "none" },
+        QueryStringsConfig: { QueryStringBehavior: "all" },
+        HeadersConfig: Match.objectLike({
+          HeaderBehavior: "whitelist",
+          Headers: [
+            "Origin",
+            "Content-Type",
+            "Access-Control-Request-Headers",
+            "Access-Control-Request-Method",
+          ],
+        }),
+      }),
+    });
+
+    template.hasResourceProperties("AWS::CloudFront::Distribution", {
+      DistributionConfig: Match.objectLike({
+        Origins: Match.arrayWith([
+          Match.objectLike({ DomainName: "us-assets.i.posthog.com" }),
+          Match.objectLike({ DomainName: "us.i.posthog.com" }),
+        ]),
+        CacheBehaviors: Match.arrayWith([
+          Match.objectLike({
+            PathPattern: "/ingest/static/*",
+            AllowedMethods: Match.arrayWith(["GET", "POST", "DELETE"]),
+            CachePolicyId: Match.objectLike({ Ref: Match.anyValue() }),
+          }),
+          Match.objectLike({
+            PathPattern: "/ingest/array/*",
+            AllowedMethods: Match.arrayWith(["GET", "POST", "DELETE"]),
+          }),
+          Match.objectLike({
+            PathPattern: "/ingest/*",
+            AllowedMethods: Match.arrayWith(["GET", "POST", "DELETE"]),
+            CachePolicyId: { Ref: Match.stringLikeRegexp("PostHogApiCachePolicy") },
+          }),
+        ]),
+      }),
+    });
+  });
+
   test("newsletter CORS allows htmx request headers", () => {
     template.hasResourceProperties("AWS::ApiGateway::Method", {
       HttpMethod: "OPTIONS",
