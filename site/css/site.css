@@ -1,0 +1,101 @@
+.nav-link-custom {
+  color: rgba(255, 255, 255, 0.86);
+  transition: all 0.25s ease;
+  padding: 0.6rem 0.9rem;
+  border-radius: 999px;
+  position: relative;
+  font-weight: 600;
+}
+
+.nav-link-custom:hover,
+.nav-link-custom:focus,
+.nav-link-custom.active {
+  color: white !important;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nav-link-custom::after {
+  content: "";
+  position: absolute;
+  bottom: 0.2rem;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background-color: rgba(255, 255, 255, 0.9);
+  transition: all 0.25s ease;
+  border-radius: 999px;
+}
+
+.nav-link-custom:hover::after,
+.nav-link-custom:focus::after,
+.nav-link-custom.active::after {
+  width: 60%;
+  left: 20%;
+}
+
+.social-link {
+  transition: all 0.25s ease;
+  padding: 0.25rem;
+}
+
+.social-link:hover {
+  color: white !important;
+  transform: translateY(-2px);
+}
+
+.testimonial-card {
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.testimonial-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+.testimonial-avatar {
+  object-fit: cover;
+}
+
+.testimonial-avatar-placeholder {
+  width: 64px;
+  height: 64px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.testimonial-category-badge {
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.testimonial-quote-mark {
+  width: 48px;
+  height: 48px;
+  font-size: 1.5rem;
+}
+
+.featured-testimonial-card {
+  border-left: 4px solid var(--bs-success);
+}
+
+.testimonial-details summary {
+  cursor: pointer;
+}
+
+.testimonial-details summary::marker {
+  color: var(--bs-success);
+}
+
+.signup-busy.htmx-indicator {
+  display: none;
+}
+
+.htmx-request .signup-busy.htmx-indicator {
+  display: inline;
+}
+
+.htmx-request .signup-label {
+  display: none;
+}

@@ -1,0 +1,98 @@
+<section class="bg-light py-5">
+  <div class="container text-center">
+    <div class="row justify-content-center mb-5">
+      <div class="col-lg-10">
+        <h2 class="display-4 fw-bold mb-4">Stories of Transformation</h2>
+        <h3 class="fw-semibold text-secondary mb-4">Psalm 66:16</h3>
+        <p class="lead fst-italic mb-4">
+          &ldquo;Come and hear, all you who fear God, and I will tell what he
+          has done for my soul.&rdquo;
+        </p>
+
+        <div class="row g-4 text-start mb-5">
+          <div class="col-md-6">
+            <div
+              class="card h-100 border-0 shadow-sm featured-testimonial-card"
+            >
+              <div class="card-body p-4">
+                <div class="text-success mb-3" aria-hidden="true">
+                  <i class="bi bi-quote fs-1"></i>
+                </div>
+                <p class="fs-5 fst-italic mb-3">
+                  &ldquo;You are helping me stay in a place dedicated to my
+                  healing and recovery. That is a huge deal.&rdquo;
+                </p>
+                <div class="fw-semibold">Katie Light</div>
+                <div class="text-secondary small">Resident</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div
+              class="card h-100 border-0 shadow-sm featured-testimonial-card"
+            >
+              <div class="card-body p-4">
+                <div class="text-success mb-3" aria-hidden="true">
+                  <i class="bi bi-quote fs-1"></i>
+                </div>
+                <p class="fs-5 fst-italic mb-3">
+                  &ldquo;I am so happy to be part of the home I have found here
+                  among these women of faith.&rdquo;
+                </p>
+                <div class="fw-semibold">Sarah H.</div>
+                <div class="text-secondary small">Resident</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-start bg-white rounded-4 shadow-sm p-4 mb-5">
+          <h3 class="h5 fw-bold mb-2">
+            Your support makes stories like these possible.
+          </h3>
+          <p class="text-secondary mb-0">
+            Gifts help provide safe housing, daily essentials, spiritual care,
+            and practical support as women rebuild their lives.
+          </p>
+        </div>
+
+        <div class="mb-5">
+          <div class="mb-4">
+            <input
+              id="testimonial-search"
+              type="text"
+              class="form-control form-control-lg mx-auto"
+              placeholder="Search testimonies..."
+              style="max-width: 500px"
+            />
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+            {{CATEGORY_BUTTONS}}
+          </div>
+
+          <div
+            id="testimonial-search-summary"
+            class="text-muted mb-3 d-none"
+          ></div>
+        </div>
+
+        <div id="testimonial-list" class="row g-4 mb-5">
+          {{TESTIMONIAL_CARDS}}
+        </div>
+        <div id="testimonial-empty" class="text-center py-5 d-none">
+          <h4 class="text-muted">No testimonies match your search criteria.</h4>
+          <button type="button" class="btn btn-link" data-clear-filters>
+            Clear all filters
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="text-center pb-2">
+      <p class="text-secondary mb-3">Do you have a story of hope to share?</p>
+      <a href="/about" class="btn btn-outline-success"
+        >Connect With Faith Home</a
+      >
+    </div>
+  </div>
+</section>

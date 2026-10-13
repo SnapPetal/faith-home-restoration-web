@@ -2,9 +2,9 @@
 
 Website for Faith Home Restoration - a Christ-centered recovery program providing a safe, structured environment for women seeking freedom from substance abuse.
 
-This repository contains the React web app and an AWS CDK infrastructure project used to host the site and expose a webhook for Klaviyo.
+This repository contains the static website and an AWS CDK infrastructure project used to host the site and expose a newsletter signup API for Klaviyo.
 
-- App: React (Create React App) in the root
+- App: static HTML, built with a small Node script, in the repo root
 - Infrastructure: .infrastructure (AWS CDK v2, TypeScript)
 
 ## About the Organization
@@ -19,7 +19,7 @@ Faith Home Restoration was established in August 2013, providing a safe, Christ-
 
 ## Website Features
 
-This React-based website includes:
+This website includes:
 
 - **Home Page**: Mission overview, program highlights, and testimonials
 - **About Page**: Organization history, leadership, and vision
@@ -29,11 +29,10 @@ This React-based website includes:
 
 ### Technology Stack
 
-- React 19
-- React Router for navigation
-- React Bootstrap for UI components
-- Bootstrap Icons
-- React Lazyload for performance optimization
+- Static HTML pages at clean URLs
+- A small Node build step that shares the header, footer, and signup form
+- Bootstrap 5 and Bootstrap Icons
+- [htmx](https://htmx.org/) for the email updates form
 
 ### Faith Home updates signup
 
@@ -45,14 +44,17 @@ the Klaviyo private key from Secrets Manager and adds the address to the
 `Email Subscribers` list. The list should have double opt-in enabled so
 Klaviyo sends the confirmation email before the subscription becomes active.
 
-The React build can override the API URL with
-`REACT_APP_NEWSLETTER_API_URL`; the default is the production API URL.
+The static build can override the API URL with `NEWSLETTER_API_URL`; the
+default is the production API URL. htmx posts the form as
+`application/x-www-form-urlencoded` and sends `HX-Request: true`. The Lambda
+returns an HTML alert for those requests and keeps the JSON response for other
+callers.
 
 ## Development
 
 ### Prerequisites
 
-- Node.js 22+
+- Node.js 24 (managed with mise)
 - pnpm package manager
 
 ### Getting Started
@@ -63,23 +65,29 @@ Install dependencies:
 pnpm install
 ```
 
+mise tasks wrap the same commands:
+
+```bash
+mise run build
+mise run start
+mise run lint
+mise run test
+mise run synth
+```
+
 ### Available Scripts
 
 #### `pnpm start`
 
-Runs the app in development mode. Open [http://localhost:3000](http://localhost:3000) to view it in your browser. The page will reload when you make changes.
+Serves the built site locally. Open [http://localhost:3000](http://localhost:3000). Clean URLs such as `/about` and unknown paths (the 404 page) work the same way they do on CloudFront. Run `pnpm build` first.
 
 #### `pnpm build`
 
-Builds the app for production to the `build` folder. The build is optimized and minified for deployment.
-
-#### `pnpm test`
-
-Launches the test runner in interactive watch mode.
+Builds the static site into the `dist` folder. Shared header, footer, and signup markup are assembled from `site/partials`.
 
 #### `pnpm lint`
 
-Runs ESLint to check for code quality issues.
+Runs ESLint on the site scripts and build step.
 
 #### `pnpm lint:fix`
 
@@ -93,7 +101,7 @@ Formats code using Prettier.
 
 ## Infrastructure: CDK for Aplos → Klaviyo Sync (EventBridge + Lambda)
 
-This project provisions a scheduled job (EventBridge Rule) that triggers a Node.js (Node 22) Lambda every 30 minutes. The Lambda reads updated Aplos contributions and posts donation events to Klaviyo. It also provisions a separate API Gateway + Lambda endpoint for the Faith Home email updates form. API credentials are stored in AWS Secrets Manager, while sync checkpoint state is stored in SSM Parameter Store.
+This project provisions a scheduled job (EventBridge Rule) that triggers a Node.js (Node 24) Lambda every 30 minutes. The Lambda reads updated Aplos contributions and posts donation events to Klaviyo. It also provisions a separate API Gateway + Lambda endpoint for the Faith Home email updates form. API credentials are stored in AWS Secrets Manager, while sync checkpoint state is stored in SSM Parameter Store.
 
 What it does
 
@@ -110,8 +118,9 @@ What it does
 Newsletter API
 
 - Endpoint: `POST https://api.faithhomerestoration.org/newsletter/subscribe`
-- Request body: `{ "email": "person@example.com" }`
-- CORS allows `https://www.faithhomerestoration.org` and `https://faithhomerestoration.org`
+- Request body: JSON `{ "email": "person@example.com" }`, or the htmx form fields `email` and `website`
+- An `HX-Request: true` header returns an HTML alert; other callers still receive JSON
+- CORS allows `https://www.faithhomerestoration.org` and `https://faithhomerestoration.org`, including the htmx request headers
 - Uses the existing Klaviyo private API key secret and `Email Subscribers` list
 - Returns a generic error response so Klaviyo details and credentials are not exposed
 
@@ -192,7 +201,7 @@ Tip: For a dry run against Aplos without posting to Klaviyo, set `DRY_RUN=true` 
 
 From the project root:
 
-- Build the web app (so CloudFront deploy has the latest build):
+- Build the static site (so CloudFront deploy has the latest `dist` output):
   pnpm build
 
 - Install infrastructure dependencies (first time or when deps change):
@@ -241,15 +250,16 @@ There is no API Gateway exposed for this workflow. The job runs automatically on
 
 ```
 FaithHomeWeb/
-├── public/               # Static assets
-├── src/
-│   ├── components/      # Reusable React components
-│   ├── pages/           # Page components (Home, About, Donate, etc.)
-│   ├── App.jsx          # Main application component
-│   ├── Layout.jsx       # Layout wrapper component
-│   └── index.jsx        # Application entry point
+├── public/              # Images, favicons, and other static assets
+├── site/
+│   ├── pages/           # Page content (Home, About, Donate, Testimonials, 404)
+│   ├── partials/        # Shared header, footer, and signup form
+│   ├── css/             # Site styles
+│   ├── js/              # htmx helpers, testimonials filter, Facebook share
+│   └── vendor/          # Vendored htmx
+├── scripts/             # Static site build and local server
 ├── .infrastructure/     # AWS CDK infrastructure code
-└── build/              # Production build output (generated)
+└── dist/                # Production build output (generated)
 ```
 
 ## Contact
@@ -263,4 +273,4 @@ For more information about Faith Home Restoration:
 
 ## License
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The site is static HTML served from S3 and CloudFront.

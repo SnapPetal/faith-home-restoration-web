@@ -16,43 +16,23 @@ updates:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
     groups:
-      # Group React packages together
-      react:
-        patterns:
-          - "react"
-          - "react-dom"
-          - "react-router-dom"
-          - "react-bootstrap"
-          - "react-*"
-      # Group testing libraries
-      testing:
-        patterns:
-          - "@testing-library/*"
-          - "jest"
-          - "jest-*"
       # Group Bootstrap/styling packages
       styling:
         patterns:
           - "bootstrap"
           - "bootstrap-icons"
-      # Group build tools
-      build-tools:
+      # Group lint tooling
+      lint:
         patterns:
-          - "react-scripts"
-          - "web-vitals"
+          - "eslint"
+          - "@eslint/*"
+          - "globals"
+          - "prettier"
       # Group minor and patch updates for non-critical packages
       minor-and-patch:
         update-types:
           - "minor"
           - "patch"
-        exclude-patterns:
-          - "react"
-          - "react-dom"
-          - "react-router-dom"
-    ignore:
-      # Don't update these packages automatically
-      - dependency-name: "react-scripts"
-        update-types: ["version-update:semver-major"]
 
   # Infrastructure dependencies
   - package-ecosystem: "npm"

@@ -1,0 +1,336 @@
+import { createHash } from "node:crypto";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { CATEGORIES, TESTIMONIALS } from "../site/data/testimonials.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const siteDir = path.join(root, "site");
+const distDir = path.join(root, "dist");
+const newsletterApiUrl =
+  process.env.NEWSLETTER_API_URL?.trim() ||
+  "https://api.faithhomerestoration.org/newsletter/subscribe";
+
+const description =
+  "The mission of Faith Home Restoration is to see women walk through the restoration process with God and share our experience, strength, and hope to encourage every woman each step of the way. Giving them a safe place to call home.";
+const homeTitle =
+  "Faith Home Restoration - Healing, Hope, & Freedom For Women Survivors";
+
+const pages = [
+  {
+    output: "index.html",
+    source: "home.html",
+    title: homeTitle,
+    canonical: "https://www.faithhomerestoration.org/",
+  },
+  {
+    output: "about/index.html",
+    source: "about.html",
+    title: "About | Faith Home Restoration",
+    canonical: "https://www.faithhomerestoration.org/about",
+  },
+  {
+    output: "donate/index.html",
+    source: "donate.html",
+    title: "Donate | Faith Home Restoration",
+    canonical: "https://www.faithhomerestoration.org/donate",
+  },
+  {
+    output: "testimonials/index.html",
+    source: "testimonials.html",
+    title: "Testimonials | Faith Home Restoration",
+    canonical: "https://www.faithhomerestoration.org/testimonials",
+    transform: renderTestimonialsPage,
+  },
+  {
+    output: "404.html",
+    source: "404.html",
+    title: "Page not found | Faith Home Restoration",
+    canonical: "https://www.faithhomerestoration.org/",
+  },
+];
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function renderCategoryButtons() {
+  return Object.entries(CATEGORIES)
+    .map(([key, label]) => {
+      const selected = key === "all";
+      return `<button type="button" data-category="${escapeHtml(key)}" class="btn btn-sm px-3 py-2 ${
+        selected ? "btn-primary" : "btn-outline-primary"
+      }">${escapeHtml(label)}<span class="category-check ms-2${
+        selected ? "" : " d-none"
+      }"><i class="bi bi-check-lg" aria-hidden="true"></i></span></button>`;
+    })
+    .join("\n");
+}
+
+function renderTestimonialCards() {
+  return TESTIMONIALS.map((testimonial) => {
+    const shareQuote = `"${testimonial.content[0].substring(0, 200)}..." - ${testimonial.name}, Faith Home Restoration`;
+    const searchable = testimonial.content.join(" ").toLowerCase();
+    const paragraphs = testimonial.content
+      .slice(1)
+      .map((paragraph) => `<p class="mb-3">${escapeHtml(paragraph)}</p>`)
+      .join("");
+    const details =
+      testimonial.content.length > 1
+        ? `<details class="text-start testimonial-details">
+            <summary class="text-success fw-semibold">Read full testimony</summary>
+            <div class="pt-3">${paragraphs}</div>
+          </details>`
+        : "";
+    const badges = testimonial.categories
+      .map(
+        (category) =>
+          `<span class="badge testimonial-category-badge bg-light text-primary me-1 mb-1">${escapeHtml(
+            CATEGORIES[category],
+          )}</span>`,
+      )
+      .join("");
+
+    return `<div class="col-lg-6 mb-4 testimonial-item" data-categories="${escapeHtml(
+      testimonial.categories.join(" "),
+    )}" data-search="${escapeHtml(searchable)}">
+      <div class="card h-100 shadow border-0 p-4 testimonial-card">
+        <div class="card-body d-flex flex-column">
+          <blockquote class="mb-4">
+            <p class="text-start mb-3">${escapeHtml(testimonial.content[0])}</p>
+            ${details}
+          </blockquote>
+          <div class="mt-auto">
+            <div class="d-flex align-items-center mb-3">
+              <div class="testimonial-quote-mark d-flex align-items-center justify-content-center rounded-circle me-3 bg-primary text-white" aria-hidden="true">
+                <i class="bi bi-quote"></i>
+              </div>
+              <div class="text-start">
+                <div class="fw-bold">${escapeHtml(testimonial.name)}</div>
+                <div class="text-secondary small">${escapeHtml(testimonial.role)}</div>
+                <div class="mt-2">${badges}</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-center gap-2 facebook-share" data-url="https://www.faithhomerestoration.org/testimonials" data-quote="${escapeHtml(
+              shareQuote,
+            )}" data-hashtag="#FaithHomeRestoration" aria-label="${escapeHtml(
+              `Share on Facebook: ${shareQuote.substring(0, 60)}`,
+            )}">
+              <i class="bi bi-facebook"></i>
+              <span>Share on Facebook</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join("\n");
+}
+
+function renderTestimonialsPage(html) {
+  return html
+    .replace("{{CATEGORY_BUTTONS}}", renderCategoryButtons())
+    .replace("{{TESTIMONIAL_CARDS}}", renderTestimonialCards());
+}
+
+function renderDocument({
+  title,
+  canonical,
+  content,
+  header,
+  footer,
+  signup,
+  integrity,
+}) {
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <script type="text/javascript">
+      ((window.heap = window.heap || []),
+        (heap.load = function (e, t) {
+          ((window.heap.appid = e), (window.heap.config = t = t || {}));
+          var r = document.createElement("script");
+          ((r.type = "text/javascript"),
+            (r.async = !0),
+            (r.src = "https://cdn.heapanalytics.com/js/heap-" + e + ".js"));
+          var a = document.getElementsByTagName("script")[0];
+          a.parentNode.insertBefore(r, a);
+          for (
+            var n = function (e) {
+                return function () {
+                  heap.push([e].concat(Array.prototype.slice.call(arguments, 0)));
+                };
+              },
+              p = [
+                "addEventProperties",
+                "addUserProperties",
+                "clearEventProperties",
+                "identify",
+                "resetIdentity",
+                "removeEventProperty",
+                "setEventProperties",
+                "track",
+                "unsetEventProperty",
+              ],
+              o = 0;
+            o < p.length;
+            o++
+          )
+            heap[p[o]] = n(p[o]);
+        }));
+      heap.load("2446397006");
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="${escapeHtml(description)}" />
+    <meta name="htmx-config" content='{"selfRequestsOnly":false}' />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="canonical" href="${canonical}" />
+    <meta property="og:site_name" content="Faith Home Restoration" />
+    <meta property="og:url" content="${canonical}" />
+    <meta property="og:title" content="${escapeHtml(title)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:image" content="https://www.faithhomerestoration.org/images/logo.png" />
+    <meta property="og:image:alt" content="Faith Home Restoration Logo" />
+    <meta property="fb:page_id" content="faithhomerestoration" />
+    <title>${escapeHtml(title)}</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/css/site.css" />
+  </head>
+  <body>
+    <div class="d-flex flex-column min-vh-100">
+      ${header}
+      <main class="flex-grow-1 bg-light">
+        ${content}
+        ${signup}
+      </main>
+      ${footer}
+    </div>
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/htmx.min.js" integrity="${integrity}" crossorigin="anonymous"></script>
+    <script src="/js/site.js"></script>
+  </body>
+</html>
+`;
+}
+
+async function copyAssets() {
+  await cp(path.join(root, "public", "images"), path.join(distDir, "images"), {
+    recursive: true,
+  });
+  for (const file of [
+    "favicon.ico",
+    "favicon-16x16.png",
+    "favicon-32x32.png",
+    "favicon-96x96.png",
+    "manifest.json",
+    "robots.txt",
+  ]) {
+    await cp(path.join(root, "public", file), path.join(distDir, file));
+  }
+
+  const cssDir = path.join(distDir, "css");
+  const jsDir = path.join(distDir, "js");
+  await mkdir(cssDir, { recursive: true });
+  await mkdir(jsDir, { recursive: true });
+  await cp(
+    path.join(
+      root,
+      "node_modules",
+      "bootstrap",
+      "dist",
+      "css",
+      "bootstrap.min.css",
+    ),
+    path.join(cssDir, "bootstrap.min.css"),
+  );
+  await cp(
+    path.join(
+      root,
+      "node_modules",
+      "bootstrap",
+      "dist",
+      "js",
+      "bootstrap.bundle.min.js",
+    ),
+    path.join(jsDir, "bootstrap.bundle.min.js"),
+  );
+  await cp(
+    path.join(
+      root,
+      "node_modules",
+      "bootstrap-icons",
+      "font",
+      "bootstrap-icons.min.css",
+    ),
+    path.join(cssDir, "bootstrap-icons.min.css"),
+  );
+  await cp(
+    path.join(root, "node_modules", "bootstrap-icons", "font", "fonts"),
+    path.join(cssDir, "fonts"),
+    { recursive: true },
+  );
+  await cp(
+    path.join(siteDir, "css", "site.css"),
+    path.join(cssDir, "site.css"),
+  );
+  await cp(path.join(siteDir, "js", "site.js"), path.join(jsDir, "site.js"));
+  await cp(
+    path.join(siteDir, "vendor", "htmx.min.js"),
+    path.join(jsDir, "htmx.min.js"),
+  );
+}
+
+async function main() {
+  await rm(distDir, { recursive: true, force: true });
+  await mkdir(distDir, { recursive: true });
+
+  const [header, footer, signupTemplate, htmx] = await Promise.all([
+    readFile(path.join(siteDir, "partials", "header.html"), "utf8"),
+    readFile(path.join(siteDir, "partials", "footer.html"), "utf8"),
+    readFile(path.join(siteDir, "partials", "signup.html"), "utf8"),
+    readFile(path.join(siteDir, "vendor", "htmx.min.js")),
+  ]);
+  const signup = signupTemplate.replaceAll(
+    "{{NEWSLETTER_API_URL}}",
+    escapeHtml(newsletterApiUrl),
+  );
+  const integrity = `sha384-${createHash("sha384").update(htmx).digest("base64")}`;
+
+  for (const page of pages) {
+    let content = await readFile(
+      path.join(siteDir, "pages", page.source),
+      "utf8",
+    );
+    if (page.transform) content = page.transform(content);
+    const html = renderDocument({
+      title: page.title,
+      canonical: page.canonical,
+      content,
+      header,
+      footer,
+      signup,
+      integrity,
+    });
+    const target = path.join(distDir, page.output);
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, html);
+  }
+
+  await copyAssets();
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

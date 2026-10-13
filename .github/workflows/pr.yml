@@ -18,17 +18,13 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: pnpm
+      - name: Setup mise
+        uses: jdx/mise-action@v2
       - name: Install web dependencies
         run: pnpm install --frozen-lockfile
-      - name: Build web package
-        run: pnpm run build
+      - name: Lint
+        run: mise run lint
+      - name: Test infrastructure
+        run: mise run test
       - name: CDK synth
-        working-directory: .infrastructure
-        run: |
-          pnpm cdk synth
+        run: mise run synth

@@ -1,0 +1,69 @@
+<section class="py-5 bg-white border-top" aria-labelledby="updates-heading">
+  <div
+    class="card border-0 bg-dark text-white shadow rounded-4 overflow-hidden"
+  >
+    <div class="card-body p-4 p-lg-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-5">
+          <div class="text-uppercase small fw-semibold text-warning mb-2">
+            Stay Connected
+          </div>
+          <h2 id="updates-heading" class="fw-bold">
+            Stay connected with Faith Home
+          </h2>
+          <p class="text-white-50 mb-0">
+            Stay up to date with all that’s happening at Faith Home
+            Restoration—ministry news, prayer needs, events, and ways to get
+            involved.
+          </p>
+        </div>
+        <div class="col-lg-7">
+          <form
+            id="newsletter-form"
+            novalidate
+            hx-post="{{NEWSLETTER_API_URL}}"
+            hx-target="#signup-status"
+            hx-swap="innerHTML"
+            hx-disabled-elt="find button[type='submit']"
+          >
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="signup-email"
+                  >Email address</label
+                >
+                <input
+                  id="signup-email"
+                  name="email"
+                  type="email"
+                  class="form-control"
+                  placeholder="you@example.com"
+                  required
+                />
+              </div>
+              <input
+                class="d-none"
+                tabindex="-1"
+                autocomplete="off"
+                aria-hidden="true"
+                name="website"
+              />
+              <div class="col-12">
+                <p class="small text-white-50 mt-2 mb-0">
+                  You’ll receive a confirmation email. Your subscription is not
+                  active until you confirm it.
+                </p>
+              </div>
+              <div class="col-12 d-flex align-items-center gap-3 flex-wrap">
+                <button type="submit" class="btn btn-warning">
+                  <span class="signup-label">Sign Me Up</span>
+                  <span class="signup-busy htmx-indicator">Submitting…</span>
+                </button>
+                <div id="signup-status"></div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -80,12 +80,42 @@ export class FaithHomeStack extends Stack {
       },
     );
 
+    const cleanUrlsFunction = new cloudfront.Function(
+      this,
+      "CleanUrlsFunction",
+      {
+        comment: "Rewrite extensionless paths to index.html for clean URLs.",
+        code: cloudfront.FunctionCode.fromFile({
+          filePath: path.join(__dirname, "..", "cloudfront", "clean-urls.js"),
+        }),
+      },
+    );
+
     // Create CloudFront site with cost and security optimizations
     new CreateCloudfrontSite(this, "WebsiteFaithHome", {
-      websiteFolder: "../build",
+      websiteFolder: "../dist",
       indexDoc: "index.html",
+      errorDoc: "404.html",
       hostedZone: "faithhomerestoration.org",
       domain: "www.faithhomerestoration.org",
+      functionAssociations: [
+        {
+          eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
+          function: cleanUrlsFunction,
+        },
+      ],
+      customErrorResponses: [
+        {
+          httpStatus: 403,
+          responseHttpStatus: 404,
+          responsePagePath: "/404.html",
+        },
+        {
+          httpStatus: 404,
+          responseHttpStatus: 404,
+          responsePagePath: "/404.html",
+        },
+      ],
       // Cost optimization: Use PriceClass_100 (North America & Europe only)
       // This reduces CloudFront costs by ~40-50% for US-based nonprofits
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
@@ -263,7 +293,17 @@ export class FaithHomeStack extends Stack {
           "https://faithhomerestoration.org",
         ],
         allowMethods: ["POST", "OPTIONS"],
-        allowHeaders: ["Content-Type"],
+        allowHeaders: [
+          "Content-Type",
+          "HX-Request",
+          "HX-Target",
+          "HX-Trigger",
+          "HX-Trigger-Name",
+          "HX-Current-URL",
+          "HX-Boosted",
+          "HX-Prompt",
+          "HX-History-Restore-Request",
+        ],
       },
       domainName: {
         domainName: "api.faithhomerestoration.org",
