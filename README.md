@@ -39,7 +39,7 @@ Bootstrap, Alpine.js, and htmx are vendored in `site/vendor` and loaded with Sub
 
 ### Analytics
 
-Every page loads the [PostHog](https://posthog.com/docs/libraries/js) snippet for the Faith Home Restoration project. Pageviews and autocapture are on. Session replay, surveys, and exception autocapture are off, and the snippet respects Do Not Track. Events go to `/ingest` on this domain. CloudFront forwards `/ingest/static/*` and `/ingest/array/*` to `us-assets.i.posthog.com` and other `/ingest/*` requests to `us.i.posthog.com`, following the [CloudFront proxy guide](https://posthog.com/docs/advanced/proxy/cloudfront). A viewer-request function removes the `/ingest` prefix. API responses are not cached. Static assets and remote config are cached.
+Every page loads the [PostHog](https://posthog.com/docs/libraries/js) snippet for the Faith Home Restoration project. Pageviews and autocapture are on. Session replay, surveys, and exception autocapture are off, and the snippet respects Do Not Track. Events go to `/ingest` on this domain. CloudFront forwards `/ingest/static/*` and `/ingest/array/*` to `us-assets.i.posthog.com` and other `/ingest/*` requests to `us.i.posthog.com`, following the [CloudFront proxy guide](https://posthog.com/docs/advanced/proxy/cloudfront). A viewer-request function removes the `/ingest` prefix. API responses use the managed CachingDisabled cache policy and the AllViewerExceptHostHeader origin request policy, because a zero-TTL cache policy cannot list headers. Static assets and remote config use a cache policy with a one-day default TTL, so that policy can vary on `Origin`, `Authorization`, and query strings.
 
 ### Faith Home updates signup
 
