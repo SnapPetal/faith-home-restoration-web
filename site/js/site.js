@@ -1,0 +1,53 @@
+document.addEventListener("alpine:init", function () {
+  Alpine.data("testimonials", function () {
+    return {
+      category: "all",
+      query: "",
+      visibleCount: 0,
+      init: function () {
+        this.refresh();
+      },
+      showItem: function (el) {
+        var categories = (el.getAttribute("data-categories") || "").split(
+          /\s+/,
+        );
+        var categoryOk =
+          this.category === "all" || categories.indexOf(this.category) !== -1;
+        var normalized = this.query.trim().toLowerCase();
+        var searchOk =
+          normalized === "" ||
+          (el.getAttribute("data-search") || "").indexOf(normalized) !== -1;
+        return categoryOk && searchOk;
+      },
+      refresh: function () {
+        var items = this.$root.querySelectorAll(".testimonial-item");
+        var visible = 0;
+        for (var i = 0; i < items.length; i += 1) {
+          if (this.showItem(items[i])) visible += 1;
+        }
+        this.visibleCount = visible;
+      },
+      select: function (category) {
+        this.category = category;
+        this.refresh();
+      },
+      clearFilters: function () {
+        this.category = "all";
+        this.query = "";
+        this.refresh();
+      },
+      share: function (el) {
+        var shareUrl =
+          "https://www.facebook.com/sharer/sharer.php?u=" +
+          encodeURIComponent(el.getAttribute("data-url") || "") +
+          "&quote=" +
+          encodeURIComponent(el.getAttribute("data-quote") || "") +
+          "&hashtag=" +
+          encodeURIComponent(
+            el.getAttribute("data-hashtag") || "#FaithHomeRestoration",
+          );
+        window.open(shareUrl, "facebook-share-dialog", "width=800,height=600");
+      },
+    };
+  });
+});

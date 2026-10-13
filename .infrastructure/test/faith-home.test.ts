@@ -106,6 +106,53 @@ describe("FaithHomeStack", () => {
     });
   });
 
+  test("CloudFront serves clean URLs and the 404 page", () => {
+    template.hasResourceProperties("AWS::CloudFront::Function", {
+      FunctionCode: Match.stringLikeRegexp("index\\.html"),
+    });
+
+    template.hasResourceProperties("AWS::CloudFront::Distribution", {
+      DistributionConfig: Match.objectLike({
+        DefaultRootObject: "index.html",
+        CustomErrorResponses: Match.arrayWith([
+          Match.objectLike({
+            ErrorCode: 403,
+            ResponseCode: 404,
+            ResponsePagePath: "/404.html",
+          }),
+          Match.objectLike({
+            ErrorCode: 404,
+            ResponseCode: 404,
+            ResponsePagePath: "/404.html",
+          }),
+        ]),
+        DefaultCacheBehavior: Match.objectLike({
+          FunctionAssociations: Match.arrayWith([
+            Match.objectLike({
+              EventType: "viewer-request",
+            }),
+          ]),
+        }),
+      }),
+    });
+  });
+
+  test("newsletter CORS allows htmx request headers", () => {
+    template.hasResourceProperties("AWS::ApiGateway::Method", {
+      HttpMethod: "OPTIONS",
+      Integration: Match.objectLike({
+        IntegrationResponses: Match.arrayWith([
+          Match.objectLike({
+            ResponseParameters: Match.objectLike({
+              "method.response.header.Access-Control-Allow-Headers":
+                Match.stringLikeRegexp("HX-Request"),
+            }),
+          }),
+        ]),
+      }),
+    });
+  });
+
   test("Placeholder secrets are created for Aplos sync", () => {
     template.hasResourceProperties("AWS::SecretsManager::Secret", {
       Name: {

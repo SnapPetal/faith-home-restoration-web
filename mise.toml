@@ -1,3 +1,29 @@
 [tools]
 node = "24"
-pnpm = "11.10.0"
+pnpm = "11.21.0"
+
+[tasks.build]
+description = "Build the static site into dist/"
+run = "pnpm build"
+
+[tasks.start]
+description = "Serve the static site with clean URLs"
+run = "pnpm start"
+
+[tasks.lint]
+description = "Lint the static site and build scripts"
+run = "pnpm lint"
+
+[tasks.format]
+description = "Format the repository"
+run = "pnpm format"
+
+[tasks.test]
+description = "Run the CDK unit tests"
+depends = ["build"]
+run = "pnpm --dir .infrastructure test"
+
+[tasks.synth]
+description = "Synthesize the CloudFormation templates"
+depends = ["build"]
+run = "pnpm --dir .infrastructure cdk synth"

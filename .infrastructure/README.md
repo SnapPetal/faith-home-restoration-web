@@ -4,7 +4,7 @@ AWS CDK v2 infrastructure for faithhomerestoration.org.
 
 ## What This Stack Deploys
 
-- Static React site to S3 + CloudFront using `cdk-simplewebsite-deploy`
+- Static HTML site to S3 + CloudFront using `cdk-simplewebsite-deploy`
 - Route53 records for `www.faithhomerestoration.org`
 - HTTPS redirect from apex `faithhomerestoration.org` to `www`
 - A scheduled Aplos to Klaviyo donation sync Lambda
@@ -17,20 +17,20 @@ AWS CDK v2 infrastructure for faithhomerestoration.org.
 Run from `.infrastructure/`:
 
 ```bash
-yarn install
-yarn build
-yarn test
-yarn cdk synth
-yarn cdk diff
-yarn cdk deploy
-yarn lambda:aplos:local
+pnpm install
+pnpm build
+pnpm test
+pnpm cdk synth
+pnpm cdk diff
+pnpm cdk deploy
+pnpm lambda:aplos:local
 ```
 
 For AWS operations, use the local profile:
 
 ```bash
-aws-vault exec thonbecker -- yarn cdk diff
-aws-vault exec thonbecker -- yarn cdk deploy --require-approval never
+aws-vault exec thonbecker -- pnpm cdk diff
+aws-vault exec thonbecker -- pnpm cdk deploy --require-approval never
 ```
 
 ## Aplos To Klaviyo Sync
