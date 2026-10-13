@@ -1,6 +1,7 @@
 *.js
 !jest.config.js
 !cloudfront/clean-urls.js
+!cloudfront/strip-ingest-prefix.js
 *.d.ts
 node_modules
 .env
