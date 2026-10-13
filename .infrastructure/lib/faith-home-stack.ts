@@ -144,48 +144,10 @@ export class FaithHomeStack extends Stack {
       {
         comment:
           "Forward Origin and every query string to the PostHog assets origin.",
-        headerBehavior: cloudfront.OriginRequestHeaderBehavior.allowList(
-          "Origin",
-        ),
+        headerBehavior:
+          cloudfront.OriginRequestHeaderBehavior.allowList("Origin"),
         cookieBehavior: cloudfront.OriginRequestCookieBehavior.none(),
-        queryStringBehavior:
-          cloudfront.OriginRequestQueryStringBehavior.all(),
-      },
-    );
-    // Authorization cannot be listed on an origin request policy. A zero-TTL
-    // cache policy forwards it without storing a response.
-    const posthogApiCachePolicy = new cloudfront.CachePolicy(
-      this,
-      "PostHogApiCachePolicy",
-      {
-        comment:
-          "Do not cache PostHog API responses. Still forward Origin, Authorization, and query strings.",
-        headerBehavior: cloudfront.CacheHeaderBehavior.allowList(
-          "Origin",
-          "Authorization",
-        ),
-        cookieBehavior: cloudfront.CacheCookieBehavior.none(),
-        queryStringBehavior: cloudfront.CacheQueryStringBehavior.all(),
-        minTtl: Duration.seconds(0),
-        defaultTtl: Duration.seconds(0),
-        maxTtl: Duration.seconds(0),
-      },
-    );
-    const posthogApiOriginRequestPolicy = new cloudfront.OriginRequestPolicy(
-      this,
-      "PostHogApiOriginRequestPolicy",
-      {
-        comment:
-          "Forward content type and CORS preflight headers. Authorization is forwarded by the zero-TTL cache policy.",
-        headerBehavior: cloudfront.OriginRequestHeaderBehavior.allowList(
-          "Origin",
-          "Content-Type",
-          "Access-Control-Request-Headers",
-          "Access-Control-Request-Method",
-        ),
-        cookieBehavior: cloudfront.OriginRequestCookieBehavior.none(),
-        queryStringBehavior:
-          cloudfront.OriginRequestQueryStringBehavior.all(),
+        queryStringBehavior: cloudfront.OriginRequestQueryStringBehavior.all(),
       },
     );
     const stripIngestAssociation: cloudfront.FunctionAssociation = {
@@ -204,12 +166,16 @@ export class FaithHomeStack extends Stack {
           .CORS_ALLOW_ALL_ORIGINS_WITH_PREFLIGHT_AND_SECURITY_HEADERS,
       functionAssociations: [stripIngestAssociation],
     });
+    // A cache policy with every TTL at 0 cannot list headers. CachingDisabled
+    // omits them, and AllViewerExceptHostHeader forwards Authorization, Origin,
+    // Content-Type, and query strings to the PostHog API origin.
     const posthogApiBehavior: cloudfront.BehaviorOptions = {
       origin: posthogApiOrigin,
       allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
       viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-      cachePolicy: posthogApiCachePolicy,
-      originRequestPolicy: posthogApiOriginRequestPolicy,
+      cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
+      originRequestPolicy:
+        cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
       functionAssociations: [stripIngestAssociation],
     };
 

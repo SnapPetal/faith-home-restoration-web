@@ -142,11 +142,14 @@ describe("FaithHomeStack", () => {
       FunctionCode: Match.stringLikeRegexp("/ingest"),
     });
 
+    template.resourceCountIs("AWS::CloudFront::CachePolicy", 1);
+    template.resourceCountIs("AWS::CloudFront::OriginRequestPolicy", 1);
+
     template.hasResourceProperties("AWS::CloudFront::CachePolicy", {
       CachePolicyConfig: Match.objectLike({
         MinTTL: 0,
-        DefaultTTL: 0,
-        MaxTTL: 0,
+        DefaultTTL: 86400,
+        MaxTTL: 31536000,
         ParametersInCacheKeyAndForwardedToOrigin: Match.objectLike({
           CookiesConfig: { CookieBehavior: "none" },
           QueryStringsConfig: { QueryStringBehavior: "all" },
@@ -158,29 +161,13 @@ describe("FaithHomeStack", () => {
       }),
     });
 
-    template.hasResourceProperties("AWS::CloudFront::CachePolicy", {
-      CachePolicyConfig: Match.objectLike({
-        MinTTL: 0,
-        DefaultTTL: 86400,
-        ParametersInCacheKeyAndForwardedToOrigin: Match.objectLike({
-          CookiesConfig: { CookieBehavior: "none" },
-          QueryStringsConfig: { QueryStringBehavior: "all" },
-        }),
-      }),
-    });
-
     template.hasResourceProperties("AWS::CloudFront::OriginRequestPolicy", {
       OriginRequestPolicyConfig: Match.objectLike({
         CookiesConfig: { CookieBehavior: "none" },
         QueryStringsConfig: { QueryStringBehavior: "all" },
         HeadersConfig: Match.objectLike({
           HeaderBehavior: "whitelist",
-          Headers: [
-            "Origin",
-            "Content-Type",
-            "Access-Control-Request-Headers",
-            "Access-Control-Request-Method",
-          ],
+          Headers: ["Origin"],
         }),
       }),
     });
@@ -204,7 +191,8 @@ describe("FaithHomeStack", () => {
           Match.objectLike({
             PathPattern: "/ingest/*",
             AllowedMethods: Match.arrayWith(["GET", "POST", "DELETE"]),
-            CachePolicyId: { Ref: Match.stringLikeRegexp("PostHogApiCachePolicy") },
+            CachePolicyId: "4135ea2d-6df8-44a3-9df3-4b5a84be39ad",
+            OriginRequestPolicyId: "b689b0a8-53d0-40ab-baf2-68738e2966ac",
           }),
         ]),
       }),
