@@ -19,7 +19,6 @@ updates:
       # Group Bootstrap/styling packages
       styling:
         patterns:
-          - "bootstrap"
           - "bootstrap-icons"
       # Group lint tooling
       lint:

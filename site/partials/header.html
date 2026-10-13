@@ -1,5 +1,6 @@
 <nav
   class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top py-3 shadow-sm border-bottom border-secondary-subtle"
+  x-data="{ open: false }"
 >
   <div class="container">
     <a class="navbar-brand d-flex align-items-center gap-2" href="/">
@@ -26,37 +27,44 @@
     <button
       class="navbar-toggler"
       type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#basic-navbar-nav"
+      @click="open = !open"
+      :aria-expanded="open.toString()"
       aria-controls="basic-navbar-nav"
-      aria-expanded="false"
       aria-label="Toggle navigation"
     >
       <span class="navbar-toggler-icon"></span>
     </button>
-    <div class="collapse navbar-collapse" id="basic-navbar-nav">
+    <div
+      class="collapse navbar-collapse"
+      :class="{ show: open }"
+      id="basic-navbar-nav"
+    >
       <div class="navbar-nav ms-auto align-items-lg-center">
-        <a class="nav-link nav-link-custom mx-1 position-relative" href="/"
+        <a
+          class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill"
+          href="/"
           >Home</a
         >
         <a
-          class="nav-link nav-link-custom mx-1 position-relative"
+          class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill"
           href="https://docs.google.com/document/d/1uw-jh1Z7SSRskY8ICMrtQlWHQonsvww6og8G48Wsbfg/edit?usp=sharing"
           target="_blank"
           rel="noreferrer"
           >Application</a
         >
         <a
-          class="nav-link nav-link-custom mx-1 position-relative"
+          class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill"
           href="/testimonials"
           >Testimonials</a
         >
         <a
-          class="nav-link nav-link-custom mx-1 position-relative"
+          class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill"
           href="/donate"
           >Donate</a
         >
-        <a class="nav-link nav-link-custom mx-1 position-relative" href="/about"
+        <a
+          class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill"
+          href="/about"
           >About</a
         >
       </div>

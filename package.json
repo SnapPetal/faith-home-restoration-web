@@ -4,8 +4,7 @@
   "private": true,
   "packageManager": "pnpm@11.21.0",
   "dependencies": {
-    "bootstrap": "^5.3.8",
-    "bootstrap-icons": "^1.13.1"
+    "bootstrap-icons": "1.13.1"
   },
   "scripts": {
     "start": "node scripts/serve.mjs",

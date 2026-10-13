@@ -62,12 +62,7 @@ function escapeHtml(value) {
 function renderCategoryButtons() {
   return Object.entries(CATEGORIES)
     .map(([key, label]) => {
-      const selected = key === "all";
-      return `<button type="button" data-category="${escapeHtml(key)}" class="btn btn-sm px-3 py-2 ${
-        selected ? "btn-primary" : "btn-outline-primary"
-      }">${escapeHtml(label)}<span class="category-check ms-2${
-        selected ? "" : " d-none"
-      }"><i class="bi bi-check-lg" aria-hidden="true"></i></span></button>`;
+      return `<button type="button" @click="select('${escapeHtml(key)}')" :class="category === '${escapeHtml(key)}' ? 'btn-primary' : 'btn-outline-primary'" class="btn btn-sm px-3 py-2">${escapeHtml(label)}<span class="ms-2" :class="{ 'd-none': category !== '${escapeHtml(key)}' }"><i class="bi bi-check-lg" aria-hidden="true"></i></span></button>`;
     })
     .join("\n");
 }
@@ -90,13 +85,13 @@ function renderTestimonialCards() {
     const badges = testimonial.categories
       .map(
         (category) =>
-          `<span class="badge testimonial-category-badge bg-light text-primary me-1 mb-1">${escapeHtml(
+          `<span class="badge fw-medium bg-light text-primary me-1 mb-1" style="font-size: 0.7rem">${escapeHtml(
             CATEGORIES[category],
           )}</span>`,
       )
       .join("");
 
-    return `<div class="col-lg-6 mb-4 testimonial-item" data-categories="${escapeHtml(
+    return `<div class="col-lg-6 mb-4 testimonial-item" :class="{ 'd-none': !showItem($el) }" data-categories="${escapeHtml(
       testimonial.categories.join(" "),
     )}" data-search="${escapeHtml(searchable)}">
       <div class="card h-100 shadow border-0 p-4 testimonial-card">
@@ -107,7 +102,7 @@ function renderTestimonialCards() {
           </blockquote>
           <div class="mt-auto">
             <div class="d-flex align-items-center mb-3">
-              <div class="testimonial-quote-mark d-flex align-items-center justify-content-center rounded-circle me-3 bg-primary text-white" aria-hidden="true">
+              <div class="d-flex align-items-center justify-content-center rounded-circle me-3 bg-primary text-white" style="width: 48px; height: 48px; font-size: 1.5rem" aria-hidden="true">
                 <i class="bi bi-quote"></i>
               </div>
               <div class="text-start">
@@ -116,7 +111,7 @@ function renderTestimonialCards() {
                 <div class="mt-2">${badges}</div>
               </div>
             </div>
-            <button type="button" class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-center gap-2 facebook-share" data-url="https://www.faithhomerestoration.org/testimonials" data-quote="${escapeHtml(
+            <button type="button" class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-center gap-2" @click="share($el)" data-url="https://www.faithhomerestoration.org/testimonials" data-quote="${escapeHtml(
               shareQuote,
             )}" data-hashtag="#FaithHomeRestoration" aria-label="${escapeHtml(
               `Share on Facebook: ${shareQuote.substring(0, 60)}`,
@@ -203,11 +198,14 @@ function renderDocument({
     <meta property="og:image:alt" content="Faith Home Restoration Logo" />
     <meta property="fb:page_id" content="faithhomerestoration" />
     <title>${escapeHtml(title)}</title>
-    <link rel="stylesheet" href="/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/bootstrap.min.css" integrity="${integrity.bootstrap}" crossorigin="anonymous" />
     <link rel="stylesheet" href="/css/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="/css/site.css" />
   </head>
-  <body>
+  <body
+    x-data
+    @htmx:before-swap="if ($event.detail.xhr && ($event.detail.xhr.status === 400 || $event.detail.xhr.status === 422 || $event.detail.xhr.status >= 500)) { $event.detail.shouldSwap = true; $event.detail.isError = false }"
+  >
     <div class="d-flex flex-column min-vh-100">
       ${header}
       <main class="flex-grow-1 bg-light">
@@ -216,9 +214,9 @@ function renderDocument({
       </main>
       ${footer}
     </div>
-    <script src="/js/bootstrap.bundle.min.js"></script>
-    <script src="/js/htmx.min.js" integrity="${integrity}" crossorigin="anonymous"></script>
+    <script src="/js/htmx.min.js" integrity="${integrity.htmx}" crossorigin="anonymous"></script>
     <script src="/js/site.js"></script>
+    <script src="/js/alpine.min.js" integrity="${integrity.alpine}" crossorigin="anonymous"></script>
   </body>
 </html>
 `;
@@ -244,26 +242,8 @@ async function copyAssets() {
   await mkdir(cssDir, { recursive: true });
   await mkdir(jsDir, { recursive: true });
   await cp(
-    path.join(
-      root,
-      "node_modules",
-      "bootstrap",
-      "dist",
-      "css",
-      "bootstrap.min.css",
-    ),
+    path.join(siteDir, "vendor", "bootstrap.min.css"),
     path.join(cssDir, "bootstrap.min.css"),
-  );
-  await cp(
-    path.join(
-      root,
-      "node_modules",
-      "bootstrap",
-      "dist",
-      "js",
-      "bootstrap.bundle.min.js",
-    ),
-    path.join(jsDir, "bootstrap.bundle.min.js"),
   );
   await cp(
     path.join(
@@ -289,23 +269,38 @@ async function copyAssets() {
     path.join(siteDir, "vendor", "htmx.min.js"),
     path.join(jsDir, "htmx.min.js"),
   );
+  await cp(
+    path.join(siteDir, "vendor", "alpine.min.js"),
+    path.join(jsDir, "alpine.min.js"),
+  );
+}
+
+function sri(contents) {
+  return `sha384-${createHash("sha384").update(contents).digest("base64")}`;
 }
 
 async function main() {
   await rm(distDir, { recursive: true, force: true });
   await mkdir(distDir, { recursive: true });
 
-  const [header, footer, signupTemplate, htmx] = await Promise.all([
-    readFile(path.join(siteDir, "partials", "header.html"), "utf8"),
-    readFile(path.join(siteDir, "partials", "footer.html"), "utf8"),
-    readFile(path.join(siteDir, "partials", "signup.html"), "utf8"),
-    readFile(path.join(siteDir, "vendor", "htmx.min.js")),
-  ]);
+  const [header, footer, signupTemplate, htmx, alpine, bootstrap] =
+    await Promise.all([
+      readFile(path.join(siteDir, "partials", "header.html"), "utf8"),
+      readFile(path.join(siteDir, "partials", "footer.html"), "utf8"),
+      readFile(path.join(siteDir, "partials", "signup.html"), "utf8"),
+      readFile(path.join(siteDir, "vendor", "htmx.min.js")),
+      readFile(path.join(siteDir, "vendor", "alpine.min.js")),
+      readFile(path.join(siteDir, "vendor", "bootstrap.min.css")),
+    ]);
   const signup = signupTemplate.replaceAll(
     "{{NEWSLETTER_API_URL}}",
     escapeHtml(newsletterApiUrl),
   );
-  const integrity = `sha384-${createHash("sha384").update(htmx).digest("base64")}`;
+  const integrity = {
+    htmx: sri(htmx),
+    alpine: sri(alpine),
+    bootstrap: sri(bootstrap),
+  };
 
   for (const page of pages) {
     let content = await readFile(

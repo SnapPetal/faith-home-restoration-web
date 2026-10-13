@@ -21,10 +21,13 @@
           <form
             id="newsletter-form"
             novalidate
+            x-data="{ submitting: false, networkError: false }"
             hx-post="{{NEWSLETTER_API_URL}}"
             hx-target="#signup-status"
             hx-swap="innerHTML"
-            hx-disabled-elt="find button[type='submit']"
+            @htmx:before-request="submitting = true; networkError = false"
+            @htmx:after-request="submitting = false; if ($event.detail.xhr && $event.detail.xhr.status >= 200 && $event.detail.xhr.status < 300) $el.reset()"
+            @htmx:send-error="submitting = false; networkError = true; $refs.status.innerHTML = ''"
           >
             <div class="row g-3">
               <div class="col-12">
@@ -54,11 +57,24 @@
                 </p>
               </div>
               <div class="col-12 d-flex align-items-center gap-3 flex-wrap">
-                <button type="submit" class="btn btn-warning">
-                  <span class="signup-label">Sign Me Up</span>
-                  <span class="signup-busy htmx-indicator">Submitting…</span>
+                <button
+                  type="submit"
+                  class="btn btn-warning"
+                  :disabled="submitting"
+                >
+                  <span x-show="!submitting">Sign Me Up</span>
+                  <span x-show="submitting" x-cloak>Submitting…</span>
                 </button>
-                <div id="signup-status"></div>
+                <div id="signup-status" x-ref="status"></div>
+                <div
+                  x-show="networkError"
+                  x-cloak
+                  class="alert alert-danger mb-0 py-2 px-3"
+                  role="status"
+                >
+                  We could not process your signup. Please check your
+                  information and try again.
+                </div>
               </div>
             </div>
           </form>

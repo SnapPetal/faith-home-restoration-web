@@ -1,4 +1,4 @@
-<section class="bg-light py-5">
+<section class="bg-light py-5" x-data="testimonials()">
   <div class="container text-center">
     <div class="row justify-content-center mb-5">
       <div class="col-lg-10">
@@ -64,6 +64,8 @@
               class="form-control form-control-lg mx-auto"
               placeholder="Search testimonies..."
               style="max-width: 500px"
+              x-model="query"
+              @input="refresh()"
             />
           </div>
 
@@ -73,16 +75,34 @@
 
           <div
             id="testimonial-search-summary"
-            class="text-muted mb-3 d-none"
-          ></div>
+            class="text-muted mb-3"
+            x-show="query"
+            x-cloak
+          >
+            Showing <span x-text="visibleCount"></span> testimonies matching "<span
+              x-text="query"
+            ></span>"
+            <button
+              type="button"
+              class="btn btn-link text-decoration-none"
+              @click="query = ''; refresh()"
+            >
+              Clear search
+            </button>
+          </div>
         </div>
 
         <div id="testimonial-list" class="row g-4 mb-5">
           {{TESTIMONIAL_CARDS}}
         </div>
-        <div id="testimonial-empty" class="text-center py-5 d-none">
+        <div
+          id="testimonial-empty"
+          class="text-center py-5"
+          x-show="visibleCount === 0"
+          x-cloak
+        >
           <h4 class="text-muted">No testimonies match your search criteria.</h4>
-          <button type="button" class="btn btn-link" data-clear-filters>
+          <button type="button" class="btn btn-link" @click="clearFilters()">
             Clear all filters
           </button>
         </div>
