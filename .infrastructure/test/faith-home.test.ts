@@ -2,8 +2,17 @@ import * as cdk from "aws-cdk-lib";
 import { Template, Match } from "aws-cdk-lib/assertions";
 import { FaithHomeStack } from "../lib/faith-home-stack";
 
-const FAITH_HOME_ALERTS_TOPIC_ARN =
-  "arn:aws:sns:us-east-1:123456789012:faith-home-alerts";
+function faithHomeAlertsTopicRef(template: Template): { Ref: string } {
+  const topics = template.findResources("AWS::SNS::Topic", {
+    Properties: {
+      TopicName: "faith-home-alerts",
+      DisplayName: "Faith Home Alerts",
+    },
+  });
+  const logicalIds = Object.keys(topics);
+  expect(logicalIds).toHaveLength(1);
+  return { Ref: logicalIds[0] };
+}
 
 describe("FaithHomeStack", () => {
   let template: Template;
@@ -127,7 +136,7 @@ describe("FaithHomeStack", () => {
 
   test("Aplos to Klaviyo Lambda has failure monitoring", () => {
     template.hasResourceProperties("AWS::CloudWatch::Alarm", {
-      AlarmActions: [FAITH_HOME_ALERTS_TOPIC_ARN],
+      AlarmActions: [faithHomeAlertsTopicRef(template)],
       ComparisonOperator: "GreaterThanOrEqualToThreshold",
       EvaluationPeriods: 1,
       Threshold: 1,
@@ -138,6 +147,7 @@ describe("FaithHomeStack", () => {
   });
 
   test("Faith Home owns its alert topic and no alarm uses the shared home-web topic", () => {
+    const topicRef = faithHomeAlertsTopicRef(template);
     template.resourceCountIs("AWS::SNS::Topic", 1);
     template.hasResourceProperties("AWS::SNS::Topic", {
       TopicName: "faith-home-alerts",
@@ -146,7 +156,22 @@ describe("FaithHomeStack", () => {
     template.hasResourceProperties("AWS::SNS::Subscription", {
       Protocol: "email",
       Endpoint: "thon.becker@gmail.com",
-      TopicArn: FAITH_HOME_ALERTS_TOPIC_ARN,
+      TopicArn: topicRef,
+    });
+    template.hasResourceProperties("AWS::SNS::TopicPolicy", {
+      Topics: [topicRef],
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: "sns:Publish",
+            Effect: "Allow",
+            Principal: { Service: "cloudwatch.amazonaws.com" },
+            Condition: {
+              StringEquals: { "aws:SourceAccount": "123456789012" },
+            },
+          }),
+        ]),
+      },
     });
 
     const alarms = template.findResources("AWS::CloudWatch::Alarm");
@@ -157,9 +182,9 @@ describe("FaithHomeStack", () => {
         AlarmActions?: unknown[];
         OKActions?: unknown[];
       };
-      expect(properties.AlarmActions).toEqual([FAITH_HOME_ALERTS_TOPIC_ARN]);
+      expect(properties.AlarmActions).toEqual([topicRef]);
       if (properties.OKActions !== undefined) {
-        expect(properties.OKActions).toEqual([FAITH_HOME_ALERTS_TOPIC_ARN]);
+        expect(properties.OKActions).toEqual([topicRef]);
       }
     }
 

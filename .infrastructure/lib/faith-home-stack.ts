@@ -19,6 +19,7 @@ import { HttpsRedirect } from "aws-cdk-lib/aws-route53-patterns";
 import * as targets from "aws-cdk-lib/aws-events-targets";
 import * as ssm from "aws-cdk-lib/aws-ssm";
 import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
+import * as iam from "aws-cdk-lib/aws-iam";
 import * as sns from "aws-cdk-lib/aws-sns";
 import * as subscriptions from "aws-cdk-lib/aws-sns-subscriptions";
 import * as apigateway from "aws-cdk-lib/aws-apigateway";
@@ -289,6 +290,18 @@ export class FaithHomeStack extends Stack {
     });
     faithHomeAlertsTopic.addSubscription(
       new subscriptions.EmailSubscription("thon.becker@gmail.com"),
+    );
+    faithHomeAlertsTopic.addToResourcePolicy(
+      new iam.PolicyStatement({
+        actions: ["sns:Publish"],
+        principals: [new iam.ServicePrincipal("cloudwatch.amazonaws.com")],
+        resources: [faithHomeAlertsTopic.topicArn],
+        conditions: {
+          StringEquals: {
+            "aws:SourceAccount": this.account,
+          },
+        },
+      }),
     );
 
     const aplosSyncErrorAlarm = new cloudwatch.Alarm(
