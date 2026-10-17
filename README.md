@@ -45,7 +45,7 @@ A build can override that constant by setting the `GA_MEASUREMENT_ID` environmen
 
 The tag records a page view when it loads. A successful Stay connected signup (HTTP 2xx from the newsletter API) sends the GA4 recommended event `sign_up` with `method` set to `newsletter`. Validation errors, API failures, and network errors do not send it. Clicks on Raisely donate links (`https://donate.faithhomerestoration.org/`) send a custom `donate_click` event with `method` set to `raisely`. In GA4, mark `sign_up` and `donate_click` as key events, then import those conversions into Google Ads for the Ad Grants conversion-tracking requirement. `donate_click` records the outbound click. The completed gift happens on Raisely.
 
-CloudFront's Content-Security-Policy allows the Google tag, Google Analytics, and Google Ads hosts used for that tracking: `googletagmanager.com`, `google-analytics.com`, `region1.google-analytics.com`, `googleadservices.com`, `google.com`, and `doubleclick.net`. PostHog is not loaded, and CloudFront does not proxy `/ingest`.
+CloudFront's Content-Security-Policy allows the Google tag, Google Analytics, and Google Ads hosts used for that tracking: `googletagmanager.com`, `google-analytics.com`, `region1.google-analytics.com`, `googleadservices.com`, `google.com`, and `doubleclick.net`.
 
 ### Faith Home updates signup
 
