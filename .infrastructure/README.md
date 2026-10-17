@@ -11,7 +11,7 @@ AWS CDK v2 infrastructure for faithhomerestoration.org.
 - A scheduled Aplos to Klaviyo donation sync Lambda
 - Secrets Manager placeholders for Klaviyo and Aplos credentials
 - SSM Parameter Store sync checkpoint state
-- CloudWatch alarm for Lambda failures, published to the existing confirmed Nextcloud SNS topic
+- CloudWatch alarm for Lambda failures, published to the Faith Home Alerts SNS topic
 
 ## Commands
 
@@ -55,6 +55,5 @@ Each synced gift is sent to Klaviyo as a `Faith Home Donation` event with the co
 
 - Lambda log retention: 90 days
 - CloudWatch alarm: Lambda `Errors >= 1` over 30 minutes
-- Alert SNS topic: `nextcloud-monitoring-stack-NextcloudRecoveryTopic032445D7-yZKC3bssjsY2`
-
-The stack imports the existing Nextcloud topic by ARN instead of managing an email subscription directly.
+- Alert SNS topic: `faith-home-alerts` (display name `Faith Home Alerts`), owned by this stack
+- Email subscription: `thon.becker@gmail.com` (confirm the AWS subscription email after deploy)

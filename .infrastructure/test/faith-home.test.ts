@@ -2,6 +2,9 @@ import * as cdk from "aws-cdk-lib";
 import { Template, Match } from "aws-cdk-lib/assertions";
 import { FaithHomeStack } from "../lib/faith-home-stack";
 
+const FAITH_HOME_ALERTS_TOPIC_ARN =
+  "arn:aws:sns:us-east-1:123456789012:faith-home-alerts";
+
 describe("FaithHomeStack", () => {
   let template: Template;
 
@@ -124,16 +127,48 @@ describe("FaithHomeStack", () => {
 
   test("Aplos to Klaviyo Lambda has failure monitoring", () => {
     template.hasResourceProperties("AWS::CloudWatch::Alarm", {
-      AlarmActions: [
-        {
-          Ref: "AplosSyncAlarmTopicArn",
-        },
-      ],
+      AlarmActions: [FAITH_HOME_ALERTS_TOPIC_ARN],
       ComparisonOperator: "GreaterThanOrEqualToThreshold",
       EvaluationPeriods: 1,
       Threshold: 1,
       TreatMissingData: "notBreaching",
+      AlarmDescription:
+        "Aplos to Klaviyo sync Lambda failed at least once in a 30-minute period.",
     });
+  });
+
+  test("Faith Home owns its alert topic and no alarm uses the shared home-web topic", () => {
+    template.resourceCountIs("AWS::SNS::Topic", 1);
+    template.hasResourceProperties("AWS::SNS::Topic", {
+      TopicName: "faith-home-alerts",
+      DisplayName: "Faith Home Alerts",
+    });
+    template.hasResourceProperties("AWS::SNS::Subscription", {
+      Protocol: "email",
+      Endpoint: "thon.becker@gmail.com",
+      TopicArn: FAITH_HOME_ALERTS_TOPIC_ARN,
+    });
+
+    const alarms = template.findResources("AWS::CloudWatch::Alarm");
+    expect(Object.keys(alarms).length).toBeGreaterThan(0);
+
+    for (const alarm of Object.values(alarms)) {
+      const properties = alarm.Properties as {
+        AlarmActions?: unknown[];
+        OKActions?: unknown[];
+      };
+      expect(properties.AlarmActions).toEqual([FAITH_HOME_ALERTS_TOPIC_ARN]);
+      if (properties.OKActions !== undefined) {
+        expect(properties.OKActions).toEqual([FAITH_HOME_ALERTS_TOPIC_ARN]);
+      }
+    }
+
+    const templateJson = JSON.stringify(template.toJSON());
+    expect(templateJson).not.toContain("nextcloud-monitoring-stack");
+    expect(templateJson).not.toContain("NextcloudRecoveryTopic");
+    expect(templateJson).not.toContain("AplosSyncAlarmTopicArn");
+    expect(templateJson).not.toContain("yZKC3bssjsY2");
+    expect(templateJson).not.toContain("Operations Alerts");
   });
 
   test("Aplos to Klaviyo Lambda logs have bounded retention", () => {
