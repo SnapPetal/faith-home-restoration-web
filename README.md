@@ -237,7 +237,6 @@ Parameters
 - AplosBaseUrl (default: https://app.aplos.com)
 - AplosEndpoint (default: /hermes/api/v1/contributions)
 - KlaviyoMetricName (default: Faith Home Donation)
-- AplosSyncAlarmTopicArn (default: arn:aws:sns:us-east-1:664759038511:nextcloud-monitoring-stack-NextcloudRecoveryTopic032445D7-yZKC3bssjsY2)
 
 Environment variables (pre-configured in the stack, can be overridden in code):
 
@@ -252,7 +251,7 @@ Note: The stack does not store or read an Aplos access token from Parameter Stor
 Monitoring:
 
 - Lambda errors alarm: `Errors >= 1` over 30 minutes
-- Alert topic: existing confirmed Nextcloud SNS recovery topic
+- Alert topic: Faith Home Alerts (`faith-home-alerts`), emailed to `thon.becker@gmail.com` after the SNS subscription is confirmed
 - Lambda logs: retained for 90 days
 
 There is no API Gateway exposed for this workflow. The job runs automatically on the defined schedule.

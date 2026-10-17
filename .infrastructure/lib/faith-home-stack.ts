@@ -20,6 +20,7 @@ import * as targets from "aws-cdk-lib/aws-events-targets";
 import * as ssm from "aws-cdk-lib/aws-ssm";
 import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
 import * as sns from "aws-cdk-lib/aws-sns";
+import * as subscriptions from "aws-cdk-lib/aws-sns-subscriptions";
 import * as apigateway from "aws-cdk-lib/aws-apigateway";
 import * as acm from "aws-cdk-lib/aws-certificatemanager";
 import * as route53targets from "aws-cdk-lib/aws-route53-targets";
@@ -144,17 +145,6 @@ export class FaithHomeStack extends Stack {
       type: "String",
       default: "Faith Home Donation",
     });
-    const aplosSyncAlarmTopicArn = new CfnParameter(
-      this,
-      "AplosSyncAlarmTopicArn",
-      {
-        type: "String",
-        default:
-          "arn:aws:sns:us-east-1:664759038511:nextcloud-monitoring-stack-NextcloudRecoveryTopic032445D7-yZKC3bssjsY2",
-        description:
-          "Existing SNS topic ARN for Aplos sync Lambda failure alerts.",
-      },
-    );
 
     const cleanUrlsFunction = new cloudfront.Function(
       this,
@@ -293,10 +283,12 @@ export class FaithHomeStack extends Stack {
       targets: [new targets.LambdaFunction(aplosToKlaviyoFunction)],
     });
 
-    const aplosSyncAlarmTopic = sns.Topic.fromTopicArn(
-      this,
-      "AplosToKlaviyoAlarmTopic",
-      aplosSyncAlarmTopicArn.valueAsString,
+    const faithHomeAlertsTopic = new sns.Topic(this, "FaithHomeAlerts", {
+      topicName: "faith-home-alerts",
+      displayName: "Faith Home Alerts",
+    });
+    faithHomeAlertsTopic.addSubscription(
+      new subscriptions.EmailSubscription("thon.becker@gmail.com"),
     );
 
     const aplosSyncErrorAlarm = new cloudwatch.Alarm(
@@ -317,7 +309,7 @@ export class FaithHomeStack extends Stack {
       },
     );
     aplosSyncErrorAlarm.addAlarmAction(
-      new cloudwatchActions.SnsAction(aplosSyncAlarmTopic),
+      new cloudwatchActions.SnsAction(faithHomeAlertsTopic),
     );
 
     const newsletterCertificate = new acm.Certificate(
