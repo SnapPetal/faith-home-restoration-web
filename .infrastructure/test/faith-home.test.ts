@@ -53,7 +53,7 @@ describe("FaithHomeStack", () => {
     template.resourceCountIs("AWS::CloudFront::ResponseHeadersPolicy", 1);
   });
 
-  test("CloudFront CSP allows Google Analytics and Ads and omits PostHog", () => {
+  test("CloudFront CSP allows Google Analytics and Ads", () => {
     const policies = template.findResources(
       "AWS::CloudFront::ResponseHeadersPolicy",
     );
@@ -180,7 +180,7 @@ describe("FaithHomeStack", () => {
     });
   });
 
-  test("CloudFront does not proxy PostHog", () => {
+  test("CloudFront does not add a reverse-proxy behavior", () => {
     template.resourceCountIs("AWS::CloudFront::CachePolicy", 0);
     template.resourceCountIs("AWS::CloudFront::OriginRequestPolicy", 0);
     template.resourceCountIs("AWS::CloudFront::Function", 1);
