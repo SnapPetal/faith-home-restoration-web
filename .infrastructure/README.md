@@ -5,6 +5,7 @@ AWS CDK v2 infrastructure for faithhomerestoration.org.
 ## What This Stack Deploys
 
 - Static HTML site to S3 + CloudFront using `cdk-simplewebsite-deploy`
+- CloudFront security headers, including a Content-Security-Policy for Google Analytics 4 and Google Ads conversion domains
 - Route53 records for `www.faithhomerestoration.org`
 - HTTPS redirect from apex `faithhomerestoration.org` to `www`
 - A scheduled Aplos to Klaviyo donation sync Lambda

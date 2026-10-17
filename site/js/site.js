@@ -51,3 +51,31 @@ document.addEventListener("alpine:init", function () {
     };
   });
 });
+
+function trackAnalyticsEvent(name, params) {
+  if (typeof window.gtag !== "function") return;
+  window.gtag("event", name, params);
+}
+
+document.addEventListener("htmx:afterRequest", function (event) {
+  var form = event.target;
+  if (!form || form.id !== "newsletter-form") return;
+  var xhr = event.detail && event.detail.xhr;
+  var status = xhr && xhr.status;
+  if (typeof status !== "number" || status < 200 || status >= 300) return;
+  trackAnalyticsEvent("sign_up", { method: "newsletter" });
+});
+
+document.addEventListener("click", function (event) {
+  var node = event.target;
+  if (!node || typeof node.closest !== "function") return;
+  var link = node.closest("a");
+  if (!link) return;
+  var href = link.getAttribute("href") || "";
+  if (href.indexOf("https://donate.faithhomerestoration.org") !== 0) return;
+  trackAnalyticsEvent("donate_click", {
+    method: "raisely",
+    link_url: link.href,
+    transport_type: "beacon",
+  });
+});

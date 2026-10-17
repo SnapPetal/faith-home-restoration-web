@@ -7,7 +7,6 @@ import {
 } from "aws-cdk-lib";
 import * as route53 from "aws-cdk-lib/aws-route53";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
-import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
 import * as cloudwatch from "aws-cdk-lib/aws-cloudwatch";
 import * as cloudwatchActions from "aws-cdk-lib/aws-cloudwatch-actions";
 import * as events from "aws-cdk-lib/aws-events";
@@ -25,6 +24,82 @@ import * as apigateway from "aws-cdk-lib/aws-apigateway";
 import * as acm from "aws-cdk-lib/aws-certificatemanager";
 import * as route53targets from "aws-cdk-lib/aws-route53-targets";
 import * as path from "path";
+
+// Static CloudFront responses cannot use a per-request nonce. 'unsafe-inline'
+// allows the GA4 gtag snippet. 'unsafe-eval' is required by Alpine.js.
+const googleAnalyticsContentSecurityPolicy = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "form-action 'self' https://api.faithhomerestoration.org",
+  [
+    "script-src",
+    "'self'",
+    "'unsafe-inline'",
+    "'unsafe-eval'",
+    "https://www.googletagmanager.com",
+    "https://www.google-analytics.com",
+    "https://region1.google-analytics.com",
+    "https://*.google-analytics.com",
+    "https://www.googleadservices.com",
+    "https://www.google.com",
+    "https://googleads.g.doubleclick.net",
+    "https://pagead2.googlesyndication.com",
+  ].join(" "),
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  [
+    "img-src",
+    "'self'",
+    "data:",
+    "https://www.googletagmanager.com",
+    "https://www.google-analytics.com",
+    "https://region1.google-analytics.com",
+    "https://*.google-analytics.com",
+    "https://www.google.com",
+    "https://www.googleadservices.com",
+    "https://googleads.g.doubleclick.net",
+    "https://*.g.doubleclick.net",
+    "https://pagead2.googlesyndication.com",
+    "https://ad.doubleclick.net",
+  ].join(" "),
+  [
+    "connect-src",
+    "'self'",
+    "https://api.faithhomerestoration.org",
+    "https://www.googletagmanager.com",
+    "https://*.googletagmanager.com",
+    "https://www.google-analytics.com",
+    "https://region1.google-analytics.com",
+    "https://*.google-analytics.com",
+    "https://*.analytics.google.com",
+    "https://www.google.com",
+    "https://google.com",
+    "https://www.googleadservices.com",
+    "https://pagead2.googlesyndication.com",
+    "https://googleads.g.doubleclick.net",
+    "https://*.g.doubleclick.net",
+    "https://stats.g.doubleclick.net",
+    "https://ad.doubleclick.net",
+    "https://td.doubleclick.net",
+  ].join(" "),
+  "frame-src https://www.googletagmanager.com https://td.doubleclick.net",
+].join("; ");
+
+function applyGoogleAnalyticsContentSecurityPolicy(website: Construct): void {
+  const policy = website.node.findChild(
+    "SecurityHeadersPolicy",
+  ) as cloudfront.ResponseHeadersPolicy;
+  const cfnPolicy = policy.node
+    .defaultChild as cloudfront.CfnResponseHeadersPolicy;
+  cfnPolicy.addPropertyOverride(
+    "ResponseHeadersPolicyConfig.SecurityHeadersConfig.ContentSecurityPolicy",
+    {
+      ContentSecurityPolicy: googleAnalyticsContentSecurityPolicy,
+      Override: true,
+    },
+  );
+}
 
 export class FaithHomeStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
@@ -92,95 +167,8 @@ export class FaithHomeStack extends Stack {
       },
     );
 
-    // PostHog CloudFront proxy: https://posthog.com/docs/advanced/proxy/cloudfront
-    // /ingest/static/* and /ingest/array/* go to the assets origin. Everything
-    // else under /ingest/* goes to the ingestion API with caching disabled.
-    const posthogApiOrigin = new origins.HttpOrigin("us.i.posthog.com", {
-      protocolPolicy: cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
-    });
-    const posthogAssetsOrigin = new origins.HttpOrigin(
-      "us-assets.i.posthog.com",
-      {
-        protocolPolicy: cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
-      },
-    );
-    const stripIngestPrefix = new cloudfront.Function(
-      this,
-      "StripIngestPrefix",
-      {
-        comment: "Remove the /ingest prefix before forwarding to PostHog.",
-        code: cloudfront.FunctionCode.fromFile({
-          filePath: path.join(
-            __dirname,
-            "..",
-            "cloudfront",
-            "strip-ingest-prefix.js",
-          ),
-        }),
-      },
-    );
-    const posthogStaticCachePolicy = new cloudfront.CachePolicy(
-      this,
-      "PostHogStaticCachePolicy",
-      {
-        comment:
-          "Cache PostHog static assets and remote config. Vary on Origin, Authorization, and query strings.",
-        headerBehavior: cloudfront.CacheHeaderBehavior.allowList(
-          "Origin",
-          "Authorization",
-        ),
-        cookieBehavior: cloudfront.CacheCookieBehavior.none(),
-        queryStringBehavior: cloudfront.CacheQueryStringBehavior.all(),
-        enableAcceptEncodingGzip: true,
-        enableAcceptEncodingBrotli: true,
-        minTtl: Duration.seconds(0),
-        defaultTtl: Duration.days(1),
-        maxTtl: Duration.days(365),
-      },
-    );
-    const posthogStaticOriginRequestPolicy = new cloudfront.OriginRequestPolicy(
-      this,
-      "PostHogStaticOriginRequestPolicy",
-      {
-        comment:
-          "Forward Origin and every query string to the PostHog assets origin.",
-        headerBehavior:
-          cloudfront.OriginRequestHeaderBehavior.allowList("Origin"),
-        cookieBehavior: cloudfront.OriginRequestCookieBehavior.none(),
-        queryStringBehavior: cloudfront.OriginRequestQueryStringBehavior.all(),
-      },
-    );
-    const stripIngestAssociation: cloudfront.FunctionAssociation = {
-      function: stripIngestPrefix,
-      eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
-    };
-    const posthogAssetsBehavior = (): cloudfront.BehaviorOptions => ({
-      origin: posthogAssetsOrigin,
-      allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
-      cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
-      viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-      cachePolicy: posthogStaticCachePolicy,
-      originRequestPolicy: posthogStaticOriginRequestPolicy,
-      responseHeadersPolicy:
-        cloudfront.ResponseHeadersPolicy
-          .CORS_ALLOW_ALL_ORIGINS_WITH_PREFLIGHT_AND_SECURITY_HEADERS,
-      functionAssociations: [stripIngestAssociation],
-    });
-    // A cache policy with every TTL at 0 cannot list headers. CachingDisabled
-    // omits them, and AllViewerExceptHostHeader forwards Authorization, Origin,
-    // Content-Type, and query strings to the PostHog API origin.
-    const posthogApiBehavior: cloudfront.BehaviorOptions = {
-      origin: posthogApiOrigin,
-      allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
-      viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-      cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
-      originRequestPolicy:
-        cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
-      functionAssociations: [stripIngestAssociation],
-    };
-
     // Create CloudFront site with cost and security optimizations
-    new CreateCloudfrontSite(this, "WebsiteFaithHome", {
+    const website = new CreateCloudfrontSite(this, "WebsiteFaithHome", {
       websiteFolder: "../dist",
       indexDoc: "index.html",
       errorDoc: "404.html",
@@ -192,11 +180,6 @@ export class FaithHomeStack extends Stack {
           function: cleanUrlsFunction,
         },
       ],
-      additionalBehaviors: {
-        "/ingest/static/*": posthogAssetsBehavior(),
-        "/ingest/array/*": posthogAssetsBehavior(),
-        "/ingest/*": posthogApiBehavior,
-      },
       customErrorResponses: [
         {
           httpStatus: 403,
@@ -214,11 +197,12 @@ export class FaithHomeStack extends Stack {
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
       // Security: Enable IPv6 for better accessibility and security
       enableIpv6: true,
-      // Security: Enable security headers policy (CSP, HSTS, X-Frame-Options, etc.)
+      // Security headers (HSTS, X-Frame-Options, and the Google Analytics CSP).
       enableSecurityHeaders: true,
       // Optional: Enable CloudFront access logging for security monitoring
       // enableLogging: true,  // Uncomment to enable (adds minimal cost)
     });
+    applyGoogleAnalyticsContentSecurityPolicy(website);
 
     // HTTPS redirect from apex domain to www subdomain
     new HttpsRedirect(this, "Redirect", {
