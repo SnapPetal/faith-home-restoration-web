@@ -10,6 +10,41 @@ const distDir = path.join(root, "dist");
 const newsletterApiUrl =
   process.env.NEWSLETTER_API_URL?.trim() ||
   "https://api.faithhomerestoration.org/newsletter/subscribe";
+// The only configured GA4 Measurement ID. Change this to use a different property.
+// Set the GA_MEASUREMENT_ID environment variable to override it for one build.
+const GA_MEASUREMENT_ID = "G-40PRLEDD4E";
+const GA_MEASUREMENT_ID_PLACEHOLDER = "G-XXXXXXXXXX";
+
+function resolveGaMeasurementId() {
+  const override = process.env.GA_MEASUREMENT_ID?.trim() ?? "";
+  const configured = override || GA_MEASUREMENT_ID.trim();
+  if (configured === "" || configured === GA_MEASUREMENT_ID_PLACEHOLDER) {
+    console.warn(
+      "GA measurement ID is unset or still the G-XXXXXXXXXX placeholder. Skipping the Google tag.",
+    );
+    return "";
+  }
+  if (!/^G-[A-Z0-9]+$/.test(configured)) {
+    console.warn(
+      `GA measurement ID "${configured}" is not a GA4 measurement ID. Skipping the Google tag.`,
+    );
+    return "";
+  }
+  return configured;
+}
+
+function googleAnalyticsSnippet(measurementId) {
+  if (!measurementId) return "";
+  return `    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=${measurementId}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '${measurementId}');
+    </script>
+`;
+}
 
 const description =
   "The mission of Faith Home Restoration is to see women walk through the restoration process with God and share our experience, strength, and hope to encourage every woman each step of the way. Giving them a safe place to call home.";
@@ -140,25 +175,12 @@ function renderDocument({
   footer,
   signup,
   integrity,
+  analyticsSnippet,
 }) {
   return `<!doctype html>
 <html lang="en">
   <head>
-    <script>
-      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-      posthog.init('phc_zAw7f8WGLRXmo85gxBWSQZ3cyjKnzLZiXhSxAXJFodx6', {
-        api_host: '/ingest',
-        ui_host: 'https://us.posthog.com',
-        defaults: '2026-05-30',
-        capture_pageview: true,
-        autocapture: true,
-        disable_session_recording: true,
-        disable_surveys: true,
-        capture_exceptions: false,
-        respect_dnt: true
-      })
-    </script>
-    <meta charset="utf-8" />
+${analyticsSnippet}    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="theme-color" content="#000000" />
@@ -275,6 +297,7 @@ async function main() {
     "{{NEWSLETTER_API_URL}}",
     escapeHtml(newsletterApiUrl),
   );
+  const analyticsSnippet = googleAnalyticsSnippet(resolveGaMeasurementId());
   const integrity = {
     htmx: sri(htmx),
     alpine: sri(alpine),
@@ -295,6 +318,7 @@ async function main() {
       footer,
       signup,
       integrity,
+      analyticsSnippet,
     });
     const target = path.join(distDir, page.output);
     await mkdir(path.dirname(target), { recursive: true });

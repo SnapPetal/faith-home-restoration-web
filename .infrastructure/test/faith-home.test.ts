@@ -53,6 +53,49 @@ describe("FaithHomeStack", () => {
     template.resourceCountIs("AWS::CloudFront::ResponseHeadersPolicy", 1);
   });
 
+  test("CloudFront CSP allows Google Analytics and Ads and omits PostHog", () => {
+    const policies = template.findResources(
+      "AWS::CloudFront::ResponseHeadersPolicy",
+    );
+    const contentSecurityPolicies = Object.values(policies).map((policy) => {
+      const properties = policy.Properties as {
+        ResponseHeadersPolicyConfig?: {
+          SecurityHeadersConfig?: {
+            ContentSecurityPolicy?: { ContentSecurityPolicy?: string };
+          };
+        };
+      };
+      return (
+        properties.ResponseHeadersPolicyConfig?.SecurityHeadersConfig
+          ?.ContentSecurityPolicy?.ContentSecurityPolicy ?? ""
+      );
+    });
+    const csp = contentSecurityPolicies.join("\n");
+
+    for (const domain of [
+      "googletagmanager.com",
+      "google-analytics.com",
+      "region1.google-analytics.com",
+      "googleadservices.com",
+      "google.com",
+      "doubleclick.net",
+      "api.faithhomerestoration.org",
+    ]) {
+      expect(csp).toContain(domain);
+    }
+    expect(csp.toLowerCase()).not.toContain("posthog");
+
+    template.hasResourceProperties("AWS::CloudFront::ResponseHeadersPolicy", {
+      ResponseHeadersPolicyConfig: Match.objectLike({
+        SecurityHeadersConfig: Match.objectLike({
+          ContentSecurityPolicy: Match.objectLike({
+            Override: true,
+          }),
+        }),
+      }),
+    });
+  });
+
   test("Route53 records are created", () => {
     // Should have DNS records for the domains
     const recordSets = template.findResources("AWS::Route53::RecordSet");
@@ -137,66 +180,14 @@ describe("FaithHomeStack", () => {
     });
   });
 
-  test("CloudFront proxies PostHog through /ingest", () => {
-    template.hasResourceProperties("AWS::CloudFront::Function", {
-      FunctionCode: Match.stringLikeRegexp("/ingest"),
-    });
+  test("CloudFront does not proxy PostHog", () => {
+    template.resourceCountIs("AWS::CloudFront::CachePolicy", 0);
+    template.resourceCountIs("AWS::CloudFront::OriginRequestPolicy", 0);
+    template.resourceCountIs("AWS::CloudFront::Function", 1);
 
-    template.resourceCountIs("AWS::CloudFront::CachePolicy", 1);
-    template.resourceCountIs("AWS::CloudFront::OriginRequestPolicy", 1);
-
-    template.hasResourceProperties("AWS::CloudFront::CachePolicy", {
-      CachePolicyConfig: Match.objectLike({
-        MinTTL: 0,
-        DefaultTTL: 86400,
-        MaxTTL: 31536000,
-        ParametersInCacheKeyAndForwardedToOrigin: Match.objectLike({
-          CookiesConfig: { CookieBehavior: "none" },
-          QueryStringsConfig: { QueryStringBehavior: "all" },
-          HeadersConfig: Match.objectLike({
-            HeaderBehavior: "whitelist",
-            Headers: ["Origin", "Authorization"],
-          }),
-        }),
-      }),
-    });
-
-    template.hasResourceProperties("AWS::CloudFront::OriginRequestPolicy", {
-      OriginRequestPolicyConfig: Match.objectLike({
-        CookiesConfig: { CookieBehavior: "none" },
-        QueryStringsConfig: { QueryStringBehavior: "all" },
-        HeadersConfig: Match.objectLike({
-          HeaderBehavior: "whitelist",
-          Headers: ["Origin"],
-        }),
-      }),
-    });
-
-    template.hasResourceProperties("AWS::CloudFront::Distribution", {
-      DistributionConfig: Match.objectLike({
-        Origins: Match.arrayWith([
-          Match.objectLike({ DomainName: "us-assets.i.posthog.com" }),
-          Match.objectLike({ DomainName: "us.i.posthog.com" }),
-        ]),
-        CacheBehaviors: Match.arrayWith([
-          Match.objectLike({
-            PathPattern: "/ingest/static/*",
-            AllowedMethods: Match.arrayWith(["GET", "POST", "DELETE"]),
-            CachePolicyId: Match.objectLike({ Ref: Match.anyValue() }),
-          }),
-          Match.objectLike({
-            PathPattern: "/ingest/array/*",
-            AllowedMethods: Match.arrayWith(["GET", "POST", "DELETE"]),
-          }),
-          Match.objectLike({
-            PathPattern: "/ingest/*",
-            AllowedMethods: Match.arrayWith(["GET", "POST", "DELETE"]),
-            CachePolicyId: "4135ea2d-6df8-44a3-9df3-4b5a84be39ad",
-            OriginRequestPolicyId: "b689b0a8-53d0-40ab-baf2-68738e2966ac",
-          }),
-        ]),
-      }),
-    });
+    const templateJson = JSON.stringify(template.toJSON());
+    expect(templateJson).not.toContain("posthog");
+    expect(templateJson).not.toContain("/ingest");
   });
 
   test("newsletter CORS allows htmx request headers", () => {
