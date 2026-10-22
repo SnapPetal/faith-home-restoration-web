@@ -87,12 +87,19 @@ describe("form submission parsing", () => {
       ),
     ).toEqual({
       honeypot: "",
+      recaptchaToken: "",
       answers: {
         firstName: "Jane",
         lastName: "Doe",
         workBarriers: ["Transportation", "Education"],
       },
     });
+    expect(
+      parseAnswers(
+        "email=jane%40example.com&recaptchaToken=token-1&website=",
+        "application/x-www-form-urlencoded",
+      ).recaptchaToken,
+    ).toBe("token-1");
   });
 
   test("requires the application contact fields and keeps every question", () => {
@@ -146,6 +153,8 @@ describe("form submission handler", () => {
       "amycrawford@faithhomerestoration.org,board@faithhomerestoration.org";
     process.env.VOLUNTEER_TO_EMAILS = "board@faithhomerestoration.org";
     process.env.STAFF_REPLY_TO_EMAIL = "amycrawford@faithhomerestoration.org";
+    delete process.env.RECAPTCHA_SECRET_KEY;
+    delete process.env.RECAPTCHA_SECRET_NAME;
     sesSend().mockReset();
     sesSend().mockResolvedValue({ MessageId: "ok" });
     ddbSend().mockReset();
@@ -291,5 +300,66 @@ describe("form submission handler", () => {
     expect(failed.statusCode).toBe(502);
     expect(failed.body).toContain("could not send");
     expect(ddbSend()).toHaveBeenCalledTimes(1);
+  });
+
+  test("checks the reCAPTCHA action and score when the secret is configured", async () => {
+    process.env.RECAPTCHA_SECRET_KEY = "test-secret";
+    const fetchMock = jest.fn();
+    global.fetch = fetchMock as typeof fetch;
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true, score: 0.4, action: "apply" }),
+    });
+    const lowScore = await handler({
+      path: "/forms/apply",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        ...validApplication(),
+        recaptchaToken: "low-score-token",
+      }),
+    });
+    expect(lowScore.statusCode).toBe(400);
+    expect(JSON.parse(lowScore.body).error).toContain("could not confirm");
+    expect(ddbSend()).not.toHaveBeenCalled();
+    expect(String(fetchMock.mock.calls[0][0])).toBe(
+      "https://www.google.com/recaptcha/api/siteverify",
+    );
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true, score: 0.9, action: "contact" }),
+    });
+    const wrongAction = await handler({
+      path: "/forms/apply",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        ...validApplication(),
+        recaptchaToken: "wrong-action-token",
+      }),
+    });
+    expect(wrongAction.statusCode).toBe(400);
+    expect(ddbSend()).not.toHaveBeenCalled();
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true, score: 0.5, action: "apply" }),
+    });
+    const accepted = await handler({
+      path: "/forms/apply",
+      headers: { "content-type": "application/json", "HX-Request": "true" },
+      body: JSON.stringify({
+        ...validApplication(),
+        recaptchaToken: "passing-token",
+      }),
+    });
+    expect(accepted.statusCode).toBe(200);
+    const stored = JSON.parse(
+      ddbSend().mock.calls[0][0].input.Item.answersJson,
+    );
+    expect(stored.recaptchaToken).toBeUndefined();
+    expect(
+      sesSend().mock.calls[0][0].input.Content.Simple.Body.Text.Data,
+    ).not.toContain("passing-token");
   });
 });

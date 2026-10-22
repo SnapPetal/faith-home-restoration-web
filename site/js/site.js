@@ -76,6 +76,109 @@ function markCurrentNav() {
 
 markCurrentNav();
 
+var recaptchaSiteKey = "";
+var recaptchaMeta = document.querySelector('meta[name="recaptcha-site-key"]');
+if (recaptchaMeta) {
+  recaptchaSiteKey = (recaptchaMeta.getAttribute("content") || "").trim();
+}
+var recaptchaReady = null;
+var recaptchaFailureMessage =
+  "We could not confirm this submission. Please try again, or call (512) 552-3259.";
+
+function loadRecaptcha() {
+  if (!recaptchaSiteKey) return Promise.resolve();
+  if (window.grecaptcha && typeof window.grecaptcha.execute === "function") {
+    return Promise.resolve();
+  }
+  if (recaptchaReady) return recaptchaReady;
+  recaptchaReady = new Promise(function (resolve, reject) {
+    var script = document.createElement("script");
+    script.src =
+      "https://www.google.com/recaptcha/api.js?render=" +
+      encodeURIComponent(recaptchaSiteKey);
+    script.async = true;
+    script.onload = function () {
+      window.grecaptcha.ready(function () {
+        resolve();
+      });
+    };
+    script.onerror = function () {
+      recaptchaReady = null;
+      reject(new Error("reCAPTCHA failed to load"));
+    };
+    document.head.appendChild(script);
+  });
+  return recaptchaReady;
+}
+
+function recaptchaAction(form) {
+  if (!form || typeof form.getAttribute !== "function") return "";
+  return form.getAttribute("data-recaptcha-action") || "";
+}
+
+function showRecaptchaError(form) {
+  var selector = form.getAttribute("hx-target");
+  var target = selector ? document.querySelector(selector) : null;
+  if (!target) return;
+  target.innerHTML =
+    '<div class="alert alert-danger mb-0 py-2 px-3" role="status">' +
+    recaptchaFailureMessage +
+    "</div>";
+}
+
+function armRecaptcha() {
+  if (!recaptchaSiteKey) return;
+  function preload(event) {
+    var node = event.target;
+    if (!node || typeof node.closest !== "function") return;
+    if (!node.closest("form[data-recaptcha-action]")) return;
+    loadRecaptcha().catch(function () {});
+  }
+  document.addEventListener("focusin", preload);
+  document.addEventListener("pointerdown", preload);
+  document.addEventListener(
+    "submit",
+    function (event) {
+      var form = event.target;
+      if (!recaptchaAction(form)) return;
+      if (form.getAttribute("data-recaptcha-pass") === "1") {
+        form.removeAttribute("data-recaptcha-pass");
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      if (form.getAttribute("data-recaptcha-pending") === "1") return;
+      form.setAttribute("data-recaptcha-pending", "1");
+      loadRecaptcha()
+        .then(function () {
+          return window.grecaptcha.execute(recaptchaSiteKey, {
+            action: recaptchaAction(form),
+          });
+        })
+        .then(function (token) {
+          var input = form.querySelector('input[name="recaptchaToken"]');
+          if (!input) {
+            input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "recaptchaToken";
+            form.appendChild(input);
+          }
+          input.value = token;
+          form.removeAttribute("data-recaptcha-pending");
+          form.setAttribute("data-recaptcha-pass", "1");
+          form.requestSubmit();
+        })
+        .catch(function () {
+          form.removeAttribute("data-recaptcha-pending");
+          showRecaptchaError(form);
+        });
+    },
+    true,
+  );
+}
+
+armRecaptcha();
+
 function syncRevealFields(form) {
   if (!form || typeof form.querySelectorAll !== "function") return;
   var wraps = form.querySelectorAll("[data-reveal-name]");

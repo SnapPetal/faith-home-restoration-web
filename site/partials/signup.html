@@ -20,6 +20,7 @@
         <div class="col-lg-7">
           <form
             id="newsletter-form"
+            data-recaptcha-action="newsletter"
             novalidate
             x-data="{ submitting: false, networkError: false }"
             hx-post="{{NEWSLETTER_API_URL}}"
@@ -54,6 +55,25 @@
                 <p class="small text-white-50 mt-2 mb-0">
                   You’ll receive a confirmation email. Your subscription is not
                   active until you confirm it.
+                </p>
+                <p class="small text-white-50 mt-2 mb-0">
+                  This site is protected by reCAPTCHA and the Google
+                  <a
+                    class="link-light"
+                    href="https://policies.google.com/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Privacy Policy</a
+                  >
+                  and
+                  <a
+                    class="link-light"
+                    href="https://policies.google.com/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Terms of Service</a
+                  >
+                  apply.
                 </p>
               </div>
               <div class="col-12 d-flex align-items-center gap-3 flex-wrap">

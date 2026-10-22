@@ -2,6 +2,7 @@ import {
   GetSecretValueCommand,
   SecretsManagerClient,
 } from "@aws-sdk/client-secrets-manager";
+import { verifyRecaptcha } from "./recaptcha";
 
 const secrets = new SecretsManagerClient({});
 const defaultBaseUrl = "https://a.klaviyo.com";
@@ -27,7 +28,11 @@ export const htmxRequestHeaders = [
 ];
 
 type JsonRecord = Record<string, unknown>;
-type SubscriptionBody = { email?: unknown; website?: unknown };
+type SubscriptionBody = {
+  email?: unknown;
+  website?: unknown;
+  recaptchaToken?: unknown;
+};
 type LambdaEvent = {
   body?: string | null;
   isBase64Encoded?: boolean;
@@ -103,6 +108,7 @@ export function parseSubscriptionBody(
     return {
       email: params.get("email") ?? undefined,
       website: params.get("website") ?? undefined,
+      recaptchaToken: params.get("recaptchaToken") ?? "",
     };
   }
 
@@ -189,9 +195,7 @@ export function buildNewsletterSubscriptionPayload(
   };
 }
 
-export async function handler(
-  event: LambdaEvent,
-): Promise<{
+export async function handler(event: LambdaEvent): Promise<{
   statusCode: number;
   headers: Record<string, string>;
   body: string;
@@ -220,6 +224,20 @@ export async function handler(
         { error: invalidEmailMessage },
         "danger",
         invalidEmailMessage,
+      );
+    }
+
+    const captcha = await verifyRecaptcha({
+      token: typeof body.recaptchaToken === "string" ? body.recaptchaToken : "",
+      expectedAction: "newsletter",
+    });
+    if (!captcha.ok) {
+      return respond(
+        event,
+        400,
+        { error: captcha.error },
+        "danger",
+        captcha.error,
       );
     }
 

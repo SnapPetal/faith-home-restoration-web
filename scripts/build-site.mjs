@@ -23,6 +23,10 @@ const newsletterApiUrl =
   "https://api.faithhomerestoration.org/newsletter/subscribe";
 const formsApiBase =
   process.env.FORMS_API_BASE?.trim() || "https://api.faithhomerestoration.org";
+// Public reCAPTCHA v3 site key. RECAPTCHA_SITE_KEY overrides it for one build.
+const recaptchaSiteKey =
+  process.env.RECAPTCHA_SITE_KEY?.trim() ||
+  "6LdPHvwtAAAAAKHFm1LS9JrUfekf9NxTWbjLVDAp";
 // The only configured GA4 Measurement ID. Change this to use a different property.
 // Set the GA_MEASUREMENT_ID environment variable to override it for one build.
 const GA_MEASUREMENT_ID = "G-40PRLEDD4E";
@@ -281,6 +285,7 @@ ${analyticsSnippet}    <meta charset="utf-8" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="theme-color" content="#000000" />
     <meta name="description" content="${escapeHtml(pageDescription)}" />
+    <meta name="recaptcha-site-key" content="${escapeHtml(recaptchaSiteKey)}" />
     <meta name="htmx-config" content='{"selfRequestsOnly":false}' />
     <link rel="manifest" href="/manifest.json" />
     <link rel="canonical" href="${canonical}" />
@@ -538,6 +543,26 @@ async function main() {
     applicationPdf.subarray(0, 5).toString("utf8") !== "%PDF-"
   ) {
     throw new Error("The printable application PDF was not built.");
+  }
+  const privacyPage = await readFile(
+    path.join(distDir, "privacy", "index.html"),
+    "utf8",
+  );
+  const recaptchaNotice = "This site is protected by reCAPTCHA and the Google";
+  if (
+    !builtHome.includes(
+      `name="recaptcha-site-key" content="${recaptchaSiteKey}"`,
+    ) ||
+    !builtHome.includes('data-recaptcha-action="newsletter"') ||
+    !builtHome.includes(recaptchaNotice) ||
+    builtHome.includes("www.google.com/recaptcha/api.js") ||
+    !applyPage.includes('data-recaptcha-action="apply"') ||
+    !applyPage.includes(recaptchaNotice) ||
+    !privacyPage.includes("reCAPTCHA v3") ||
+    !privacyPage.includes("https://policies.google.com/privacy") ||
+    !privacyPage.includes("https://policies.google.com/terms")
+  ) {
+    throw new Error("reCAPTCHA was not added to the public forms.");
   }
   console.log(
     `Optimized images: logo ${logoStat.size} bytes, hero ${heroStat.size} bytes, bootstrap ${Buffer.byteLength(bootstrap)} bytes.`,
