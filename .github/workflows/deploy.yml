@@ -28,8 +28,6 @@ jobs:
       - name: Install web dependencies
         run: pnpm install --frozen-lockfile
       - name: Build web package
-        env:
-          RECAPTCHA_SITE_KEY: ${{ secrets.RECAPTCHA_SITE_KEY }}
         run: mise run build
       - name: Verify AWS role
         run: |

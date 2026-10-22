@@ -23,7 +23,10 @@ const newsletterApiUrl =
   "https://api.faithhomerestoration.org/newsletter/subscribe";
 const formsApiBase =
   process.env.FORMS_API_BASE?.trim() || "https://api.faithhomerestoration.org";
-const recaptchaSiteKey = process.env.RECAPTCHA_SITE_KEY?.trim() || "";
+// Public reCAPTCHA v3 site key. RECAPTCHA_SITE_KEY overrides it for one build.
+const recaptchaSiteKey =
+  process.env.RECAPTCHA_SITE_KEY?.trim() ||
+  "6LdPHvwtAAAAAKHFm1LS9JrUfekf9NxTWbjLVDAp";
 // The only configured GA4 Measurement ID. Change this to use a different property.
 // Set the GA_MEASUREMENT_ID environment variable to override it for one build.
 const GA_MEASUREMENT_ID = "G-40PRLEDD4E";
@@ -547,7 +550,9 @@ async function main() {
   );
   const recaptchaNotice = "This site is protected by reCAPTCHA and the Google";
   if (
-    !builtHome.includes('name="recaptcha-site-key"') ||
+    !builtHome.includes(
+      `name="recaptcha-site-key" content="${recaptchaSiteKey}"`,
+    ) ||
     !builtHome.includes('data-recaptcha-action="newsletter"') ||
     !builtHome.includes(recaptchaNotice) ||
     builtHome.includes("www.google.com/recaptcha/api.js") ||
