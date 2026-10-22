@@ -36,9 +36,10 @@ function fieldControl(field) {
   const maxLength = field.maxLength
     ? ` maxlength="${escapeHtml(field.maxLength)}"`
     : "";
-  const label = `<label class="form-label" for="${id}">${escapeHtml(field.label)}${
-    field.required ? ' <span class="text-danger">*</span>' : ""
-  }</label>`;
+  const labelText = field.hideLabel ? "" : field.label;
+  const label = labelText
+    ? `<label class="form-label" for="${id}">${escapeHtml(labelText)}</label>`
+    : "";
   const help = field.help
     ? `<div class="form-text">${escapeHtml(field.help)}</div>`
     : "";
@@ -63,9 +64,11 @@ function fieldControl(field) {
         )}</label></div>`;
       })
       .join("");
-    return `<fieldset><legend class="form-label mb-2">${escapeHtml(field.label)}${
-      field.required ? ' <span class="text-danger">*</span>' : ""
-    }</legend>${options}${help}</fieldset>`;
+    const legend =
+      field.hideLabel || !field.label
+        ? ""
+        : `<legend class="form-label mb-2">${escapeHtml(field.label)}</legend>`;
+    return `<fieldset>${legend}${options}${help}</fieldset>`;
   }
 
   if (field.type === "checkbox") {
@@ -82,29 +85,122 @@ function fieldControl(field) {
     field.type === "ssn" || field.type === "number"
       ? ' inputmode="numeric"'
       : "";
+  const initiallyHidden = field.showWhen ? " disabled" : "";
   return `${label}<input class="form-control" id="${id}" name="${escapeHtml(
     field.name,
-  )}" type="${type}"${inputMode}${autocomplete}${required}${maxLength}>${help}`;
+  )}" type="${type}"${inputMode}${autocomplete}${required}${maxLength}${initiallyHidden}>${help}`;
+}
+
+function fieldWrapper(field) {
+  const column = field.col || "col-12";
+  const control = fieldControl(field);
+  if (!field.showWhen) {
+    return `<div class="${escapeHtml(column)}">${control}</div>`;
+  }
+  return `<div class="${escapeHtml(column)}" data-reveal-name="${escapeHtml(
+    field.showWhen.field,
+  )}" data-reveal-value="${escapeHtml(field.showWhen.value)}" hidden>${control}</div>`;
+}
+
+const paperPageBreakSections = new Set([
+  "Employment - Please list 3 employers, the dates that you worked there and why you left.",
+  "Legal Issues",
+  "Medical and Dental Conditions/Mental Health",
+  "Financial Information",
+  "FAITH FOR THE FUTURE",
+]);
+
+function paperLines(count) {
+  return Array.from(
+    { length: count },
+    () => `<div class="paper-line"></div>`,
+  ).join("");
+}
+
+function paperLabel(field) {
+  if (field.hideLabel || !field.label) return "";
+  return `<p class="paper-label">${escapeHtml(field.label)}</p>`;
+}
+
+function paperQuestion(field) {
+  const help = field.help
+    ? `<p class="paper-help">${escapeHtml(field.help)}</p>`
+    : "";
+  const label = paperLabel(field);
+
+  if (field.type === "radio") {
+    const options = (field.options ?? [])
+      .map(
+        (option) =>
+          `<span class="paper-yesno">${escapeHtml(option)} <span class="paper-blank"></span></span>`,
+      )
+      .join(" ");
+    return `<div class="paper-question">${label}<p class="paper-choices">${options}</p>${help}</div>`;
+  }
+
+  if (field.type === "checkboxes") {
+    const options = (field.options ?? [])
+      .map(
+        (option) =>
+          `<div class="paper-option"><span class="paper-box" aria-hidden="true"></span>${escapeHtml(option)}</div>`,
+      )
+      .join("");
+    return `<div class="paper-question">${label}${options}${help}</div>`;
+  }
+
+  if (field.type === "checkbox") {
+    return `<div class="paper-question paper-consent"><div class="paper-option"><span class="paper-box" aria-hidden="true"></span><span>${escapeHtml(field.label)}</span></div>${help}</div>`;
+  }
+
+  const lines = field.type === "textarea" ? 3 : 1;
+  return `<div class="paper-question">${label}${help}${paperLines(lines)}</div>`;
+}
+
+export function renderPaperApplication(form) {
+  const sections = form.sections
+    .map((section) => {
+      const pageBreak = paperPageBreakSections.has(section.title)
+        ? " paper-section-break"
+        : "";
+      const intro = section.intro
+        ? `<p class="paper-intro">${escapeHtml(section.intro)}</p>`
+        : "";
+      const heading = section.title
+        ? `<h2>${escapeHtml(section.title)}</h2>`
+        : "";
+      const fields = section.fields
+        .map((field) => paperQuestion(field))
+        .join("");
+      return `<section class="paper-section${pageBreak}">${heading}${intro}${fields}</section>`;
+    })
+    .join("");
+
+  return `<article class="paper-application" id="paper-application">
+    <header class="paper-header">
+      <h1>Application</h1>
+      <p class="paper-address">Mail to: Amy J. Crawford, 1511 White Post Rd. Cedar Park, Tx 78613 (512) 552-3259</p>
+    </header>
+    ${sections}
+  </article>`;
 }
 
 export function renderIntakeForm(form, action) {
   const sections = form.sections
     .map((section) => {
-      const intro = section.intro
-        ? `<p class="text-secondary">${escapeHtml(section.intro)}</p>`
-        : "";
+      const intro = section.intro ? `<p>${escapeHtml(section.intro)}</p>` : "";
       const fields = section.fields
-        .map((field) => {
-          const column = field.col || "col-12";
-          return `<div class="${escapeHtml(column)}">${fieldControl(field)}</div>`;
-        })
+        .map((field) => fieldWrapper(field))
         .join("");
-      return `<fieldset class="mb-4"><legend class="h3 fw-bold mb-3">${escapeHtml(
-        section.title,
-      )}</legend>${intro}<div class="row g-3">${fields}</div></fieldset>`;
+      const legend = section.title
+        ? `<legend class="h3 fw-bold mb-3">${escapeHtml(section.title)}</legend>`
+        : "";
+      return `<fieldset class="mb-4">${legend}${intro}<div class="row g-3">${fields}</div></fieldset>`;
     })
     .join("");
   const statusId = `${form.htmlId}-status`;
+  const privacy = form.privacyNote
+    ? `<p class="small text-secondary">${escapeHtml(form.privacyNote)} <a href="/privacy">Privacy policy</a>.</p>`
+    : "";
 
   return `<form id="${escapeHtml(form.htmlId)}" class="card border-0 shadow rounded-4" x-data="{ submitting: false, networkError: false }" hx-post="${escapeHtml(
     action,
@@ -112,7 +208,7 @@ export function renderIntakeForm(form, action) {
     <div class="card-body p-4 p-lg-5">
       ${sections}
       <input class="d-none" tabindex="-1" autocomplete="off" aria-hidden="true" name="website">
-      <p class="small text-secondary">${escapeHtml(form.privacyNote)} <a href="/privacy">Privacy policy</a>.</p>
+      ${privacy}
       <div class="d-flex align-items-center gap-3 flex-wrap">
         <button type="submit" class="btn btn-success btn-lg" :disabled="submitting">
           <span x-show="!submitting">${escapeHtml(form.submitLabel)}</span>

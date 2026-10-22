@@ -315,8 +315,7 @@ describe("FaithHomeStack", () => {
           APPLICATION_TO_EMAILS: "amycrawford@faithhomerestoration.org",
           CONTACT_TO_EMAILS:
             "amycrawford@faithhomerestoration.org,board@faithhomerestoration.org",
-          VOLUNTEER_TO_EMAILS:
-            "amycrawford@faithhomerestoration.org,board@faithhomerestoration.org",
+          VOLUNTEER_TO_EMAILS: "board@faithhomerestoration.org",
           STAFF_REPLY_TO_EMAIL: "amycrawford@faithhomerestoration.org",
         }),
       },

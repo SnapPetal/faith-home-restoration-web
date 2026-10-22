@@ -147,8 +147,9 @@ Application, contact, and volunteer forms
 - Endpoints: `POST https://api.faithhomerestoration.org/forms/apply`, `/forms/contact`, and `/forms/volunteer`
 - Request body: JSON, or the htmx form fields. A filled `website` honeypot is accepted and discarded.
 - An `HX-Request: true` header returns an HTML alert; other callers still receive JSON
-- Application emails go to `amycrawford@faithhomerestoration.org` with Reply-To set to the applicant. Contact and volunteer emails go to that address and `board@faithhomerestoration.org`.
-- The applicant or sender also receives a confirmation email. Reply-To on that message is Amy's address.
+- Application emails go to `amycrawford@faithhomerestoration.org` with Reply-To set to the applicant. Contact emails go to that address and `board@faithhomerestoration.org`.
+- Volunteer emails go only to `volunteerCoordinatorEmail` in the stack, currently `board@faithhomerestoration.org`. Change that one value when a volunteer coordinator should receive signups directly. Amy is not a separate volunteer recipient because she already receives the board list.
+- The applicant or sender also receives a confirmation email. Reply-To on application and contact confirmations is Amy's address. Reply-To on a volunteer confirmation is the volunteer coordinator address.
 - Each real submission is stored in the DynamoDB table `faith-home-form-submissions`.
 - Mail is sent with SES from `noreply@faithhomerestoration.org`. The stack verifies the domain and the `mail.faithhomerestoration.org` MAIL FROM domain. SES must be out of the sandbox before mail to new applicants will deliver.
 

@@ -66,7 +66,6 @@ function validApplication(overrides: Record<string, string> = {}) {
     state: "TX",
     phone: "(512) 555-0100",
     email: "Jane.Doe@example.com",
-    consent: "yes",
     signature: "Jane Doe",
     signatureDate: "2026-10-22",
     spiritualJourney: "I am looking for a safe home and a new start.",
@@ -120,10 +119,12 @@ describe("form submission parsing", () => {
         expect(text).toContain(field.label);
       }
     }
-    expect(text).toContain("Social Security number: 123-45-6789");
+    expect(text).toContain("Social Security #: 123-45-6789");
     expect(text).toContain("I am looking for a safe home and a new start.");
-    expect(text).toContain("Employer 1: —");
-    expect(text).toContain("Permission to review");
+    expect(text).toContain("Employer: —");
+    expect(text).toContain("Nonprofit Corporation");
+    expect(text).not.toContain("Restortion");
+    expect(text).not.toContain("Non-Profile");
   });
 
   test("rejects a partial Social Security number", () => {
@@ -143,8 +144,7 @@ describe("form submission handler", () => {
     process.env.APPLICATION_TO_EMAILS = "amycrawford@faithhomerestoration.org";
     process.env.CONTACT_TO_EMAILS =
       "amycrawford@faithhomerestoration.org,board@faithhomerestoration.org";
-    process.env.VOLUNTEER_TO_EMAILS =
-      "amycrawford@faithhomerestoration.org,board@faithhomerestoration.org";
+    process.env.VOLUNTEER_TO_EMAILS = "board@faithhomerestoration.org";
     process.env.STAFF_REPLY_TO_EMAIL = "amycrawford@faithhomerestoration.org";
     sesSend().mockReset();
     sesSend().mockResolvedValue({ MessageId: "ok" });
@@ -187,7 +187,7 @@ describe("form submission handler", () => {
     ]);
     expect(staff.ReplyToAddresses).toEqual(["jane.doe@example.com"]);
     expect(staff.Content.Simple.Body.Text.Data).toContain(
-      "Social Security number: 123-45-6789",
+      "Social Security #: 123-45-6789",
     );
     expect(staff.Content.Simple.Body.Text.Data).toContain(
       "Do you have a personal relationship with Jesus Christ?: —",
@@ -205,7 +205,7 @@ describe("form submission handler", () => {
     );
   });
 
-  test("emails the board and Amy for contact and volunteer forms", async () => {
+  test("emails the board and Amy for contact, and only the board for volunteer", async () => {
     const contact = await handler({
       path: "/forms/contact",
       headers: { "content-type": "application/json" },
@@ -229,15 +229,25 @@ describe("form submission handler", () => {
     const volunteer = await handler({
       path: "/forms/volunteer",
       headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: "name=Sam+Rivera&email=sam%40example.com&phone=512-555-0199&roles=Prayer&roles=Resumes&website=",
+      body: "name=Sam+Rivera&email=sam%40example.com&phone=512-555-0199&roles=Prayer&roles=Other&otherRole=Painting&website=",
     });
     expect(volunteer.statusCode).toBe(200);
     const staff = sesSend().mock.calls[0][0].input;
     expect(staff.Destination.ToAddresses).toEqual([
-      "amycrawford@faithhomerestoration.org",
       "board@faithhomerestoration.org",
     ]);
-    expect(staff.Content.Simple.Body.Text.Data).toContain("Prayer, Resumes");
+    expect(staff.Content.Simple.Body.Text.Data).toContain("Prayer, Other");
+    expect(staff.Content.Simple.Body.Text.Data).toContain("Painting");
+    const confirmation = sesSend().mock.calls[1][0].input;
+    expect(confirmation.ReplyToAddresses).toEqual([
+      "board@faithhomerestoration.org",
+    ]);
+    expect(confirmation.Content.Simple.Body.Text.Data).toContain(
+      "The Faith Home board",
+    );
+    expect(confirmation.Content.Simple.Body.Text.Data).not.toContain(
+      "amycrawford@faithhomerestoration.org",
+    );
   });
 
   test("accepts honeypot submissions without storing or emailing them", async () => {

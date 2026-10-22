@@ -299,9 +299,15 @@ export function formatSubmissionText(
     "",
   ];
   for (const section of form.sections) {
-    lines.push(section.title);
+    if (section.title) lines.push(section.title);
+    if (section.intro) lines.push(section.intro);
     for (const field of section.fields) {
-      lines.push(`${field.label}: ${displayValue(answers[field.name])}`);
+      const label = field.label.trim();
+      lines.push(
+        label
+          ? `${label}: ${displayValue(answers[field.name])}`
+          : displayValue(answers[field.name]),
+      );
     }
     lines.push("");
   }
@@ -326,9 +332,11 @@ export function formatSubmissionHtml(
             ).replace(/\n/g, "<br>")}</td></tr>`,
         )
         .join("");
-      return `<h2 style="font-size:18px;margin:24px 0 8px">${escapeHtml(
-        section.title,
-      )}</h2><table style="border-collapse:collapse;width:100%">${rows}</table>`;
+      const heading = section.title
+        ? `<h2 style="font-size:18px;margin:24px 0 8px">${escapeHtml(section.title)}</h2>`
+        : "";
+      const intro = section.intro ? `<p>${escapeHtml(section.intro)}</p>` : "";
+      return `${heading}${intro}<table style="border-collapse:collapse;width:100%">${rows}</table>`;
     })
     .join("");
   return `<!doctype html><html><body style="font-family:Georgia,serif;color:#1d241f;line-height:1.45"><p>${escapeHtml(
@@ -359,11 +367,25 @@ function confirmationSubject(form: IntakeForm): string {
   return "We received your Faith Home Restoration volunteer signup";
 }
 
+function volunteerCoordinatorEmail(): string {
+  return (
+    process.env.VOLUNTEER_TO_EMAILS?.split(",")
+      .map((email) => email.trim())
+      .find(Boolean) || "board@faithhomerestoration.org"
+  );
+}
+
 function confirmationText(form: IntakeForm, name: string): string {
   const who =
     form.id === "apply"
       ? "Amy Crawford, house manager and administrator,"
-      : "Amy Crawford and the Faith Home board";
+      : form.id === "volunteer"
+        ? "The Faith Home board"
+        : "Amy Crawford and the Faith Home board";
+  const contactEmail =
+    form.id === "volunteer"
+      ? volunteerCoordinatorEmail()
+      : "amycrawford@faithhomerestoration.org";
   return [
     `Hello ${name},`,
     "",
@@ -372,7 +394,7 @@ function confirmationText(form: IntakeForm, name: string): string {
     "If you need to reach Faith Home sooner, call (512) 552-3259.",
     "",
     "Faith Home Restoration",
-    "amycrawford@faithhomerestoration.org",
+    contactEmail,
     "",
   ].join("\n");
 }
@@ -381,7 +403,9 @@ function recipientsFor(form: IntakeForm): string[] {
   const fallback =
     form.id === "apply"
       ? "amycrawford@faithhomerestoration.org"
-      : "amycrawford@faithhomerestoration.org,board@faithhomerestoration.org";
+      : form.id === "contact"
+        ? "amycrawford@faithhomerestoration.org,board@faithhomerestoration.org"
+        : volunteerCoordinatorEmail();
   const envName =
     form.id === "apply"
       ? "APPLICATION_TO_EMAILS"
@@ -583,8 +607,10 @@ export async function handler(event: LambdaEvent): Promise<{
     }
 
     const staffReplyTo =
-      process.env.STAFF_REPLY_TO_EMAIL?.trim() ||
-      "amycrawford@faithhomerestoration.org";
+      form.id === "volunteer"
+        ? volunteerCoordinatorEmail()
+        : process.env.STAFF_REPLY_TO_EMAIL?.trim() ||
+          "amycrawford@faithhomerestoration.org";
     try {
       await sendEmail({
         to: [email],

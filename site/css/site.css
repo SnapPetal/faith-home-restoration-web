@@ -93,3 +93,127 @@
     background: rgba(255, 255, 255, 0.08);
   }
 }
+
+.paper-application {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 0.65in;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  nav,
+  footer,
+  main > section,
+  button,
+  .btn {
+    display: none !important;
+  }
+
+  .paper-application {
+    display: block !important;
+    color: #000;
+    background: #fff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 11pt;
+    line-height: 1.35;
+  }
+
+  .paper-header {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+
+  .paper-kicker {
+    font-size: 10pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0 0 0.2rem;
+  }
+
+  .paper-application h1 {
+    font-size: 18pt;
+    line-height: 1.2;
+    margin: 0 0 0.6rem;
+  }
+
+  .paper-address,
+  .paper-note,
+  .paper-intro,
+  .paper-help {
+    margin: 0 0 0.45rem;
+  }
+
+  .paper-section {
+    margin-top: 0.9rem;
+  }
+
+  .paper-section-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .paper-section h2 {
+    break-after: avoid;
+    page-break-after: avoid;
+    font-size: 14pt;
+    margin: 0 0 0.35rem;
+  }
+
+  .paper-question {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin: 0 0 0.7rem;
+  }
+
+  .paper-label {
+    font-weight: 700;
+    margin: 0 0 0.15rem;
+  }
+
+  .paper-required {
+    text-decoration: none;
+  }
+
+  .paper-line {
+    border-bottom: 1px solid #000;
+    height: 1.35rem;
+    margin-top: 0.1rem;
+  }
+
+  .paper-option {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin: 0.12rem 0 0.12rem 0.15rem;
+  }
+
+  .paper-box {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 1.5px solid #000;
+    margin-right: 0.4rem;
+    vertical-align: -1px;
+  }
+
+  .paper-yesno {
+    display: inline-block;
+    margin-right: 1.25rem;
+    white-space: nowrap;
+  }
+
+  .paper-blank {
+    display: inline-block;
+    width: 4.5rem;
+    border-bottom: 1px solid #000;
+    vertical-align: baseline;
+  }
+}

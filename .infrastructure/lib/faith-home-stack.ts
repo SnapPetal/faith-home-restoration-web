@@ -93,6 +93,9 @@ const googleAnalyticsContentSecurityPolicy = [
 
 const amyEmail = "amycrawford@faithhomerestoration.org";
 const boardEmail = "board@faithhomerestoration.org";
+// Volunteer signups go to this address only. Change it when a coordinator
+// should receive them directly. Amy already receives board@ mail.
+const volunteerCoordinatorEmail = boardEmail;
 
 // HttpsRedirect answers HTTP with a 301 to https:// on the same host, then
 // fetches an S3 website origin for the hop to www. That origin is what makes
@@ -490,7 +493,7 @@ export class FaithHomeStack extends Stack {
             "Faith Home Restoration <noreply@faithhomerestoration.org>",
           APPLICATION_TO_EMAILS: amyEmail,
           CONTACT_TO_EMAILS: `${amyEmail},${boardEmail}`,
-          VOLUNTEER_TO_EMAILS: `${amyEmail},${boardEmail}`,
+          VOLUNTEER_TO_EMAILS: volunteerCoordinatorEmail,
           STAFF_REPLY_TO_EMAIL: amyEmail,
         },
         bundling: { target: "node24" },
