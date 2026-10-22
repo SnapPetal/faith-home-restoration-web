@@ -66,6 +66,10 @@
   display: none !important;
 }
 
+#online-application {
+  scroll-margin-top: 6rem;
+}
+
 @media (max-width: 991.98px) {
   .navbar .dropdown-menu {
     position: static;

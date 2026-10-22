@@ -522,9 +522,16 @@ async function main() {
   if (
     !applyPage.includes('id="print-application"') ||
     !applyPage.includes('href="/files/faith-home-application.pdf"') ||
+    !applyText.includes("Two ways to apply") ||
     !applyText.includes(
-      "Print this application, fill it out by hand, and mail it to: Faith Home Restoration, 1511 White Post Rd., Cedar Park, TX 78613.",
+      "Fill out the form below and submit it. Amy will get it right away.",
     ) ||
+    !applyPage.includes('href="#online-application"') ||
+    !applyText.includes("Online application") ||
+    !applyText.includes(
+      "Print the application, fill it out by hand, and mail it to: Faith Home Restoration, 1511 White Post Rd., Cedar Park, TX 78613.",
+    ) ||
+    applyText.includes("Print this application, fill it out by hand") ||
     !applyPage.includes('id="application-form"') ||
     applyPage.includes('id="paper-application"') ||
     siteCss.includes("@media print") ||

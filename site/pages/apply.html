@@ -2,25 +2,47 @@
   <div class="container">
     <div class="row justify-content-center">
       <div class="col-lg-10">
-        <div
-          class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4"
-        >
-          <div>
-            <h1 class="h2 fw-bold mb-2">Application</h1>
-            <p class="mb-0">
-              Print this application, fill it out by hand, and mail it to: Faith
-              Home Restoration, 1511 White Post Rd., Cedar Park, TX 78613.
-            </p>
+        <h1 class="h2 fw-bold mb-2">Application</h1>
+        <h2 class="h4 fw-bold mb-4">Two ways to apply</h2>
+        <div class="row g-4 mb-5">
+          <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4">
+              <div class="card-body p-4 d-flex flex-column">
+                <h3 class="h5 fw-bold">Apply online</h3>
+                <p class="mb-4">
+                  Fill out the form below and submit it. Amy will get it right
+                  away.
+                </p>
+                <a href="#online-application" class="btn btn-success mt-auto"
+                  >Apply online</a
+                >
+              </div>
+            </div>
           </div>
-          <a
-            class="btn btn-outline-success text-nowrap"
-            id="print-application"
-            href="/files/faith-home-application.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Print a paper copy</a
-          >
+          <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4">
+              <div class="card-body p-4 d-flex flex-column">
+                <h3 class="h5 fw-bold">Print and mail</h3>
+                <p class="mb-4">
+                  Print the application, fill it out by hand, and mail it to:
+                  Faith Home Restoration, 1511 White Post Rd., Cedar Park, TX
+                  78613.
+                </p>
+                <a
+                  class="btn btn-outline-success mt-auto"
+                  id="print-application"
+                  href="/files/faith-home-application.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Print a paper copy</a
+                >
+              </div>
+            </div>
+          </div>
         </div>
+        <h2 id="online-application" class="h3 fw-bold mb-3">
+          Online application
+        </h2>
         {{APPLICATION_FORM}}
       </div>
     </div>
