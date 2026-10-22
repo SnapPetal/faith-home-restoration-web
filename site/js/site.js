@@ -76,13 +76,6 @@ function markCurrentNav() {
 
 markCurrentNav();
 
-var printApplication = document.getElementById("print-application");
-if (printApplication) {
-  printApplication.addEventListener("click", function () {
-    window.print();
-  });
-}
-
 function syncRevealFields(form) {
   if (!form || typeof form.querySelectorAll !== "function") return;
   var wraps = form.querySelectorAll("[data-reveal-name]");
