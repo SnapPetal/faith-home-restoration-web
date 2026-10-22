@@ -140,7 +140,7 @@ const pages = [
     source: "news.html",
     title: "News | Faith Home Restoration",
     description:
-      "Draft 2026 updates from Faith Home Restoration about the home, ways to help, and words women have shared.",
+      "2026 updates from Faith Home Restoration on the ministry, applying and volunteering, and staying in touch.",
     canonical: `${siteOrigin}/news`,
     sitemap: true,
   },
@@ -534,6 +534,11 @@ async function main() {
     !paperHtml.includes("Cedar Park, Tx 78613") ||
     !paperHtml.includes("(512) 552-3259") ||
     !paperHtml.includes("Mail to: Amy J. Crawford") ||
+    paperHtml.split("If you print a paper copy, please mail to:").length - 1 !==
+      2 ||
+    !paperHtml.includes(
+      "Faith Home Restoration, 1511 White Post Rd., Cedar Park, TX 78613",
+    ) ||
     paperHtml.includes("Restortion") ||
     paperHtml.includes("Non-Profile") ||
     paperHtml.includes("corrected typos") ||
