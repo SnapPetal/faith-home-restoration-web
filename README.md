@@ -151,6 +151,7 @@ Application, contact, and volunteer forms
 - Volunteer emails go only to `volunteerCoordinatorEmail` in the stack, currently `board@faithhomerestoration.org`. Change that one value when a volunteer coordinator should receive signups directly. Amy is not a separate volunteer recipient because she already receives the board list.
 - The applicant or sender also receives a confirmation email. Reply-To on application and contact confirmations is Amy's address. Reply-To on a volunteer confirmation is the volunteer coordinator address.
 - Each real submission is stored in the DynamoDB table `faith-home-form-submissions`.
+- Print a paper copy on `/apply` opens `/files/faith-home-application.pdf`, the public Google Doc application (`1uw-jh1Z7SSRskY8ICMrtQlWHQonsvww6og8G48Wsbfg`) exported as PDF.
 - Mail is sent with SES from `noreply@faithhomerestoration.org`. The stack verifies the domain and the `mail.faithhomerestoration.org` MAIL FROM domain. SES must be out of the sandbox before mail to new applicants will deliver.
 
 Apex redirect

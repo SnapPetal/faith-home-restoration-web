@@ -13,11 +13,7 @@ import { fileURLToPath } from "node:url";
 import { PurgeCSS } from "purgecss";
 import sharp from "sharp";
 import { CATEGORIES, TESTIMONIALS } from "../site/data/testimonials.mjs";
-import {
-  intakeFormById,
-  renderIntakeForm,
-  renderPaperApplication,
-} from "./render-form.mjs";
+import { intakeFormById, renderIntakeForm } from "./render-form.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const siteDir = path.join(root, "site");
@@ -96,18 +92,13 @@ const pages = [
     canonical: `${siteOrigin}/apply`,
     sitemap: true,
     transform: (html) =>
-      html
-        .replace(
-          "{{PAPER_APPLICATION}}",
-          renderPaperApplication(intakeFormById("apply")),
-        )
-        .replace(
-          "{{APPLICATION_FORM}}",
-          renderIntakeForm(
-            intakeFormById("apply"),
-            `${formsApiBase}/forms/apply`,
-          ),
+      html.replace(
+        "{{APPLICATION_FORM}}",
+        renderIntakeForm(
+          intakeFormById("apply"),
+          `${formsApiBase}/forms/apply`,
         ),
+      ),
   },
   {
     output: "donate/index.html",
@@ -329,6 +320,9 @@ async function copyAssets() {
   await cp(path.join(root, "public", "images"), path.join(distDir, "images"), {
     recursive: true,
   });
+  await cp(path.join(root, "public", "files"), path.join(distDir, "files"), {
+    recursive: true,
+  });
   for (const file of [
     "favicon.ico",
     "favicon-16x16.png",
@@ -521,49 +515,22 @@ async function main() {
     "utf8",
   );
   const siteCss = await readFile(path.join(distDir, "css", "site.css"), "utf8");
-  const paperStart = applyPage.indexOf('id="paper-application"');
-  const formStart = applyPage.indexOf('id="application-form"');
-  const paperHtml =
-    paperStart >= 0 && formStart > paperStart
-      ? applyPage.slice(paperStart, formStart)
-      : "";
-  const applyForm = intakeFormById("apply");
+  const applicationPdf = await readFile(
+    path.join(distDir, "files", "faith-home-application.pdf"),
+  );
+  const applyText = applyPage.replaceAll(/\s+/g, " ");
   if (
     !applyPage.includes('id="print-application"') ||
-    !paperHtml.includes("1511 White Post Rd.") ||
-    !paperHtml.includes("Cedar Park, Tx 78613") ||
-    !paperHtml.includes("(512) 552-3259") ||
-    !paperHtml.includes("Mail to: Amy J. Crawford") ||
-    paperHtml.split("If you print a paper copy, please mail to:").length - 1 !==
-      2 ||
-    !paperHtml.includes(
-      "Faith Home Restoration, 1511 White Post Rd., Cedar Park, TX 78613",
+    !applyPage.includes('href="/files/faith-home-application.pdf"') ||
+    !applyText.includes(
+      "Print this application, fill it out by hand, and mail it to: Faith Home Restoration, 1511 White Post Rd., Cedar Park, TX 78613.",
     ) ||
-    paperHtml.includes("Restortion") ||
-    paperHtml.includes("Non-Profile") ||
-    paperHtml.includes("corrected typos") ||
-    !siteCss.includes("@media print")
+    !applyPage.includes('id="application-form"') ||
+    applyPage.includes('id="paper-application"') ||
+    siteCss.includes("@media print") ||
+    applicationPdf.subarray(0, 5).toString("utf8") !== "%PDF-"
   ) {
-    throw new Error("The printable application was not built.");
-  }
-  for (const section of applyForm.sections) {
-    if (section.title && !paperHtml.includes(escapeHtml(section.title))) {
-      throw new Error(`Paper application is missing “${section.title}”.`);
-    }
-    for (const field of section.fields) {
-      if (
-        field.label &&
-        !field.hideLabel &&
-        !paperHtml.includes(escapeHtml(field.label))
-      ) {
-        throw new Error(`Paper application is missing “${field.label}”.`);
-      }
-      for (const option of field.options ?? []) {
-        if (!paperHtml.includes(escapeHtml(option))) {
-          throw new Error(`Paper application is missing option “${option}”.`);
-        }
-      }
-    }
+    throw new Error("The printable application PDF was not built.");
   }
   console.log(
     `Optimized images: logo ${logoStat.size} bytes, hero ${heroStat.size} bytes, bootstrap ${Buffer.byteLength(bootstrap)} bytes.`,
