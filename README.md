@@ -25,7 +25,7 @@ This website includes:
 - **About Page**: Organization history, leadership, and vision
 - **Apply**: Eligibility, the program process, what to expect, and the full application form
 - **Get Involved**: Volunteer signup and the donate page
-- **News**: Draft 2026 posts written from existing site copy
+- **News**: 2026 updates on the ministry, applying and volunteering, and staying in touch
 - **Contact**: Phone, email, a contact form, and TODO placeholders for the mailing address and hours
 - **Privacy**: Newsletter, Google Analytics, Raisely/Stripe donations, and application data
 - **Testimonials**: Stories of lives transformed through the program

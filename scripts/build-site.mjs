@@ -140,7 +140,7 @@ const pages = [
     source: "news.html",
     title: "News | Faith Home Restoration",
     description:
-      "Draft 2026 updates from Faith Home Restoration about the home, ways to help, and words women have shared.",
+      "2026 updates from Faith Home Restoration on the ministry, applying and volunteering, and staying in touch.",
     canonical: `${siteOrigin}/news`,
     sitemap: true,
   },
