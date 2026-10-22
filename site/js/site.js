@@ -57,13 +57,37 @@ function trackAnalyticsEvent(name, params) {
   window.gtag("event", name, params);
 }
 
+function markCurrentNav() {
+  var path =
+    window.location.pathname.replace(/\/index\.html$/, "").replace(/\/$/, "") ||
+    "/";
+  var links = document.querySelectorAll("[data-nav]");
+  for (var i = 0; i < links.length; i += 1) {
+    if (links[i].getAttribute("data-nav") === path) {
+      links[i].classList.add("active");
+      links[i].setAttribute("aria-current", "page");
+    }
+  }
+  if (path === "/volunteer" || path === "/donate") {
+    var toggle = document.getElementById("get-involved-toggle");
+    if (toggle) toggle.classList.add("active");
+  }
+}
+
+markCurrentNav();
+
 document.addEventListener("htmx:afterRequest", function (event) {
   var form = event.target;
-  if (!form || form.id !== "newsletter-form") return;
+  if (!form) return;
   var xhr = event.detail && event.detail.xhr;
   var status = xhr && xhr.status;
   if (typeof status !== "number" || status < 200 || status >= 300) return;
-  trackAnalyticsEvent("sign_up", { method: "newsletter" });
+  if (form.id === "newsletter-form") {
+    trackAnalyticsEvent("sign_up", { method: "newsletter" });
+  }
+  if (form.id === "application-form") {
+    trackAnalyticsEvent("generate_lead", { method: "application" });
+  }
 });
 
 document.addEventListener("click", function (event) {

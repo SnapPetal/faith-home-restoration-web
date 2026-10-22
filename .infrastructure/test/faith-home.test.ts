@@ -240,14 +240,97 @@ describe("FaithHomeStack", () => {
     });
   });
 
+  test("HTTP and HTTPS apex requests 301 directly to https://www", () => {
+    const functions = template.findResources("AWS::CloudFront::Function");
+    const redirectCode = Object.values(functions)
+      .map((resource) => {
+        const properties = resource.Properties as { FunctionCode?: string };
+        return properties.FunctionCode ?? "";
+      })
+      .find((code) => code.includes("https://www.faithhomerestoration.org"));
+    expect(redirectCode).toBeDefined();
+    expect(redirectCode).toContain("statusCode: 301");
+
+    const policies = Object.values(
+      template.findResources("AWS::CloudFront::Distribution"),
+    ).map((resource) => {
+      const properties = resource.Properties as {
+        DistributionConfig?: {
+          Aliases?: string[];
+          DefaultCacheBehavior?: { ViewerProtocolPolicy?: string };
+        };
+      };
+      return {
+        aliases: properties.DistributionConfig?.Aliases ?? [],
+        policy:
+          properties.DistributionConfig?.DefaultCacheBehavior
+            ?.ViewerProtocolPolicy,
+      };
+    });
+    expect(policies).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          aliases: ["www.faithhomerestoration.org"],
+          policy: "redirect-to-https",
+        }),
+        expect.objectContaining({
+          aliases: ["faithhomerestoration.org"],
+          policy: "allow-all",
+        }),
+      ]),
+    );
+  });
+
   test("CloudFront does not add a reverse-proxy behavior", () => {
     template.resourceCountIs("AWS::CloudFront::CachePolicy", 0);
     template.resourceCountIs("AWS::CloudFront::OriginRequestPolicy", 0);
-    template.resourceCountIs("AWS::CloudFront::Function", 1);
+    template.resourceCountIs("AWS::CloudFront::Function", 2);
 
     const templateJson = JSON.stringify(template.toJSON());
     expect(templateJson).not.toContain("posthog");
     expect(templateJson).not.toContain("/ingest");
+  });
+
+  test("form submissions are emailed through SES and backed up in DynamoDB", () => {
+    template.hasResourceProperties("AWS::DynamoDB::Table", {
+      TableName: "faith-home-form-submissions",
+      BillingMode: "PAY_PER_REQUEST",
+      KeySchema: [
+        { AttributeName: "pk", KeyType: "HASH" },
+        { AttributeName: "sk", KeyType: "RANGE" },
+      ],
+      PointInTimeRecoverySpecification: {
+        PointInTimeRecoveryEnabled: true,
+      },
+    });
+    template.hasResourceProperties("AWS::SES::EmailIdentity", {
+      EmailIdentity: "faithhomerestoration.org",
+      MailFromAttributes: Match.objectLike({
+        MailFromDomain: "mail.faithhomerestoration.org",
+      }),
+    });
+    template.hasResourceProperties("AWS::Lambda::Function", {
+      Environment: {
+        Variables: Match.objectLike({
+          APPLICATION_TO_EMAILS: "amycrawford@faithhomerestoration.org",
+          CONTACT_TO_EMAILS:
+            "amycrawford@faithhomerestoration.org,board@faithhomerestoration.org",
+          VOLUNTEER_TO_EMAILS:
+            "amycrawford@faithhomerestoration.org,board@faithhomerestoration.org",
+          STAFF_REPLY_TO_EMAIL: "amycrawford@faithhomerestoration.org",
+        }),
+      },
+    });
+
+    const paths = Object.values(
+      template.findResources("AWS::ApiGateway::Resource"),
+    ).map((resource) => {
+      const properties = resource.Properties as { PathPart?: string };
+      return properties.PathPart;
+    });
+    expect(paths).toEqual(
+      expect.arrayContaining(["forms", "apply", "contact", "volunteer"]),
+    );
   });
 
   test("newsletter CORS allows htmx request headers", () => {

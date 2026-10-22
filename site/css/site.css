@@ -65,3 +65,31 @@
 [x-cloak] {
   display: none !important;
 }
+
+.draft-banner {
+  background: #fff3cd;
+  color: #664d03;
+}
+
+@media (max-width: 991.98px) {
+  .navbar .dropdown-menu {
+    position: static;
+    float: none;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding-top: 0;
+  }
+
+  .navbar .dropdown-item {
+    color: rgba(255, 255, 255, 0.86);
+    border-radius: 999px;
+  }
+
+  .navbar .dropdown-item:hover,
+  .navbar .dropdown-item:focus,
+  .navbar .dropdown-item.active {
+    color: white;
+    background: rgba(255, 255, 255, 0.08);
+  }
+}

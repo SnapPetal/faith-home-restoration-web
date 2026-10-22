@@ -4,17 +4,12 @@
 >
   <div class="container">
     <a class="navbar-brand d-flex align-items-center gap-2" href="/">
-      <div
-        class="d-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10 border border-success border-opacity-25"
-        style="width: 42px; height: 42px"
-      >
-        <img
-          src="/images/logo.png"
-          height="26"
-          class="img-fluid"
-          alt="Faith Home Restoration Logo"
-        />
-      </div>
+      <img
+        src="/images/logo-nav.webp"
+        width="69"
+        height="52"
+        alt="Faith Home Restoration logo"
+      />
       <div class="d-flex flex-column">
         <span
           class="small text-uppercase text-warning fw-semibold"
@@ -43,29 +38,61 @@
         <a
           class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill"
           href="/"
+          data-nav="/"
           >Home</a
         >
         <a
           class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill"
-          href="https://docs.google.com/document/d/1uw-jh1Z7SSRskY8ICMrtQlWHQonsvww6og8G48Wsbfg/edit?usp=sharing"
-          target="_blank"
-          rel="noreferrer"
-          >Application</a
-        >
-        <a
-          class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill"
-          href="/testimonials"
-          >Testimonials</a
-        >
-        <a
-          class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill"
-          href="/donate"
-          >Donate</a
-        >
-        <a
-          class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill"
           href="/about"
+          data-nav="/about"
           >About</a
+        >
+        <a
+          class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill"
+          href="/apply"
+          data-nav="/apply"
+          >Apply</a
+        >
+        <div
+          class="nav-item dropdown"
+          x-data="{ menu: false }"
+          @keydown.escape="menu = false"
+          @click.outside="menu = false"
+        >
+          <button
+            id="get-involved-toggle"
+            type="button"
+            class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill dropdown-toggle"
+            @click="menu = !menu"
+            :aria-expanded="menu.toString()"
+            aria-haspopup="true"
+          >
+            Get Involved
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" :class="{ show: menu }">
+            <li>
+              <a class="dropdown-item" href="/volunteer" data-nav="/volunteer"
+                >Volunteer</a
+              >
+            </li>
+            <li>
+              <a class="dropdown-item" href="/donate" data-nav="/donate"
+                >Donate</a
+              >
+            </li>
+          </ul>
+        </div>
+        <a
+          class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill"
+          href="/news"
+          data-nav="/news"
+          >News</a
+        >
+        <a
+          class="nav-link nav-link-custom mx-1 position-relative fw-semibold rounded-pill"
+          href="/contact"
+          data-nav="/contact"
+          >Contact</a
         >
       </div>
     </div>
