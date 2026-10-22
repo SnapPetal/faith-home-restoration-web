@@ -156,6 +156,8 @@ function paperQuestion(field) {
   return `<div class="paper-question">${label}${help}${paperLines(lines)}</div>`;
 }
 
+const paperMailInstruction = `<p class="paper-mail-instruction"><strong>If you print a paper copy, please mail to:</strong> Faith Home Restoration, 1511 White Post Rd., Cedar Park, TX 78613</p>`;
+
 export function renderPaperApplication(form) {
   const sections = form.sections
     .map((section) => {
@@ -178,9 +180,11 @@ export function renderPaperApplication(form) {
   return `<article class="paper-application" id="paper-application">
     <header class="paper-header">
       <h1>Application</h1>
+      ${paperMailInstruction}
       <p class="paper-address">Mail to: Amy J. Crawford, 1511 White Post Rd. Cedar Park, Tx 78613 (512) 552-3259</p>
     </header>
     ${sections}
+    <div class="paper-mail-footer">${paperMailInstruction}</div>
   </article>`;
 }
 
