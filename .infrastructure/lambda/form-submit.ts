@@ -3,6 +3,7 @@ import { SendEmailCommand, SESv2Client } from "@aws-sdk/client-sesv2";
 import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { randomUUID } from "crypto";
 import intakeForms = require("./intake-forms.json");
+import { verifyRecaptcha } from "./recaptcha";
 
 const documentClient = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const ses = new SESv2Client({});
@@ -125,7 +126,7 @@ export function formFromPath(path: string | undefined): IntakeForm | undefined {
 export function parseAnswers(
   rawBody: string,
   contentType?: string,
-): { honeypot: string; answers: Answers } {
+): { honeypot: string; recaptchaToken: string; answers: Answers } {
   const trimmed = rawBody.trim();
   const type = contentType?.toLowerCase() ?? "";
   const isForm =
@@ -138,7 +139,7 @@ export function parseAnswers(
     const params = new URLSearchParams(rawBody);
     const answers: Answers = {};
     for (const key of new Set(params.keys())) {
-      if (key === "website") continue;
+      if (key === "website" || key === "recaptchaToken") continue;
       const values = params
         .getAll(key)
         .map((value) => value.trim())
@@ -146,14 +147,18 @@ export function parseAnswers(
       if (values.length > 1) answers[key] = values;
       else if (values.length === 1) answers[key] = values[0];
     }
-    return { honeypot: params.get("website")?.trim() ?? "", answers };
+    return {
+      honeypot: params.get("website")?.trim() ?? "",
+      recaptchaToken: params.get("recaptchaToken")?.trim() ?? "",
+      answers,
+    };
   }
 
-  if (!trimmed) return { honeypot: "", answers: {} };
+  if (!trimmed) return { honeypot: "", recaptchaToken: "", answers: {} };
   const parsed = JSON.parse(trimmed) as JsonRecord;
   const answers: Answers = {};
   for (const [key, value] of Object.entries(parsed)) {
-    if (key === "website") continue;
+    if (key === "website" || key === "recaptchaToken") continue;
     if (Array.isArray(value)) {
       answers[key] = value.map((item) => String(item));
     } else if (typeof value === "string") {
@@ -163,7 +168,11 @@ export function parseAnswers(
     }
   }
   const honeypot = typeof parsed.website === "string" ? parsed.website : "";
-  return { honeypot, answers };
+  const recaptchaToken =
+    typeof parsed.recaptchaToken === "string"
+      ? parsed.recaptchaToken.trim()
+      : "";
+  return { honeypot, recaptchaToken, answers };
 }
 
 function defaultMax(field: Field): number {
@@ -518,7 +527,7 @@ export async function handler(event: LambdaEvent): Promise<{
       );
     }
 
-    let parsed: { honeypot: string; answers: Answers };
+    let parsed: { honeypot: string; recaptchaToken: string; answers: Answers };
     try {
       parsed = parseAnswers(
         decodedBody,
@@ -552,6 +561,20 @@ export async function handler(event: LambdaEvent): Promise<{
         { error: validated.error },
         "danger",
         validated.error,
+      );
+    }
+
+    const captcha = await verifyRecaptcha({
+      token: parsed.recaptchaToken,
+      expectedAction: form.id,
+    });
+    if (!captcha.ok) {
+      return respond(
+        event,
+        400,
+        { error: captcha.error },
+        "danger",
+        captcha.error,
       );
     }
 

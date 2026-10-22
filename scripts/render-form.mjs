@@ -102,6 +102,10 @@ function fieldWrapper(field) {
   )}" data-reveal-value="${escapeHtml(field.showWhen.value)}" hidden>${control}</div>`;
 }
 
+function recaptchaNotice() {
+  return `<p class="small text-secondary mt-3 mb-3">This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> apply.</p>`;
+}
+
 export function renderIntakeForm(form, action) {
   const sections = form.sections
     .map((section) => {
@@ -120,12 +124,13 @@ export function renderIntakeForm(form, action) {
     ? `<p class="small text-secondary">${escapeHtml(form.privacyNote)} <a href="/privacy">Privacy policy</a>.</p>`
     : "";
 
-  return `<form id="${escapeHtml(form.htmlId)}" class="card border-0 shadow rounded-4" x-data="{ submitting: false, networkError: false }" hx-post="${escapeHtml(
+  return `<form id="${escapeHtml(form.htmlId)}" data-recaptcha-action="${escapeHtml(form.id)}" class="card border-0 shadow rounded-4" x-data="{ submitting: false, networkError: false }" hx-post="${escapeHtml(
     action,
   )}" hx-target="#${statusId}" hx-swap="innerHTML" @htmx:before-request="submitting = true; networkError = false" @htmx:after-request="submitting = false; if ($event.detail.xhr && $event.detail.xhr.status >= 200 && $event.detail.xhr.status < 300) $el.reset()" @htmx:send-error="submitting = false; networkError = true; $refs.status.innerHTML = ''">
     <div class="card-body p-4 p-lg-5">
       ${sections}
       <input class="d-none" tabindex="-1" autocomplete="off" aria-hidden="true" name="website">
+      ${recaptchaNotice()}
       ${privacy}
       <div class="d-flex align-items-center gap-3 flex-wrap">
         <button type="submit" class="btn btn-success btn-lg" :disabled="submitting">

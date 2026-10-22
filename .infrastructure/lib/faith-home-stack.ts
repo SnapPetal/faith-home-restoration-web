@@ -48,6 +48,7 @@ const googleAnalyticsContentSecurityPolicy = [
     "https://*.google-analytics.com",
     "https://www.googleadservices.com",
     "https://www.google.com",
+    "https://www.gstatic.com",
     "https://googleads.g.doubleclick.net",
     "https://pagead2.googlesyndication.com",
   ].join(" "),
@@ -79,6 +80,7 @@ const googleAnalyticsContentSecurityPolicy = [
     "https://*.google-analytics.com",
     "https://*.analytics.google.com",
     "https://www.google.com",
+    "https://www.gstatic.com",
     "https://google.com",
     "https://www.googleadservices.com",
     "https://pagead2.googlesyndication.com",
@@ -88,7 +90,7 @@ const googleAnalyticsContentSecurityPolicy = [
     "https://ad.doubleclick.net",
     "https://td.doubleclick.net",
   ].join(" "),
-  "frame-src https://www.googletagmanager.com https://td.doubleclick.net",
+  "frame-src https://www.googletagmanager.com https://td.doubleclick.net https://www.google.com https://recaptcha.google.com",
 ].join("; ");
 
 const amyEmail = "amycrawford@faithhomerestoration.org";
@@ -96,6 +98,9 @@ const boardEmail = "board@faithhomerestoration.org";
 // Volunteer signups go to this address only. Change it when a coordinator
 // should receive them directly. Amy already receives board@ mail.
 const volunteerCoordinatorEmail = boardEmail;
+// Thon creates this secret in Secrets Manager and sets the reCAPTCHA secret key.
+// The Lambdas fail open until that value exists.
+const recaptchaSecretName = "faith-home/recaptcha";
 
 // HttpsRedirect answers HTTP with a 301 to https:// on the same host, then
 // fetches an S3 website origin for the hop to www. That origin is what makes
@@ -411,11 +416,18 @@ export class FaithHomeStack extends Stack {
           KLAVIYO_API_KEY_SECRET_NAME: klaviyoApiKeySecretName.valueAsString,
           KLAVIYO_BASE_URL: klaviyoBaseUrl.valueAsString,
           KLAVIYO_MARKETING_LIST_ID: "WCLiLQ",
+          RECAPTCHA_SECRET_NAME: recaptchaSecretName,
         },
         bundling: { target: "node24" },
       },
     );
     klaviyoSecret.grantRead(newsletterFunction);
+    const recaptchaSecret = secretsmanager.Secret.fromSecretNameV2(
+      this,
+      "RecaptchaSecret",
+      recaptchaSecretName,
+    );
+    recaptchaSecret.grantRead(newsletterFunction);
 
     const newsletterApi = new apigateway.RestApi(this, "NewsletterApi", {
       restApiName: "Faith Home Newsletter API",
@@ -495,11 +507,13 @@ export class FaithHomeStack extends Stack {
           CONTACT_TO_EMAILS: `${amyEmail},${boardEmail}`,
           VOLUNTEER_TO_EMAILS: volunteerCoordinatorEmail,
           STAFF_REPLY_TO_EMAIL: amyEmail,
+          RECAPTCHA_SECRET_NAME: recaptchaSecretName,
         },
         bundling: { target: "node24" },
       },
     );
     formSubmissions.grantWriteData(formFunction);
+    recaptchaSecret.grantRead(formFunction);
     formFunction.addToRolePolicy(
       new iam.PolicyStatement({
         actions: ["ses:SendEmail"],

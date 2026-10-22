@@ -70,6 +70,10 @@
   scroll-margin-top: 6rem;
 }
 
+.grecaptcha-badge {
+  visibility: hidden;
+}
+
 @media (max-width: 991.98px) {
   .navbar .dropdown-menu {
     position: static;

@@ -90,6 +90,8 @@ describe("FaithHomeStack", () => {
       "region1.google-analytics.com",
       "googleadservices.com",
       "google.com",
+      "gstatic.com",
+      "recaptcha.google.com",
       "doubleclick.net",
       "api.faithhomerestoration.org",
     ]) {
@@ -346,6 +348,25 @@ describe("FaithHomeStack", () => {
         ]),
       }),
     });
+  });
+
+  test("form and newsletter Lambdas read the reCAPTCHA secret", () => {
+    const functions = Object.values(
+      template.findResources("AWS::Lambda::Function"),
+    ).filter((resource) => {
+      const properties = resource.Properties as {
+        Environment?: { Variables?: { RECAPTCHA_SECRET_NAME?: string } };
+      };
+      return (
+        properties.Environment?.Variables?.RECAPTCHA_SECRET_NAME ===
+        "faith-home/recaptcha"
+      );
+    });
+    expect(functions).toHaveLength(2);
+
+    const policies = JSON.stringify(template.findResources("AWS::IAM::Policy"));
+    expect(policies).toContain("faith-home/recaptcha");
+    expect(policies).toContain("secretsmanager:GetSecretValue");
   });
 
   test("Placeholder secrets are created for Aplos sync", () => {

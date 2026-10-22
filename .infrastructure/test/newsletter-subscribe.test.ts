@@ -50,6 +50,8 @@ describe("newsletter subscribe handler", () => {
   beforeEach(() => {
     process.env.KLAVIYO_API_KEY = "pk_test";
     process.env.KLAVIYO_MARKETING_LIST_ID = "WCLiLQ";
+    delete process.env.RECAPTCHA_SECRET_KEY;
+    delete process.env.RECAPTCHA_SECRET_NAME;
     fetchMock.mockReset();
     fetchMock.mockResolvedValue({ ok: true, status: 202 });
     global.fetch = fetchMock as typeof fetch;
@@ -61,7 +63,11 @@ describe("newsletter subscribe handler", () => {
         "email=reader%40example.com&website=",
         "application/x-www-form-urlencoded",
       ),
-    ).toEqual({ email: "reader@example.com", website: "" });
+    ).toEqual({
+      email: "reader@example.com",
+      website: "",
+      recaptchaToken: "",
+    });
 
     expect(
       parseSubscriptionBody(
@@ -164,5 +170,35 @@ describe("newsletter subscribe handler", () => {
     expect(response.statusCode).toBe(200);
     expect(response.body).toContain("alert-success");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test("rejects a newsletter signup when reCAPTCHA score is below 0.5", async () => {
+    process.env.RECAPTCHA_SECRET_KEY = "test-secret";
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).includes("siteverify")) {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            score: 0.2,
+            action: "newsletter",
+          }),
+        };
+      }
+      return { ok: true, status: 202 };
+    });
+
+    const response = await handler({
+      headers: { "HX-Request": "true", "content-type": "application/json" },
+      body: JSON.stringify({
+        email: "reader@example.com",
+        recaptchaToken: "low-score-token",
+      }),
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body).toContain("could not confirm");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toContain("siteverify");
   });
 });
