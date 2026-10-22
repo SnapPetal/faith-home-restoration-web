@@ -13,7 +13,11 @@ import { fileURLToPath } from "node:url";
 import { PurgeCSS } from "purgecss";
 import sharp from "sharp";
 import { CATEGORIES, TESTIMONIALS } from "../site/data/testimonials.mjs";
-import { intakeFormById, renderIntakeForm } from "./render-form.mjs";
+import {
+  intakeFormById,
+  renderIntakeForm,
+  renderPaperApplication,
+} from "./render-form.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const siteDir = path.join(root, "site");
@@ -88,18 +92,22 @@ const pages = [
     output: "apply/index.html",
     source: "apply.html",
     title: "Apply | Faith Home Restoration",
-    description:
-      "Read who Faith Home serves, what to expect, and complete the program application online.",
+    description: "Faith Home Restoration application.",
     canonical: `${siteOrigin}/apply`,
     sitemap: true,
     transform: (html) =>
-      html.replace(
-        "{{APPLICATION_FORM}}",
-        renderIntakeForm(
-          intakeFormById("apply"),
-          `${formsApiBase}/forms/apply`,
+      html
+        .replace(
+          "{{PAPER_APPLICATION}}",
+          renderPaperApplication(intakeFormById("apply")),
+        )
+        .replace(
+          "{{APPLICATION_FORM}}",
+          renderIntakeForm(
+            intakeFormById("apply"),
+            `${formsApiBase}/forms/apply`,
+          ),
         ),
-      ),
   },
   {
     output: "donate/index.html",
@@ -115,7 +123,7 @@ const pages = [
     source: "volunteer.html",
     title: "Volunteer | Faith Home Restoration",
     description:
-      "Volunteer with Faith Home Restoration through mentoring, prayer, transportation, computer support, resumes, or encouragement.",
+      "Offer to help Faith Home Restoration with mentoring, prayer, transportation, yard work, or household repairs.",
     canonical: `${siteOrigin}/volunteer`,
     sitemap: true,
     transform: (html) =>
@@ -507,6 +515,50 @@ async function main() {
   }
   if (logoStat.size > 20 * 1024) {
     throw new Error(`Nav logo WebP is ${logoStat.size} bytes.`);
+  }
+  const applyPage = await readFile(
+    path.join(distDir, "apply", "index.html"),
+    "utf8",
+  );
+  const siteCss = await readFile(path.join(distDir, "css", "site.css"), "utf8");
+  const paperStart = applyPage.indexOf('id="paper-application"');
+  const formStart = applyPage.indexOf('id="application-form"');
+  const paperHtml =
+    paperStart >= 0 && formStart > paperStart
+      ? applyPage.slice(paperStart, formStart)
+      : "";
+  const applyForm = intakeFormById("apply");
+  if (
+    !applyPage.includes('id="print-application"') ||
+    !paperHtml.includes("1511 White Post Rd.") ||
+    !paperHtml.includes("Cedar Park, Tx 78613") ||
+    !paperHtml.includes("(512) 552-3259") ||
+    !paperHtml.includes("Mail to: Amy J. Crawford") ||
+    paperHtml.includes("Restortion") ||
+    paperHtml.includes("Non-Profile") ||
+    paperHtml.includes("corrected typos") ||
+    !siteCss.includes("@media print")
+  ) {
+    throw new Error("The printable application was not built.");
+  }
+  for (const section of applyForm.sections) {
+    if (section.title && !paperHtml.includes(escapeHtml(section.title))) {
+      throw new Error(`Paper application is missing “${section.title}”.`);
+    }
+    for (const field of section.fields) {
+      if (
+        field.label &&
+        !field.hideLabel &&
+        !paperHtml.includes(escapeHtml(field.label))
+      ) {
+        throw new Error(`Paper application is missing “${field.label}”.`);
+      }
+      for (const option of field.options ?? []) {
+        if (!paperHtml.includes(escapeHtml(option))) {
+          throw new Error(`Paper application is missing option “${option}”.`);
+        }
+      }
+    }
   }
   console.log(
     `Optimized images: logo ${logoStat.size} bytes, hero ${heroStat.size} bytes, bootstrap ${Buffer.byteLength(bootstrap)} bytes.`,

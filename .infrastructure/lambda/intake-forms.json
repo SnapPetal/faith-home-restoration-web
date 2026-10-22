@@ -4,212 +4,181 @@
       "id": "apply",
       "htmlId": "application-form",
       "path": "/forms/apply",
-      "submitLabel": "Submit application",
-      "privacyNote": "Amy Crawford receives this application by email. A backup is stored so the ministry can review it. See our privacy policy for how application information is used.",
+      "submitLabel": "Submit",
+      "privacyNote": "",
       "sections": [
         {
-          "title": "Personal information",
+          "title": "Personal Information",
           "fields": [
             {
               "name": "lastName",
-              "label": "Last name",
+              "label": "Last Name",
               "type": "text",
-              "required": true,
-              "col": "col-md-5",
-              "autocomplete": "family-name",
-              "maxLength": 80
+              "maxLength": 80,
+              "autocomplete": "family-name"
             },
             {
               "name": "firstName",
-              "label": "First name",
+              "label": "First Name",
               "type": "text",
-              "required": true,
-              "col": "col-md-5",
-              "autocomplete": "given-name",
-              "maxLength": 80
+              "maxLength": 80,
+              "autocomplete": "given-name"
             },
             {
               "name": "middleInitial",
-              "label": "Middle initial",
+              "label": "MI",
               "type": "text",
-              "col": "col-md-2",
-              "autocomplete": "additional-name",
-              "maxLength": 5
+              "maxLength": 5,
+              "autocomplete": "additional-name"
             },
             {
               "name": "address",
               "label": "Address",
               "type": "text",
-              "required": true,
-              "autocomplete": "street-address",
-              "maxLength": 200
+              "maxLength": 200,
+              "autocomplete": "street-address"
             },
             {
               "name": "city",
               "label": "City",
               "type": "text",
-              "required": true,
-              "col": "col-md-6",
-              "autocomplete": "address-level2",
-              "maxLength": 80
+              "maxLength": 80,
+              "autocomplete": "address-level2"
             },
             {
               "name": "state",
               "label": "State",
               "type": "text",
-              "required": true,
-              "col": "col-md-3",
-              "autocomplete": "address-level1",
-              "maxLength": 40
+              "maxLength": 40,
+              "autocomplete": "address-level1"
             },
             {
               "name": "phone",
-              "label": "Phone number",
+              "label": "Phone #",
               "type": "tel",
-              "required": true,
-              "col": "col-md-6",
-              "autocomplete": "tel",
-              "maxLength": 40
+              "maxLength": 40,
+              "autocomplete": "tel"
             },
             {
               "name": "email",
-              "label": "Email address",
+              "label": "Email",
               "type": "email",
-              "required": true,
-              "col": "col-md-6",
-              "autocomplete": "email",
               "maxLength": 254,
-              "help": "The paper application does not ask for email. We need it so Amy can reply and so we can send your confirmation."
+              "required": true,
+              "autocomplete": "email"
             },
             {
               "name": "ssn",
-              "label": "Social Security number",
+              "label": "Social Security #",
               "type": "ssn",
-              "col": "col-md-6",
-              "autocomplete": "off",
               "maxLength": 11,
-              "help": "Optional. The paper application asks for this. Leave it blank if you would rather share it with Amy another way."
+              "autocomplete": "off"
             },
             {
               "name": "driversLicenseState",
-              "label": "Driver's license state",
+              "label": "Driver's License State",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 40
             },
             {
               "name": "driversLicenseId",
-              "label": "Driver's license or ID number",
+              "label": "ID#",
               "type": "text",
-              "col": "col-md-4",
-              "autocomplete": "off",
-              "maxLength": 40
+              "maxLength": 40,
+              "autocomplete": "off"
             },
             {
               "name": "driversLicenseExpiration",
-              "label": "Driver's license expiration date",
-              "type": "date",
-              "col": "col-md-4"
+              "label": "Expiration Date",
+              "type": "text",
+              "maxLength": 40
             },
             {
               "name": "dateOfBirth",
-              "label": "Date of birth",
-              "type": "date",
-              "col": "col-md-6"
+              "label": "Date of Birth",
+              "type": "text",
+              "maxLength": 40
             },
             {
               "name": "age",
               "label": "Age",
               "type": "number",
-              "col": "col-md-3",
               "maxLength": 3
             }
           ]
         },
         {
-          "title": "Referral information",
+          "title": "Referral Information",
           "fields": [
             {
               "name": "referralName",
-              "label": "Who is the referral or contact person?",
+              "label": "Who is the Referral/contact person?",
               "type": "text",
-              "col": "col-md-6",
               "maxLength": 120
             },
             {
               "name": "referralPhone",
-              "label": "Referral telephone number",
+              "label": "Telephone #",
               "type": "tel",
-              "col": "col-md-6",
               "maxLength": 40
             }
           ]
         },
         {
-          "title": "Employment",
-          "intro": "List up to three employers, the dates you worked there, and why you left.",
+          "title": "Employment - Please list 3 employers, the dates that you worked there and why you left.",
           "fields": [
             {
               "name": "employer1",
-              "label": "Employer 1",
+              "label": "Employer",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 120
             },
             {
               "name": "employer1Dates",
-              "label": "Employer 1 dates employed",
+              "label": "Dates Employed",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 80
             },
             {
               "name": "employer1Reason",
-              "label": "Employer 1 reason for leaving",
+              "label": "Reason for Leaving",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 200
             },
             {
               "name": "employer2",
-              "label": "Employer 2",
+              "label": "Employer",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 120
             },
             {
               "name": "employer2Dates",
-              "label": "Employer 2 dates employed",
+              "label": "Dates Employed",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 80
             },
             {
               "name": "employer2Reason",
-              "label": "Employer 2 reason for leaving",
+              "label": "Reason for Leaving",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 200
             },
             {
               "name": "employer3",
-              "label": "Employer 3",
+              "label": "Employer",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 120
             },
             {
               "name": "employer3Dates",
-              "label": "Employer 3 dates employed",
+              "label": "Dates Employed",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 80
             },
             {
               "name": "employer3Reason",
-              "label": "Employer 3 reason for leaving",
+              "label": "Reason for Leaving",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 200
             },
             {
@@ -220,9 +189,10 @@
             },
             {
               "name": "employmentType",
-              "label": "If you are employed, what type of work is it?",
+              "label": "Full-Time Part-Time Temporary Permanent",
+              "hideLabel": true,
               "type": "checkboxes",
-              "options": ["Full-time", "Part-time", "Temporary", "Permanent"]
+              "options": ["Full-Time", "Part-Time", "Temporary", "Permanent"]
             },
             {
               "name": "otherWork",
@@ -232,21 +202,21 @@
             },
             {
               "name": "employmentGoal",
-              "label": "What is your long-term goal for employment, and what is your plan to reach that goal?",
+              "label": "What is your long-term goal for employment and plan to reach that goal?",
               "type": "textarea",
               "maxLength": 4000
             },
             {
               "name": "workBarriers",
-              "label": "Which of the following makes it harder for you to find work? Check all that apply.",
+              "label": "Underline the following that prevents you from finding work:",
               "type": "checkboxes",
               "options": [
-                "History of drug/alcohol abuse",
-                "No work history",
-                "Child care",
-                "Physical/mental health",
-                "Criminal history",
-                "No resume",
+                "History of Drug/Alcohol Abuse",
+                "No Work History",
+                "Child Care",
+                "Physical/Mental Health",
+                "Criminal History",
+                "No Resume",
                 "Transportation",
                 "Education",
                 "Other"
@@ -254,30 +224,30 @@
             },
             {
               "name": "workBarrierOther",
-              "label": "If you checked Other, please describe it",
+              "label": "Other",
               "type": "text",
               "maxLength": 300
             }
           ]
         },
         {
-          "title": "Education",
+          "title": "",
           "fields": [
             {
               "name": "lastYearCompleted",
-              "label": "What is the last year of school you completed?",
+              "label": "What is your last year completed:",
               "type": "text",
               "maxLength": 80
             },
             {
               "name": "diplomaOrGed",
               "label": "Do you have your diploma or GED?",
-              "type": "radio",
-              "options": ["Yes", "No"]
+              "type": "text",
+              "maxLength": 80
             },
             {
               "name": "otherTraining",
-              "label": "Other types of training or education",
+              "label": "Other types of training or education:",
               "type": "textarea",
               "maxLength": 2000
             },
@@ -286,49 +256,39 @@
               "label": "What is your educational goal?",
               "type": "textarea",
               "maxLength": 2000
-            }
-          ]
-        },
-        {
-          "title": "The last year",
-          "fields": [
+            },
             {
               "name": "recentEvents",
-              "label": "Have you experienced any of the following in the last year? Check all that apply.",
+              "label": "Have you experienced any of the following in the last year? Circle all that apply:",
               "type": "checkboxes",
               "options": [
-                "Birth of a child",
+                "Birth of a Child",
                 "Marriage",
                 "Separation",
                 "Divorce",
-                "Legal problems",
-                "Loss of job",
-                "Death of friend/family",
-                "Severe illness",
-                "Loss of housing"
+                "Legal Problems",
+                "Loss of Job",
+                "Death of Friend/Family",
+                "Severe Illness",
+                "Loss of Housing"
               ]
-            }
-          ]
-        },
-        {
-          "title": "Safety and treatment",
-          "fields": [
+            },
             {
               "name": "abused",
-              "label": "Have you been sexually, mentally, or physically abused?",
+              "label": "Have you been sexually, mentally or physically abused?",
               "type": "radio",
               "options": ["Yes", "No"]
             },
             {
               "name": "abuseTreatment",
-              "label": "Please describe treatment received for this",
+              "label": "Please describe treatment received for this:",
               "type": "textarea",
               "maxLength": 4000
             }
           ]
         },
         {
-          "title": "Family and support network",
+          "title": "Family & Support Network",
           "fields": [
             {
               "name": "hasChildren",
@@ -338,7 +298,7 @@
             },
             {
               "name": "childrenNamesAges",
-              "label": "Children's names and ages",
+              "label": "Names & Ages",
               "type": "textarea",
               "maxLength": 2000
             },
@@ -350,42 +310,42 @@
             },
             {
               "name": "familyMembers",
-              "label": "Family members",
-              "type": "textarea",
+              "label": "Family Members",
+              "type": "text",
               "maxLength": 2000
             },
             {
               "name": "localChurch",
-              "label": "Local church",
+              "label": "Local Church",
               "type": "text",
               "maxLength": 200
             },
             {
               "name": "supportGroups",
-              "label": "Support groups",
-              "type": "textarea",
+              "label": "Support Groups",
+              "type": "text",
               "maxLength": 2000
             },
             {
               "name": "otherSupport",
-              "label": "Others who support you",
-              "type": "textarea",
+              "label": "Others",
+              "type": "text",
               "maxLength": 2000
             }
           ]
         },
         {
-          "title": "Legal issues",
+          "title": "Legal Issues",
           "fields": [
             {
               "name": "legalProblems",
-              "label": "Do you have legal problems (for example divorce, child custody, or CPS)?",
+              "label": "Do you have legal problems? (i.e. Divorce, Child Custody, CPS, etc.)",
               "type": "radio",
               "options": ["Yes", "No"]
             },
             {
               "name": "legalProblemsExplain",
-              "label": "If yes, please explain",
+              "label": "If Yes, explain",
               "type": "textarea",
               "maxLength": 4000
             },
@@ -409,7 +369,7 @@
             },
             {
               "name": "misdemeanor",
-              "label": "Have you ever been convicted of a misdemeanor?",
+              "label": "Misdemeanor?",
               "type": "radio",
               "options": ["Yes", "No"]
             },
@@ -421,38 +381,38 @@
             },
             {
               "name": "probationHistory",
-              "label": "Have you ever been on probation, parole, or incarcerated?",
+              "label": "Have you ever been on Probation/Parole/Incarcerated?",
               "type": "radio",
               "options": ["Yes", "No"]
             },
             {
               "name": "probationNow",
-              "label": "Are you on probation or parole now?",
-              "type": "textarea",
+              "label": "Are you on probation/parole now?",
+              "type": "text",
               "maxLength": 500
             },
             {
               "name": "probationOfficer",
-              "label": "If yes, who is your probation or parole officer, and how can they be contacted?",
+              "label": "If yes, who is your probation /Parole Officer and Contact Information:",
               "type": "textarea",
               "maxLength": 1000
             },
             {
               "name": "cpsCase",
-              "label": "Open Travis County CPS case?",
+              "label": "Open Travis County CPS Case?",
               "type": "radio",
               "options": ["Yes", "No"]
             },
             {
               "name": "cpsCaseworker",
-              "label": "Caseworker and phone number",
+              "label": "Caseworker & Phone #",
               "type": "text",
               "maxLength": 200
             }
           ]
         },
         {
-          "title": "Medical, dental, and mental health",
+          "title": "Medical and Dental Conditions/Mental Health",
           "fields": [
             {
               "name": "medicalCondition",
@@ -477,95 +437,88 @@
               "label": "Are you taking any medications?",
               "type": "radio",
               "options": ["Yes", "No"]
-            },
+            }
+          ]
+        },
+        {
+          "title": "If so, list medications and reason for taking:",
+          "fields": [
             {
               "name": "medication1",
-              "label": "Medication 1",
+              "label": "Medication",
               "type": "text",
-              "col": "col-md-4",
-              "maxLength": 120
+              "maxLength": 200
             },
             {
               "name": "medication1Reason",
-              "label": "Medication 1 reason",
+              "label": "Reason for Taking",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 200
             },
             {
               "name": "medication1Dosage",
-              "label": "Medication 1 dosage",
+              "label": "Dosage",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 80
             },
             {
               "name": "medication2",
-              "label": "Medication 2",
+              "label": "Medication",
               "type": "text",
-              "col": "col-md-4",
-              "maxLength": 120
+              "maxLength": 200
             },
             {
               "name": "medication2Reason",
-              "label": "Medication 2 reason",
+              "label": "Reason for Taking",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 200
             },
             {
               "name": "medication2Dosage",
-              "label": "Medication 2 dosage",
+              "label": "Dosage",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 80
             },
             {
               "name": "medication3",
-              "label": "Medication 3",
+              "label": "Medication",
               "type": "text",
-              "col": "col-md-4",
-              "maxLength": 120
+              "maxLength": 200
             },
             {
               "name": "medication3Reason",
-              "label": "Medication 3 reason",
+              "label": "Reason for Taking",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 200
             },
             {
               "name": "medication3Dosage",
-              "label": "Medication 3 dosage",
+              "label": "Dosage",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 80
             },
             {
               "name": "medication4",
-              "label": "Medication 4",
+              "label": "Medication",
               "type": "text",
-              "col": "col-md-4",
-              "maxLength": 120
+              "maxLength": 200
             },
             {
               "name": "medication4Reason",
-              "label": "Medication 4 reason",
+              "label": "Reason for Taking",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 200
             },
             {
               "name": "medication4Dosage",
-              "label": "Medication 4 dosage",
+              "label": "Dosage",
               "type": "text",
-              "col": "col-md-4",
               "maxLength": 80
             }
           ]
         },
         {
-          "title": "Medical insurance",
+          "title": "Medical Insurance",
           "fields": [
             {
               "name": "hasInsurance",
@@ -575,14 +528,14 @@
             },
             {
               "name": "insuranceName",
-              "label": "Name of policy or plan",
+              "label": "Name of Policy or Plan",
               "type": "text",
               "maxLength": 200
             }
           ]
         },
         {
-          "title": "Alcohol and drug use",
+          "title": "Alcohol/Drug Use",
           "fields": [
             {
               "name": "addictionHistory",
@@ -592,13 +545,13 @@
             },
             {
               "name": "cleanSoberDuration",
-              "label": "If you are in recovery, how long have you been clean and sober?",
+              "label": "If in recovery, how long have you been clean and sober?",
               "type": "text",
               "maxLength": 200
             },
             {
               "name": "recoverySupports",
-              "label": "What support services are you using to assist in recovery? Check all that apply.",
+              "label": "What support services are you using to assist in recovery? Circle all that apply.",
               "type": "checkboxes",
               "options": [
                 "AA",
@@ -613,21 +566,26 @@
             },
             {
               "name": "recoverySupportsExplain",
-              "label": "Please explain the support that applies to you",
+              "label": "Please explain all that apply",
               "type": "textarea",
               "maxLength": 4000
             }
           ]
         },
         {
-          "title": "Tobacco and transportation",
+          "title": "Tobacco Usage",
           "fields": [
             {
               "name": "smoke",
               "label": "Do you smoke?",
               "type": "radio",
               "options": ["Yes", "No"]
-            },
+            }
+          ]
+        },
+        {
+          "title": "Transportation",
+          "fields": [
             {
               "name": "ownCar",
               "label": "Do you own a car?",
@@ -636,215 +594,200 @@
             },
             {
               "name": "carLegal",
-              "label": "If yes, does it have current liability insurance, license, registration, and inspection sticker?",
+              "label": "If yes, does it have current liability insurance, license, registration form and inspection sticker?",
               "type": "radio",
               "options": ["Yes", "No"]
             }
           ]
         },
         {
-          "title": "References",
-          "intro": "Please share two references.",
+          "title": "References:",
           "fields": [
             {
               "name": "ref1Name",
-              "label": "Reference 1 name",
+              "label": "1. Name",
               "type": "text",
-              "col": "col-md-6",
               "maxLength": 120
             },
             {
               "name": "ref1Phone",
-              "label": "Reference 1 telephone",
+              "label": "Telephone #",
               "type": "tel",
-              "col": "col-md-6",
               "maxLength": 40
             },
             {
               "name": "ref1Address",
-              "label": "Reference 1 address",
+              "label": "Address",
               "type": "text",
               "maxLength": 200
             },
             {
               "name": "ref1Relationship",
-              "label": "Reference 1 relationship",
+              "label": "Relationship",
               "type": "text",
-              "col": "col-md-8",
               "maxLength": 120
             },
             {
               "name": "ref1Years",
-              "label": "Reference 1 years known",
+              "label": "Years Known",
               "type": "text",
-              "col": "col-md-4",
-              "maxLength": 20
+              "maxLength": 40
             },
             {
               "name": "ref2Name",
-              "label": "Reference 2 name",
+              "label": "2) Name",
               "type": "text",
-              "col": "col-md-6",
               "maxLength": 120
             },
             {
               "name": "ref2Phone",
-              "label": "Reference 2 telephone",
+              "label": "Telephone #",
               "type": "tel",
-              "col": "col-md-6",
               "maxLength": 40
             },
             {
               "name": "ref2Address",
-              "label": "Reference 2 address",
+              "label": "Address",
               "type": "text",
               "maxLength": 200
             },
             {
               "name": "ref2Relationship",
-              "label": "Reference 2 relationship",
+              "label": "Relationship",
               "type": "text",
-              "col": "col-md-8",
               "maxLength": 120
             },
             {
               "name": "ref2Years",
-              "label": "Reference 2 years known",
+              "label": "Years Known",
               "type": "text",
-              "col": "col-md-4",
-              "maxLength": 20
+              "maxLength": 40
             }
           ]
         },
         {
-          "title": "Financial information",
-          "intro": "Monthly income and debts. Write 0 or none if something does not apply.",
+          "title": "Financial Information",
+          "fields": []
+        },
+        {
+          "title": "Monthly Income",
           "fields": [
             {
               "name": "incomeEmployment",
-              "label": "Monthly income: employment",
+              "label": "Employment",
               "type": "text",
-              "col": "col-md-6",
-              "maxLength": 40
-            },
-            {
-              "name": "incomeUnemployment",
-              "label": "Monthly income: unemployment",
-              "type": "text",
-              "col": "col-md-6",
-              "maxLength": 40
-            },
-            {
-              "name": "incomeFoodStamps",
-              "label": "Monthly income: food stamps",
-              "type": "text",
-              "col": "col-md-6",
-              "maxLength": 40
-            },
-            {
-              "name": "incomeSocialSecurity",
-              "label": "Monthly income: Social Security",
-              "type": "text",
-              "col": "col-md-6",
-              "maxLength": 40
-            },
-            {
-              "name": "incomeSsdi",
-              "label": "Monthly income: SSDI (disability)",
-              "type": "text",
-              "col": "col-md-6",
-              "maxLength": 40
-            },
-            {
-              "name": "incomeOther",
-              "label": "Monthly income: other",
-              "type": "text",
-              "col": "col-md-6",
               "maxLength": 80
             },
             {
-              "name": "debtRent",
-              "label": "Debts: unpaid rent",
+              "name": "incomeUnemployment",
+              "label": "Unemployment",
               "type": "text",
-              "col": "col-md-6",
-              "maxLength": 40
+              "maxLength": 80
             },
             {
-              "name": "debtCar",
-              "label": "Debts: car",
+              "name": "incomeFoodStamps",
+              "label": "Food Stamps",
               "type": "text",
-              "col": "col-md-6",
-              "maxLength": 40
+              "maxLength": 80
             },
             {
-              "name": "debtInsurance",
-              "label": "Debts: insurance",
+              "name": "incomeSocialSecurity",
+              "label": "Social Security",
               "type": "text",
-              "col": "col-md-6",
-              "maxLength": 40
+              "maxLength": 80
             },
             {
-              "name": "debtMedical",
-              "label": "Debts: medical bills",
+              "name": "incomeSsdi",
+              "label": "SSDI (Disability)",
               "type": "text",
-              "col": "col-md-6",
-              "maxLength": 40
+              "maxLength": 80
             },
             {
-              "name": "debtPhone",
-              "label": "Debts: phone",
+              "name": "incomeOther",
+              "label": "Other",
               "type": "text",
-              "col": "col-md-6",
-              "maxLength": 40
+              "maxLength": 80
             },
             {
-              "name": "debtLoans",
-              "label": "Debts: loans",
+              "name": "incomeOther2",
+              "label": "Other",
               "type": "text",
-              "col": "col-md-6",
-              "maxLength": 40
-            },
-            {
-              "name": "debtFines",
-              "label": "Debts: fines",
-              "type": "text",
-              "col": "col-md-6",
-              "maxLength": 40
-            },
-            {
-              "name": "debtOther",
-              "label": "Debts: other",
-              "type": "text",
-              "col": "col-md-6",
               "maxLength": 80
             }
           ]
         },
         {
-          "title": "Faith for the future",
-          "intro": "The paper application includes these words: God says, \"I know what I'm doing. I have it all planned out — plans to take care of you, not abandon you, plans to give you the future you hope for. When you call on me, when you come and pray to me, I'll listen.\" Jeremiah 29:10-11 (The Message). It also includes: \"Delight yourself also in the Lord, and He will give you the desires and secret petitions of your heart.\" Psalm 37:3-5 (Amplified).",
+          "title": "Debts & Loans",
+          "fields": [
+            {
+              "name": "debtRent",
+              "label": "Unpaid Rent",
+              "type": "text",
+              "maxLength": 80
+            },
+            {
+              "name": "debtCar",
+              "label": "Car",
+              "type": "text",
+              "maxLength": 80
+            },
+            {
+              "name": "debtInsurance",
+              "label": "Insurance",
+              "type": "text",
+              "maxLength": 80
+            },
+            {
+              "name": "debtMedical",
+              "label": "Medical Bills",
+              "type": "text",
+              "maxLength": 80
+            },
+            {
+              "name": "debtPhone",
+              "label": "Phone",
+              "type": "text",
+              "maxLength": 80
+            },
+            {
+              "name": "debtLoans",
+              "label": "Loans",
+              "type": "text",
+              "maxLength": 80
+            },
+            {
+              "name": "debtFines",
+              "label": "Fines",
+              "type": "text",
+              "maxLength": 80
+            }
+          ]
+        },
+        {
+          "title": "FAITH FOR THE FUTURE",
+          "intro": "God says, “I know what I’m doing. I have it all planned out –plans to take care of you, not abandon you, plans to give you the future you hope for. When you call on me, when you come and pray to me, I’ll listen.” Jeremiah 29:10-11 The Message He also says, “Delight yourself also in the Lord, and He will give you the desires and secret petitions of your heart.” Psalm 37:3-5 Amplified",
           "fields": [
             {
               "name": "desiresNextMonth",
-              "label": "What are the desires of your heart for your life for the next month?",
+              "label": "What are the desires of your heart for your life for then next month?",
               "type": "textarea",
               "maxLength": 4000
             },
             {
               "name": "desiresSixMonths",
-              "label": "What are the desires of your heart for your life for the next six months?",
+              "label": "…The next six months?",
               "type": "textarea",
               "maxLength": 4000
             },
             {
               "name": "howWeCanHelp",
-              "label": "How can we help you reach your destiny?",
+              "label": "Now tell us how we can help you reach your destiny.",
               "type": "textarea",
               "maxLength": 4000
             },
             {
               "name": "spiritualJourney",
-              "label": "In your own words, describe your spiritual journey",
+              "label": "In your own words describe your spiritual journey:",
               "type": "textarea",
               "maxLength": 4000
             },
@@ -862,37 +805,28 @@
             },
             {
               "name": "relationshipBegan",
-              "label": "If so, tell us about how this relationship began",
+              "label": "If so, tell us about how this relationship began:",
               "type": "textarea",
               "maxLength": 4000
             }
           ]
         },
         {
-          "title": "Permission to review",
-          "intro": "The paper application asks you to sign this statement. The printed form contains two typos (\"Restortion\" and \"Non-Profile\"). The statement below keeps the same meaning with those typos corrected.",
+          "title": "",
+          "intro": "I understand that I am providing Faith Home Restoration, Inc this information on a volunteer basis and that it is strictly confidential. I give Faith Home Restoration Inc., a Texas Nonprofit Corporation, permission to verify all information.",
           "fields": [
             {
-              "name": "consent",
-              "label": "I understand that I am providing Faith Home Restoration, Inc. this information voluntarily and that it is strictly confidential. I give Faith Home Restoration Inc., a Texas nonprofit corporation, permission to verify all information.",
-              "type": "checkbox",
-              "required": true
-            },
-            {
               "name": "signature",
-              "label": "Type your full name as your signature",
+              "label": "Signature",
               "type": "text",
-              "required": true,
-              "col": "col-md-8",
-              "autocomplete": "name",
-              "maxLength": 120
+              "maxLength": 200,
+              "autocomplete": "name"
             },
             {
               "name": "signatureDate",
               "label": "Date",
-              "type": "date",
-              "required": true,
-              "col": "col-md-4"
+              "type": "text",
+              "maxLength": 40
             }
           ]
         }
@@ -959,7 +893,7 @@
       "htmlId": "volunteer-form",
       "path": "/forms/volunteer",
       "submitLabel": "Offer to help",
-      "privacyNote": "This signup is emailed to Amy Crawford and board@faithhomerestoration.org. A backup is stored so the ministry can follow up. See our privacy policy.",
+      "privacyNote": "This signup is emailed to board@faithhomerestoration.org. A backup is stored so the ministry can follow up. See our privacy policy.",
       "sections": [
         {
           "title": "How you can help",
@@ -996,17 +930,20 @@
                 "Mentoring",
                 "Prayer",
                 "Transportation",
-                "Computer support",
-                "Resumes",
-                "Day-to-day encouragement",
+                "Yard work",
+                "Household repairs",
                 "Other"
               ]
             },
             {
               "name": "otherRole",
-              "label": "If you checked Other, what else can you help with?",
+              "label": "What else can you help with?",
               "type": "text",
-              "maxLength": 300
+              "maxLength": 300,
+              "showWhen": {
+                "field": "roles",
+                "value": "Other"
+              }
             },
             {
               "name": "availability",

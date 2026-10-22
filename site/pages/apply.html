@@ -1,110 +1,27 @@
-<section class="py-5 bg-white border-bottom">
-  <div class="container">
-    <div class="row g-4 align-items-center">
-      <div class="col-lg-8">
-        <div class="text-uppercase small fw-semibold text-success mb-2">
-          Program application
-        </div>
-        <h1 class="display-5 fw-bold mb-3">Apply to Faith Home Restoration</h1>
-        <p class="lead text-secondary mb-0">
-          Faith Home Restoration is a Christ-centered recovery home for women
-          seeking freedom from addiction and a safe place to begin again. This
-          page is the application. You do not need a Google account or a
-          separate document.
-        </p>
-      </div>
-      <div class="col-lg-4">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
-          <div class="card-body p-4">
-            <h2 class="h5 fw-bold">Talk with Amy</h2>
-            <p class="text-secondary mb-3">
-              Amy Crawford is the house manager and administrator. She receives
-              each application.
-            </p>
-            <div class="mb-2">
-              <i class="bi bi-telephone me-2 text-success"></i
-              ><a class="text-decoration-none" href="tel:+15125523259"
-                >(512) 552-3259</a
-              >
-            </div>
-            <div>
-              <i class="bi bi-envelope me-2 text-success"></i
-              ><a
-                class="text-decoration-none"
-                href="mailto:amycrawford@faithhomerestoration.org"
-                >amycrawford@faithhomerestoration.org</a
-              >
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="py-5" style="background-color: #f5f1e8">
-  <div class="container">
-    <div class="row g-4">
-      <div class="col-lg-4">
-        <div class="card h-100 border-0 shadow-sm rounded-4">
-          <div class="card-body p-4">
-            <h2 class="h4 fw-bold">Who the home serves</h2>
-            <p class="text-secondary mb-0">
-              The home serves women who want freedom from addiction and a new
-              foundation for life. It offers structure, encouragement, spiritual
-              growth, and practical guidance in a safe and supportive
-              environment. Faith Home does not publish a scored eligibility
-              checklist. Amy reviews each application.
-            </p>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-4">
-        <div class="card h-100 border-0 shadow-sm rounded-4">
-          <div class="card-body p-4">
-            <h2 class="h4 fw-bold">How to apply</h2>
-            <ol class="text-secondary mb-0 ps-3">
-              <li class="mb-2">Read what life at the home is like below.</li>
-              <li class="mb-2">Complete the application on this page.</li>
-              <li class="mb-2">
-                Submit it. Amy receives the full application by email, you
-                receive a confirmation, and a backup copy is stored.
-              </li>
-              <li>Amy follows up by email or phone.</li>
-            </ol>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-4">
-        <div class="card h-100 border-0 shadow-sm rounded-4">
-          <div class="card-body p-4">
-            <h2 class="h4 fw-bold">What to expect</h2>
-            <p class="text-secondary mb-0">
-              Women live in community with accountability and steady
-              encouragement. Daily rhythms include prayer, Bible study, and
-              Christ-centered encouragement, along with guidance toward
-              routines, responsibility, and independence. Volunteers help with
-              mentoring, prayer, transportation, computer support, resumes, and
-              day-to-day encouragement.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+{{PAPER_APPLICATION}}
 
 <section class="py-5 bg-white">
   <div class="container">
     <div class="row justify-content-center">
       <div class="col-lg-10">
-        <p class="text-secondary">
-          The questions below are the Faith Home program application. The paper
-          copy says to mail it to Amy J. Crawford, 1511 White Post Rd., Cedar
-          Park, TX 78613, or call (512) 552-3259. Fields marked with
-          <span class="text-danger">*</span> are required. You can leave the
-          Social Security number blank.
-        </p>
+        <div
+          class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4"
+        >
+          <div>
+            <h1 class="h2 fw-bold mb-2">Application</h1>
+            <p class="mb-0">
+              Mail to: Amy J. Crawford, 1511 White Post Rd. Cedar Park, Tx 78613
+              (512) 552-3259
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-outline-success text-nowrap"
+            id="print-application"
+          >
+            Print a paper copy
+          </button>
+        </div>
         {{APPLICATION_FORM}}
       </div>
     </div>

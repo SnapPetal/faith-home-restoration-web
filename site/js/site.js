@@ -76,6 +76,50 @@ function markCurrentNav() {
 
 markCurrentNav();
 
+var printApplication = document.getElementById("print-application");
+if (printApplication) {
+  printApplication.addEventListener("click", function () {
+    window.print();
+  });
+}
+
+function syncRevealFields(form) {
+  if (!form || typeof form.querySelectorAll !== "function") return;
+  var wraps = form.querySelectorAll("[data-reveal-name]");
+  for (var i = 0; i < wraps.length; i += 1) {
+    var wrap = wraps[i];
+    var name = wrap.getAttribute("data-reveal-name") || "";
+    var value = wrap.getAttribute("data-reveal-value") || "";
+    var boxes = form.querySelectorAll('input[type="checkbox"]');
+    var open = false;
+    for (var j = 0; j < boxes.length; j += 1) {
+      if (
+        boxes[j].name === name &&
+        boxes[j].value === value &&
+        boxes[j].checked
+      ) {
+        open = true;
+      }
+    }
+    wrap.hidden = !open;
+    var controls = wrap.querySelectorAll("input, textarea, select");
+    for (var k = 0; k < controls.length; k += 1) {
+      controls[k].disabled = !open;
+    }
+  }
+}
+
+var revealForms = document.querySelectorAll("form");
+for (var revealIndex = 0; revealIndex < revealForms.length; revealIndex += 1) {
+  syncRevealFields(revealForms[revealIndex]);
+}
+
+document.addEventListener("change", function (event) {
+  var changed = event.target;
+  if (!changed || !changed.form) return;
+  syncRevealFields(changed.form);
+});
+
 document.addEventListener("htmx:afterRequest", function (event) {
   var form = event.target;
   if (!form) return;
@@ -88,6 +132,7 @@ document.addEventListener("htmx:afterRequest", function (event) {
   if (form.id === "application-form") {
     trackAnalyticsEvent("generate_lead", { method: "application" });
   }
+  syncRevealFields(form);
 });
 
 document.addEventListener("click", function (event) {
