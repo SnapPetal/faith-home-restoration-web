@@ -1,8 +1,19 @@
 import { createHash } from "node:crypto";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  cp,
+  mkdir,
+  readFile,
+  rm,
+  stat,
+  unlink,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { PurgeCSS } from "purgecss";
+import sharp from "sharp";
 import { CATEGORIES, TESTIMONIALS } from "../site/data/testimonials.mjs";
+import { intakeFormById, renderIntakeForm } from "./render-form.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const siteDir = path.join(root, "site");
@@ -10,6 +21,8 @@ const distDir = path.join(root, "dist");
 const newsletterApiUrl =
   process.env.NEWSLETTER_API_URL?.trim() ||
   "https://api.faithhomerestoration.org/newsletter/subscribe";
+const formsApiBase =
+  process.env.FORMS_API_BASE?.trim() || "https://api.faithhomerestoration.org";
 // The only configured GA4 Measurement ID. Change this to use a different property.
 // Set the GA_MEASUREMENT_ID environment variable to override it for one build.
 const GA_MEASUREMENT_ID = "G-40PRLEDD4E";
@@ -51,37 +64,120 @@ const description =
 const homeTitle =
   "Faith Home Restoration - Healing, Hope, & Freedom For Women Survivors";
 
+const siteOrigin = "https://www.faithhomerestoration.org";
 const pages = [
   {
     output: "index.html",
     source: "home.html",
     title: homeTitle,
-    canonical: "https://www.faithhomerestoration.org/",
+    description,
+    canonical: `${siteOrigin}/`,
+    headExtra: `    <link rel="preload" as="image" href="/images/house.webp" fetchpriority="high" />\n`,
+    sitemap: true,
   },
   {
     output: "about/index.html",
     source: "about.html",
     title: "About | Faith Home Restoration",
-    canonical: "https://www.faithhomerestoration.org/about",
+    description:
+      "Faith Home Restoration is a Christ-centered home where women can heal, grow, and begin building a new future.",
+    canonical: `${siteOrigin}/about`,
+    sitemap: true,
+  },
+  {
+    output: "apply/index.html",
+    source: "apply.html",
+    title: "Apply | Faith Home Restoration",
+    description:
+      "Read who Faith Home serves, what to expect, and complete the program application online.",
+    canonical: `${siteOrigin}/apply`,
+    sitemap: true,
+    transform: (html) =>
+      html.replace(
+        "{{APPLICATION_FORM}}",
+        renderIntakeForm(
+          intakeFormById("apply"),
+          `${formsApiBase}/forms/apply`,
+        ),
+      ),
   },
   {
     output: "donate/index.html",
     source: "donate.html",
     title: "Donate | Faith Home Restoration",
-    canonical: "https://www.faithhomerestoration.org/donate",
+    description:
+      "Give toward housing, essentials, spiritual care, and practical support for women at Faith Home Restoration.",
+    canonical: `${siteOrigin}/donate`,
+    sitemap: true,
+  },
+  {
+    output: "volunteer/index.html",
+    source: "volunteer.html",
+    title: "Volunteer | Faith Home Restoration",
+    description:
+      "Volunteer with Faith Home Restoration through mentoring, prayer, transportation, computer support, resumes, or encouragement.",
+    canonical: `${siteOrigin}/volunteer`,
+    sitemap: true,
+    transform: (html) =>
+      html.replace(
+        "{{VOLUNTEER_FORM}}",
+        renderIntakeForm(
+          intakeFormById("volunteer"),
+          `${formsApiBase}/forms/volunteer`,
+        ),
+      ),
+  },
+  {
+    output: "news/index.html",
+    source: "news.html",
+    title: "News | Faith Home Restoration",
+    description:
+      "Draft 2026 updates from Faith Home Restoration about the home, ways to help, and words women have shared.",
+    canonical: `${siteOrigin}/news`,
+    sitemap: true,
+  },
+  {
+    output: "contact/index.html",
+    source: "contact.html",
+    title: "Contact | Faith Home Restoration",
+    description:
+      "Call, email, or message Faith Home Restoration. Amy Crawford and the board receive contact form messages.",
+    canonical: `${siteOrigin}/contact`,
+    sitemap: true,
+    transform: (html) =>
+      html.replace(
+        "{{CONTACT_FORM}}",
+        renderIntakeForm(
+          intakeFormById("contact"),
+          `${formsApiBase}/forms/contact`,
+        ),
+      ),
+  },
+  {
+    output: "privacy/index.html",
+    source: "privacy.html",
+    title: "Privacy | Faith Home Restoration",
+    description:
+      "How Faith Home Restoration uses newsletter signups, Google Analytics, Raisely and Stripe donations, and application information.",
+    canonical: `${siteOrigin}/privacy`,
+    sitemap: true,
   },
   {
     output: "testimonials/index.html",
     source: "testimonials.html",
     title: "Testimonials | Faith Home Restoration",
-    canonical: "https://www.faithhomerestoration.org/testimonials",
+    description:
+      "Stories women have shared about healing, faith, and life at Faith Home Restoration.",
+    canonical: `${siteOrigin}/testimonials`,
+    sitemap: true,
     transform: renderTestimonialsPage,
   },
   {
     output: "404.html",
     source: "404.html",
     title: "Page not found | Faith Home Restoration",
-    canonical: "https://www.faithhomerestoration.org/",
+    description,
+    canonical: `${siteOrigin}/`,
   },
 ];
 
@@ -169,13 +265,14 @@ function renderTestimonialsPage(html) {
 
 function renderDocument({
   title,
+  description: pageDescription,
   canonical,
   content,
   header,
   footer,
-  signup,
   integrity,
   analyticsSnippet,
+  headExtra,
 }) {
   return `<!doctype html>
 <html lang="en">
@@ -184,21 +281,19 @@ ${analyticsSnippet}    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="theme-color" content="#000000" />
-    <meta name="description" content="${escapeHtml(description)}" />
+    <meta name="description" content="${escapeHtml(pageDescription)}" />
     <meta name="htmx-config" content='{"selfRequestsOnly":false}' />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="canonical" href="${canonical}" />
     <meta property="og:site_name" content="Faith Home Restoration" />
     <meta property="og:url" content="${canonical}" />
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:type" content="website" />
-    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:description" content="${escapeHtml(pageDescription)}" />
     <meta property="og:image" content="https://www.faithhomerestoration.org/images/logo.png" />
     <meta property="og:image:alt" content="Faith Home Restoration Logo" />
     <meta property="fb:page_id" content="faithhomerestoration" />
-    <title>${escapeHtml(title)}</title>
+${headExtra || ""}    <title>${escapeHtml(title)}</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css" integrity="${integrity.bootstrap}" crossorigin="anonymous" />
     <link rel="stylesheet" href="/css/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="/css/site.css" />
@@ -211,13 +306,12 @@ ${analyticsSnippet}    <meta charset="utf-8" />
       ${header}
       <main class="flex-grow-1 bg-light">
         ${content}
-        ${signup}
       </main>
       ${footer}
     </div>
-    <script src="/js/htmx.min.js" integrity="${integrity.htmx}" crossorigin="anonymous"></script>
-    <script src="/js/site.js"></script>
-    <script src="/js/alpine.min.js" integrity="${integrity.alpine}" crossorigin="anonymous"></script>
+    <script defer src="/js/htmx.min.js" integrity="${integrity.htmx}" crossorigin="anonymous"></script>
+    <script defer src="/js/site.js"></script>
+    <script defer src="/js/alpine.min.js" integrity="${integrity.alpine}" crossorigin="anonymous"></script>
   </body>
 </html>
 `;
@@ -242,10 +336,6 @@ async function copyAssets() {
   const jsDir = path.join(distDir, "js");
   await mkdir(cssDir, { recursive: true });
   await mkdir(jsDir, { recursive: true });
-  await cp(
-    path.join(siteDir, "vendor", "bootstrap.min.css"),
-    path.join(cssDir, "bootstrap.min.css"),
-  );
   await cp(
     path.join(
       root,
@@ -280,23 +370,86 @@ function sri(contents) {
   return `sha384-${createHash("sha384").update(contents).digest("base64")}`;
 }
 
+async function purgedBootstrapCss() {
+  const source = await readFile(
+    path.join(siteDir, "vendor", "bootstrap.min.css"),
+    "utf8",
+  );
+  const purged = await new PurgeCSS().purge({
+    content: [
+      path.join(root, "site/**/*.html"),
+      path.join(root, "site/**/*.js"),
+      path.join(root, "site/**/*.mjs"),
+      path.join(root, "scripts/**/*.mjs"),
+      path.join(root, ".infrastructure/lambda/**/*.ts"),
+    ],
+    css: [{ raw: source }],
+    safelist: {
+      standard: ["show", "collapse", "collapsing", "fade", "active"],
+      greedy: [/^alert/, /^dropdown/, /^btn/, /^nav/, /^modal/],
+    },
+  });
+  return purged[0].css;
+}
+
+async function optimizeImages() {
+  const images = path.join(distDir, "images");
+  await sharp(path.join(images, "logo.png"))
+    .resize({ height: 52, withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toFile(path.join(images, "logo-nav.webp"));
+
+  let quality = 76;
+  let hero = await sharp(path.join(images, "house.jpg"))
+    .resize({ width: 1200, withoutEnlargement: true })
+    .webp({ quality })
+    .toBuffer();
+  while (hero.length > 100 * 1024 && quality > 40) {
+    quality -= 6;
+    hero = await sharp(path.join(images, "house.jpg"))
+      .resize({ width: 1200, withoutEnlargement: true })
+      .webp({ quality })
+      .toBuffer();
+  }
+  if (hero.length > 100 * 1024) {
+    throw new Error(
+      `Hero WebP is ${hero.length} bytes, above the 100KB limit.`,
+    );
+  }
+  await writeFile(path.join(images, "house.webp"), hero);
+  await unlink(path.join(images, "house.jpg"));
+  await unlink(path.join(images, "logo_full.png"));
+}
+
+function renderSitemap() {
+  const urls = pages
+    .filter((page) => page.sitemap)
+    .map(
+      (page) =>
+        `  <url><loc>${escapeHtml(page.canonical)}</loc><lastmod>2026-10-22</lastmod></url>`,
+    )
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
 async function main() {
   await rm(distDir, { recursive: true, force: true });
   await mkdir(distDir, { recursive: true });
 
-  const [header, footer, signupTemplate, htmx, alpine, bootstrap] =
+  const [header, footerTemplate, signupTemplate, htmx, alpine, bootstrap] =
     await Promise.all([
       readFile(path.join(siteDir, "partials", "header.html"), "utf8"),
       readFile(path.join(siteDir, "partials", "footer.html"), "utf8"),
       readFile(path.join(siteDir, "partials", "signup.html"), "utf8"),
       readFile(path.join(siteDir, "vendor", "htmx.min.js")),
       readFile(path.join(siteDir, "vendor", "alpine.min.js")),
-      readFile(path.join(siteDir, "vendor", "bootstrap.min.css")),
+      purgedBootstrapCss(),
     ]);
   const signup = signupTemplate.replaceAll(
     "{{NEWSLETTER_API_URL}}",
     escapeHtml(newsletterApiUrl),
   );
+  const footer = footerTemplate.replace("{{SIGNUP}}", signup);
   const analyticsSnippet = googleAnalyticsSnippet(resolveGaMeasurementId());
   const integrity = {
     htmx: sri(htmx),
@@ -312,13 +465,14 @@ async function main() {
     if (page.transform) content = page.transform(content);
     const html = renderDocument({
       title: page.title,
+      description: page.description,
       canonical: page.canonical,
       content,
       header,
       footer,
-      signup,
       integrity,
       analyticsSnippet,
+      headExtra: page.headExtra,
     });
     const target = path.join(distDir, page.output);
     await mkdir(path.dirname(target), { recursive: true });
@@ -326,6 +480,37 @@ async function main() {
   }
 
   await copyAssets();
+  await writeFile(path.join(distDir, "css", "bootstrap.min.css"), bootstrap);
+  await optimizeImages();
+  await writeFile(path.join(distDir, "sitemap.xml"), renderSitemap());
+
+  const builtHome = await readFile(path.join(distDir, "index.html"), "utf8");
+  const robots = await readFile(path.join(distDir, "robots.txt"), "utf8");
+  const heroStat = await stat(path.join(distDir, "images", "house.webp"));
+  const logoStat = await stat(path.join(distDir, "images", "logo-nav.webp"));
+  if (
+    builtHome.includes("Material+Icons") ||
+    builtHome.includes("fonts.googleapis.com")
+  ) {
+    throw new Error(
+      "Unused Google font stylesheets are still in the built pages.",
+    );
+  }
+  if (!builtHome.includes('defer src="/js/htmx.min.js"')) {
+    throw new Error("Scripts were not deferred.");
+  }
+  if (!robots.includes("sitemap.xml")) {
+    throw new Error("robots.txt does not reference the sitemap.");
+  }
+  if (heroStat.size > 100 * 1024) {
+    throw new Error(`Hero WebP is ${heroStat.size} bytes.`);
+  }
+  if (logoStat.size > 20 * 1024) {
+    throw new Error(`Nav logo WebP is ${logoStat.size} bytes.`);
+  }
+  console.log(
+    `Optimized images: logo ${logoStat.size} bytes, hero ${heroStat.size} bytes, bootstrap ${Buffer.byteLength(bootstrap)} bytes.`,
+  );
 }
 
 main().catch((error) => {

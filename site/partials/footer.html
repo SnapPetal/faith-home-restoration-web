@@ -1,47 +1,60 @@
-<footer class="bg-dark text-white py-4">
+<footer class="bg-dark text-white pt-5 pb-4">
   <div class="container">
-    <div class="row align-items-center">
-      <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
-        <span class="small text-white-50"
-          >© <span x-data x-text="new Date().getFullYear()">2026</span> Faith Home Restoration Inc.
-          All Rights Reserved.</span
-        >
+    {{SIGNUP}}
+    <div class="row g-4 py-4 border-top border-secondary">
+      <div class="col-md-4">
+        <h2 class="h6 text-uppercase text-warning">Faith Home Restoration</h2>
+        <p class="small text-white-50 mb-2">
+          Faith Home Restoration Inc. is a 501(c)(3) nonprofit organization.
+        </p>
+        <p class="small text-white-50 mb-0">EIN 47-1556530</p>
       </div>
-      <div class="col-md-6">
-        <ul class="list-inline text-center text-md-end mb-0">
-          <li class="list-inline-item">
+      <div class="col-md-4">
+        <h2 class="h6 text-uppercase text-warning">On this site</h2>
+        <ul class="list-unstyled small mb-0">
+          <li class="mb-2">
+            <a class="link-light" href="/privacy">Privacy</a>
+          </li>
+          <li class="mb-2">
+            <a class="link-light" href="/contact">Contact</a>
+          </li>
+          <li>
+            <a class="link-light" href="#updates">Newsletter</a>
+          </li>
+        </ul>
+      </div>
+      <div class="col-md-4">
+        <h2 class="h6 text-uppercase text-warning">Follow</h2>
+        <ul class="list-unstyled small mb-0">
+          <li class="mb-2">
             <a
               href="https://www.facebook.com/faithhomerestoration/"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-light text-decoration-none social-link p-1 me-3"
-              aria-label="Visit Faith Home Restoration on Facebook"
+              class="link-light social-link"
+              >Facebook</a
             >
-              <i class="bi bi-facebook me-1"></i> Facebook
-            </a>
-          </li><!--
-          --><li class="list-inline-item">
+          </li>
+          <li class="mb-2">
             <a
               href="https://www.instagram.com/faithhomerestoration/"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-light text-decoration-none social-link p-1 me-3"
-              aria-label="Visit Faith Home Restoration on Instagram"
+              class="link-light social-link"
+              >Instagram</a
             >
-              <i class="bi bi-instagram me-1"></i> Instagram
-            </a>
-          </li><!--
-          --><li class="list-inline-item">
-            <a
-              href="mailto:board@faithhomerestoration.org"
-              class="text-light text-decoration-none social-link p-1"
-              aria-label="Email Faith Home Restoration"
+          </li>
+          <li>
+            <a class="link-light" href="mailto:board@faithhomerestoration.org"
+              >board@faithhomerestoration.org</a
             >
-              <i class="bi bi-envelope me-1"></i> Contact
-            </a>
           </li>
         </ul>
       </div>
     </div>
+    <p class="small text-white-50 mb-0">
+      © <span x-data x-text="new Date().getFullYear()">2026</span> Faith Home
+      Restoration Inc. All Rights Reserved.
+    </p>
   </div>
 </footer>

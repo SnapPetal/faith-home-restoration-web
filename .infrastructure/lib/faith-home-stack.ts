@@ -1,5 +1,6 @@
 import {
   Duration,
+  RemovalPolicy,
   Stack,
   StackProps,
   CfnParameter,
@@ -24,6 +25,8 @@ import * as sns from "aws-cdk-lib/aws-sns";
 import * as subscriptions from "aws-cdk-lib/aws-sns-subscriptions";
 import * as apigateway from "aws-cdk-lib/aws-apigateway";
 import * as acm from "aws-cdk-lib/aws-certificatemanager";
+import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
+import * as ses from "aws-cdk-lib/aws-ses";
 import * as route53targets from "aws-cdk-lib/aws-route53-targets";
 import * as path from "path";
 
@@ -48,8 +51,8 @@ const googleAnalyticsContentSecurityPolicy = [
     "https://googleads.g.doubleclick.net",
     "https://pagead2.googlesyndication.com",
   ].join(" "),
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com data:",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   [
     "img-src",
     "'self'",
@@ -87,6 +90,51 @@ const googleAnalyticsContentSecurityPolicy = [
   ].join(" "),
   "frame-src https://www.googletagmanager.com https://td.doubleclick.net",
 ].join("; ");
+
+const amyEmail = "amycrawford@faithhomerestoration.org";
+const boardEmail = "board@faithhomerestoration.org";
+
+// HttpsRedirect answers HTTP with a 301 to https:// on the same host, then
+// fetches an S3 website origin for the hop to www. That origin is what makes
+// http://faithhomerestoration.org slow or time out. allow-all lets this
+// viewer-request function return one 301 straight to https://www.
+function forceDirectApexRedirect(redirect: Construct): void {
+  const distributions = redirect.node
+    .findAll()
+    .filter(
+      (child): child is cloudfront.CfnDistribution =>
+        child instanceof cloudfront.CfnDistribution,
+    );
+  if (distributions.length !== 1) {
+    throw new Error(
+      `Expected the apex redirect to own one CloudFront distribution, found ${distributions.length}.`,
+    );
+  }
+  const redirectFunction = new cloudfront.Function(
+    redirect,
+    "ApexToWwwFunction",
+    {
+      comment:
+        "301 http:// and https://faithhomerestoration.org to https://www.faithhomerestoration.org.",
+      code: cloudfront.FunctionCode.fromFile({
+        filePath: path.join(__dirname, "..", "cloudfront", "apex-to-www.js"),
+      }),
+    },
+  );
+  distributions[0].addPropertyOverride(
+    "DistributionConfig.DefaultCacheBehavior.ViewerProtocolPolicy",
+    "allow-all",
+  );
+  distributions[0].addPropertyOverride(
+    "DistributionConfig.DefaultCacheBehavior.FunctionAssociations",
+    [
+      {
+        EventType: "viewer-request",
+        FunctionARN: redirectFunction.functionArn,
+      },
+    ],
+  );
+}
 
 function applyGoogleAnalyticsContentSecurityPolicy(website: Construct): void {
   const policy = website.node.findChild(
@@ -196,7 +244,7 @@ export class FaithHomeStack extends Stack {
     applyGoogleAnalyticsContentSecurityPolicy(website);
 
     // HTTPS redirect from apex domain to www subdomain
-    new HttpsRedirect(this, "Redirect", {
+    const apexRedirect = new HttpsRedirect(this, "Redirect", {
       recordNames: ["faithhomerestoration.org"],
       targetDomain: "www.faithhomerestoration.org",
       zone: route53.HostedZone.fromHostedZoneAttributes(this, "HostedZone", {
@@ -204,6 +252,7 @@ export class FaithHomeStack extends Stack {
         zoneName: "faithhomerestoration.org",
       }),
     });
+    forceDirectApexRedirect(apexRedirect);
 
     const klaviyoSecret = new secretsmanager.Secret(
       this,
@@ -397,6 +446,71 @@ export class FaithHomeStack extends Stack {
       .addResource("newsletter")
       .addResource("subscribe")
       .addMethod("POST", new apigateway.LambdaIntegration(newsletterFunction));
+
+    const emailZone = route53.HostedZone.fromHostedZoneAttributes(
+      this,
+      "SesHostedZone",
+      {
+        hostedZoneId: "Z0878553POS6ZQYYVRG9",
+        zoneName: "faithhomerestoration.org",
+      },
+    );
+    new ses.EmailIdentity(this, "FaithHomeEmailIdentity", {
+      identity: ses.Identity.publicHostedZone(emailZone),
+      mailFromDomain: "mail.faithhomerestoration.org",
+    });
+
+    const formSubmissions = new dynamodb.Table(this, "FormSubmissions", {
+      tableName: "faith-home-form-submissions",
+      partitionKey: { name: "pk", type: dynamodb.AttributeType.STRING },
+      sortKey: { name: "sk", type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      pointInTimeRecoverySpecification: {
+        pointInTimeRecoveryEnabled: true,
+      },
+      removalPolicy: RemovalPolicy.RETAIN,
+    });
+    const formLogGroup = new logs.LogGroup(this, "FormSubmitLogGroup", {
+      retention: logs.RetentionDays.THREE_MONTHS,
+    });
+    const formFunction = new lambdaNodejs.NodejsFunction(
+      this,
+      "FormSubmitFunction",
+      {
+        runtime: lambda.Runtime.NODEJS_24_X,
+        entry: path.join(__dirname, "..", "lambda", "form-submit.ts"),
+        handler: "handler",
+        timeout: Duration.seconds(20),
+        memorySize: 256,
+        logGroup: formLogGroup,
+        environment: {
+          FORM_SUBMISSIONS_TABLE_NAME: formSubmissions.tableName,
+          FORM_FROM_EMAIL:
+            "Faith Home Restoration <noreply@faithhomerestoration.org>",
+          APPLICATION_TO_EMAILS: amyEmail,
+          CONTACT_TO_EMAILS: `${amyEmail},${boardEmail}`,
+          VOLUNTEER_TO_EMAILS: `${amyEmail},${boardEmail}`,
+          STAFF_REPLY_TO_EMAIL: amyEmail,
+        },
+        bundling: { target: "node24" },
+      },
+    );
+    formSubmissions.grantWriteData(formFunction);
+    formFunction.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["ses:SendEmail"],
+        resources: [
+          `arn:aws:ses:${this.region}:${this.account}:identity/faithhomerestoration.org`,
+        ],
+      }),
+    );
+    const formsResource = newsletterApi.root.addResource("forms");
+    for (const name of ["apply", "contact", "volunteer"]) {
+      formsResource
+        .addResource(name)
+        .addMethod("POST", new apigateway.LambdaIntegration(formFunction));
+    }
 
     new route53.ARecord(this, "NewsletterApiAlias", {
       zone: route53.HostedZone.fromHostedZoneAttributes(
