@@ -11,6 +11,7 @@
     "build": "node scripts/build-site.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "test:site": "node --test scripts/*.test.mjs",
     "format": "prettier --write ."
   },
   "devDependencies": {

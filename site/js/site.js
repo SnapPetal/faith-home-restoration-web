@@ -76,6 +76,24 @@ function markCurrentNav() {
 
 markCurrentNav();
 
+function prefillDonationInquiry() {
+  var form = document.getElementById("contact-form");
+  if (!form) return;
+  var inquiry = new URLSearchParams(window.location.search).get("inquiry");
+  var heading;
+  if (inquiry === "sponsorship") heading = "Sponsorship Inquiry";
+  if (inquiry === "item-donation") heading = "Item Donation Inquiry";
+  if (!heading) return;
+  var topic = form.querySelector('input[name="topic"][value="Donations"]');
+  if (topic && !form.querySelector('input[name="topic"]:checked')) {
+    topic.checked = true;
+  }
+  var message = form.querySelector('textarea[name="message"]');
+  if (message && !message.value) message.value = heading + ":\n\n";
+}
+
+prefillDonationInquiry();
+
 var recaptchaSiteKey = "";
 var recaptchaMeta = document.querySelector('meta[name="recaptcha-site-key"]');
 if (recaptchaMeta) {
