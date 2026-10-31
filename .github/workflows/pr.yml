@@ -24,6 +24,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Lint
         run: mise run lint
+      - name: Test site navigation
+        run: pnpm test:site
       - name: Test infrastructure
         run: mise run test
       - name: CDK synth
