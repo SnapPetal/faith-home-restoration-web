@@ -18,6 +18,9 @@ import { intakeFormById, renderIntakeForm } from "./render-form.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const siteDir = path.join(root, "site");
 const distDir = path.join(root, "dist");
+const siteScript = await readFile(path.join(siteDir, "js", "site.js"));
+// Version the browser cache key without removing assets used by cached HTML.
+const siteScriptUrl = `/js/site.js?v=${createHash("sha256").update(siteScript).digest("hex").slice(0, 16)}`;
 const newsletterApiUrl =
   process.env.NEWSLETTER_API_URL?.trim() ||
   "https://api.faithhomerestoration.org/newsletter/subscribe";
@@ -314,7 +317,7 @@ ${headExtra || ""}    <title>${escapeHtml(title)}</title>
       ${footer}
     </div>
     <script defer src="/js/htmx.min.js" integrity="${integrity.htmx}" crossorigin="anonymous"></script>
-    <script defer src="/js/site.js"></script>
+    <script defer src="${siteScriptUrl}"></script>
     <script defer src="/js/alpine.min.js" integrity="${integrity.alpine}" crossorigin="anonymous"></script>
   </body>
 </html>
