@@ -9,6 +9,16 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 overrides:
+  # Temporary dev-tool advisory fixes; caller APIs and coverage behavior verified.
+  # Exact parent versions bound compatibility; recheck when parents are upgraded.
+  "eslint@10.14.0>minimatch": 11.0.1
+  "@eslint/config-array@0.23.5>minimatch": 11.0.1
+  "@jest/reporters@30.5.2>glob": 14.0.2
+  "jest-config@30.5.2>glob": 14.0.2
+  "jest-runtime@30.5.2>glob": 14.0.2
+  "test-exclude@7.0.2>glob": 14.0.2
+  "test-exclude@7.0.2>minimatch": 11.0.1
+  "glob@14.0.2>minimatch": 11.0.1
   "@tootallnate/once": 3.0.1
   serialize-javascript: 7.0.5
   underscore: 1.13.8
