@@ -21,6 +21,8 @@ const distDir = path.join(root, "dist");
 const siteScript = await readFile(path.join(siteDir, "js", "site.js"));
 // Version the browser cache key without removing assets used by cached HTML.
 const siteScriptUrl = `/js/site.js?v=${createHash("sha256").update(siteScript).digest("hex").slice(0, 16)}`;
+const siteStyles = await readFile(path.join(siteDir, "css", "site.css"));
+const siteStylesUrl = `/css/site.css?v=${createHash("sha256").update(siteStyles).digest("hex").slice(0, 16)}`;
 const newsletterApiUrl =
   process.env.NEWSLETTER_API_URL?.trim() ||
   "https://api.faithhomerestoration.org/newsletter/subscribe";
@@ -303,7 +305,7 @@ ${analyticsSnippet}    <meta charset="utf-8" />
 ${headExtra || ""}    <title>${escapeHtml(title)}</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css" integrity="${integrity.bootstrap}" crossorigin="anonymous" />
     <link rel="stylesheet" href="/css/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="/css/site.css" />
+    <link rel="stylesheet" href="${siteStylesUrl}" />
   </head>
   <body
     x-data
