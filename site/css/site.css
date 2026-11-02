@@ -11,7 +11,8 @@
   background-color: rgba(255, 255, 255, 0.08);
 }
 
-.nav-link-custom::after {
+/* Bootstrap owns ::after for the dropdown caret; use ::before for underlines. */
+.nav-link-custom::before {
   content: "";
   position: absolute;
   bottom: 0.2rem;
@@ -23,9 +24,9 @@
   border-radius: 999px;
 }
 
-.nav-link-custom:hover::after,
-.nav-link-custom:focus::after,
-.nav-link-custom.active::after {
+.nav-link-custom:hover::before,
+.nav-link-custom:focus::before,
+.nav-link-custom.active::before {
   width: 60%;
   left: 20%;
 }
