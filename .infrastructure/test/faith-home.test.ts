@@ -28,6 +28,79 @@ describe("FaithHomeStack", () => {
     template = Template.fromStack(stack);
   });
 
+  test("v3 preserves every deployed website resource identity", () => {
+    const resources = template.toJSON().Resources;
+    const expected: Record<string, string> = {
+      WebsiteBucket75C24D94: "AWS::S3::Bucket",
+      WebsiteBucketPolicyE10E3262: "AWS::S3::BucketPolicy",
+      WebsiteBucketAutoDeleteObjectsCustomResource8750E461:
+        "Custom::S3AutoDeleteObjects",
+      WebsiteDist09C4ADD9: "AWS::CloudFront::Distribution",
+      WebsiteDistOrigin1S3OriginAccessControlF8D364E7:
+        "AWS::CloudFront::OriginAccessControl",
+      WebsiteDeployAwsCliLayer5BC16F29: "AWS::Lambda::LayerVersion",
+      WebsiteDeployCustomResource76CF21F1: "Custom::CDKBucketDeployment",
+      WebsiteDomainAlias4A867D25: "AWS::Route53::RecordSet",
+      WebsiteDomainAliasIpv66976D361: "AWS::Route53::RecordSet",
+    };
+    for (const [id, type] of Object.entries(expected)) {
+      expect(resources[id]?.Type).toBe(type);
+    }
+    expect(
+      Object.keys(resources).filter((id) =>
+        /^WebsiteFaithHome(WebsiteBucket|WebsiteDist|WebsiteDeploy|WebsiteDomainAlias)/.test(
+          id,
+        ),
+      ),
+    ).toEqual([]);
+    expect(
+      resources.WebsiteDeployCustomResource76CF21F1.Properties
+        .DestinationBucketName,
+    ).toEqual({ Ref: "WebsiteBucket75C24D94" });
+    expect(
+      resources.WebsiteDeployCustomResource76CF21F1.Properties.DistributionId,
+    ).toEqual({ Ref: "WebsiteDist09C4ADD9" });
+    for (const id of [
+      "WebsiteDomainAlias4A867D25",
+      "WebsiteDomainAliasIpv66976D361",
+    ]) {
+      expect(resources[id].Properties.AliasTarget.DNSName).toEqual({
+        "Fn::GetAtt": ["WebsiteDist09C4ADD9", "DomainName"],
+      });
+    }
+  });
+
+  test("v3 preserves bucket ownership and origin names", () => {
+    const resources = template.toJSON().Resources;
+    expect(resources.WebsiteBucket75C24D94.Properties.Tags).toEqual([
+      { Key: "aws-cdk:auto-delete-objects", Value: "true" },
+      { Key: "aws-cdk:cr-owned:3ed9d438", Value: "true" },
+    ]);
+    const config = resources.WebsiteDist09C4ADD9.Properties.DistributionConfig;
+    expect(config.DefaultCacheBehavior.TargetOriginId).toBe(
+      "faithhomeappstackWebsiteDistOrigin1AEBD47DC",
+    );
+    expect(config.Origins[0].Id).toBe(
+      config.DefaultCacheBehavior.TargetOriginId,
+    );
+    expect(
+      resources.WebsiteDistOrigin1S3OriginAccessControlF8D364E7.Properties
+        .OriginAccessControlConfig.Name,
+    ).toBe("faithhomeappstackWebsiteDistOrigin1S3OriginAccessControlA0ACBD47");
+    expect(resources.WebsiteBucket75C24D94.DeletionPolicy).toBe("Delete");
+    expect(resources.WebsiteBucket75C24D94.UpdateReplacePolicy).toBe("Delete");
+  });
+
+  test("v3 retains the existing XSS response header", () => {
+    template.hasResourceProperties("AWS::CloudFront::ResponseHeadersPolicy", {
+      ResponseHeadersPolicyConfig: Match.objectLike({
+        SecurityHeadersConfig: Match.objectLike({
+          XSSProtection: { Protection: true, ModeBlock: true, Override: true },
+        }),
+      }),
+    });
+  });
+
   test("S3 bucket has public access blocked", () => {
     template.hasResourceProperties("AWS::S3::Bucket", {
       PublicAccessBlockConfiguration: {

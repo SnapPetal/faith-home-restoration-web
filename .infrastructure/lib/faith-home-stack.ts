@@ -29,6 +29,7 @@ import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as ses from "aws-cdk-lib/aws-ses";
 import * as route53targets from "aws-cdk-lib/aws-route53-targets";
 import * as path from "path";
+import { preserveWebsiteIdentities } from "./preserve-website-identities";
 
 // Static CloudFront responses cannot use a per-request nonce. 'unsafe-inline'
 // allows the GA4 gtag snippet. 'unsafe-eval' is required by Alpine.js.
@@ -150,6 +151,11 @@ function applyGoogleAnalyticsContentSecurityPolicy(website: Construct): void {
   ) as cloudfront.ResponseHeadersPolicy;
   const cfnPolicy = policy.node
     .defaultChild as cloudfront.CfnResponseHeadersPolicy;
+  // Preserve the existing production header; v3 removed this library default.
+  cfnPolicy.addPropertyOverride(
+    "ResponseHeadersPolicyConfig.SecurityHeadersConfig.XSSProtection",
+    { Protection: true, ModeBlock: true, Override: true },
+  );
   cfnPolicy.addPropertyOverride(
     "ResponseHeadersPolicyConfig.SecurityHeadersConfig.ContentSecurityPolicy",
     {
@@ -249,6 +255,7 @@ export class FaithHomeStack extends Stack {
       // Optional: Enable CloudFront access logging for security monitoring
       // enableLogging: true,  // Uncomment to enable (adds minimal cost)
     });
+    preserveWebsiteIdentities(website);
     applyGoogleAnalyticsContentSecurityPolicy(website);
 
     // HTTPS redirect from apex domain to www subdomain
