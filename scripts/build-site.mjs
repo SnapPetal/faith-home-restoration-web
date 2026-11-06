@@ -31,7 +31,7 @@ const formsApiBase =
 // Public reCAPTCHA v3 site key. RECAPTCHA_SITE_KEY overrides it for one build.
 const recaptchaSiteKey =
   process.env.RECAPTCHA_SITE_KEY?.trim() ||
-  "6LdPHvwtAAAAAKHFm1LS9JrUfekf9NxTWbjLVDAp";
+  "6LeqlhIuAAAAAGW-X3NsAjzjmfIGG9V9b4QuNJ9c";
 // The only configured GA4 Measurement ID. Change this to use a different property.
 // Set the GA_MEASUREMENT_ID environment variable to override it for one build.
 const GA_MEASUREMENT_ID = "G-40PRLEDD4E";

@@ -153,7 +153,7 @@ Application, contact, and volunteer forms
 - Each real submission is stored in the DynamoDB table `faith-home-form-submissions`.
 - Print a paper copy on `/apply` opens `/files/faith-home-application.pdf`, the public Google Doc application (`1uw-jh1Z7SSRskY8ICMrtQlWHQonsvww6og8G48Wsbfg`) exported as PDF.
 - Mail is sent with SES from `noreply@faithhomerestoration.org`. The stack verifies the domain and the `mail.faithhomerestoration.org` MAIL FROM domain. SES must be out of the sandbox before mail to new applicants will deliver.
-- Application, contact, volunteer, and newsletter forms use reCAPTCHA v3. The public site key is the default in `scripts/build-site.mjs` (`6LdPHvwtAAAAAKHFm1LS9JrUfekf9NxTWbjLVDAp`). Set `RECAPTCHA_SITE_KEY` for one build to use a different site key. The secret key is not in the repo: create Secrets Manager secret `faith-home/recaptcha` in us-east-1 and set its value to the reCAPTCHA secret key. Until that secret exists, the Lambdas log a warning and accept submissions.
+- Application, contact, volunteer, and newsletter forms use reCAPTCHA v3. The public site key is the default in `scripts/build-site.mjs` (`6LeqlhIuAAAAAGW-X3NsAjzjmfIGG9V9b4QuNJ9c`). Set `RECAPTCHA_SITE_KEY` for one build to use a different site key. The secret key is not in the repo: create Secrets Manager secret `faith-home/recaptcha` in us-east-1 and set its value to the reCAPTCHA secret key. Until that secret exists, the Lambdas log a warning and accept submissions.
 
 Apex redirect
 
