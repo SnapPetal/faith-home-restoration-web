@@ -1,6 +1,7 @@
 import * as cdk from "aws-cdk-lib";
 import * as iam from "aws-cdk-lib/aws-iam";
 import { Construct } from "constructs";
+import entryPolicy from "./faith-entry-policy.json";
 
 const GITHUB_OIDC_HOST = "token.actions.githubusercontent.com";
 
@@ -17,13 +18,11 @@ export interface GithubOidcStackProps extends cdk.StackProps {
   readonly roleName: string;
   /** The account's existing GitHub OIDC provider (one per account). */
   readonly providerArn: string;
-  /** CDK bootstrap qualifier. Default: hnb659fds */
-  readonly cdkQualifier?: string;
 }
 
 /**
- * Least-privilege role for GitHub Actions CDK deploys. The role can only assume
- * the CDK bootstrap roles (which do the actual deployment) and read stack status.
+ * Faith-only entry role. The existing owned inline policy is replaced in place;
+ * no shared bootstrap roles, TagSession or direct executor assumption remain.
  */
 export class GithubOidcStack extends cdk.Stack {
   public readonly deployRole: iam.Role;
@@ -52,25 +51,24 @@ export class GithubOidcStack extends cdk.Stack {
     cdk.Tags.of(this.deployRole).add("Purpose", "github-actions-cdk-deploy");
     cdk.Tags.of(this.deployRole).add("ManagedBy", "CDK");
 
-    const qualifier = props.cdkQualifier ?? "hnb659fds";
-    this.deployRole.addToPolicy(
-      new iam.PolicyStatement({
-        sid: "AssumeCdkBootstrapRoles",
-        actions: ["sts:AssumeRole", "sts:TagSession"],
-        resources: [
-          `arn:${this.partition}:iam::${this.account}:role/cdk-${qualifier}-*`,
-        ],
-      }),
-    );
-    this.deployRole.addToPolicy(
-      new iam.PolicyStatement({
-        sid: "ReadStackStatus",
-        actions: ["cloudformation:DescribeStacks"],
-        resources: [
-          `arn:${this.partition}:cloudformation:${this.region}:${this.account}:stack/*`,
-        ],
-      }),
-    );
+    if (
+      this.account !== "664759038511" ||
+      this.region !== "us-east-1" ||
+      props.roleName !== "GitHubActionsFaithHomeWebProdDeploy"
+    ) {
+      throw new Error(
+        "Faith entry policy requires the reviewed account, region and role",
+      );
+    }
+    // Retain the DefaultPolicy construct path/logical ID, name and role attachment.
+    // Source and live reconciliation both replace this document, never add a second policy.
+    for (const statement of entryPolicy.Statement) {
+      this.deployRole.addToPolicy(iam.PolicyStatement.fromJson(statement));
+    }
+    const policy = this.deployRole.node.findChild("DefaultPolicy").node
+      .defaultChild as iam.CfnPolicy;
+    // Keep the reviewed JSON exactly, independent of CDK statement minimization.
+    policy.addPropertyOverride("PolicyDocument", entryPolicy);
 
     new cdk.CfnOutput(this, "GithubDeployRoleArn", {
       value: this.deployRole.roleArn,

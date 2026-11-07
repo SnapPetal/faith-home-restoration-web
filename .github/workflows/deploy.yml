@@ -1,54 +1,112 @@
-name: Deploy
-
+name: Faith dedicated deployment
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
-
+    inputs:
+      operation:
+        type: choice
+        options: [verify, prepare, execute]
+        required: true
+      change_set:
+        description: Exact prepared name (execute only)
+        type: string
+      review_sha256:
+        description: Exact reviewed change-set digest (execute only)
+        type: string
 permissions:
-  id-token: write
   contents: read
-
+  id-token: write
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
+  group: faith-home-production-deployment
+  cancel-in-progress: false
 jobs:
-  deploy:
-    name: Deploy
+  dedicated:
+    if: github.repository == 'SnapPetal/faith-home-restoration-web' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # AWS_ROLE_TO_ASSUME comes from this environment; the role trusts only it.
     environment: production
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v7
-      - name: Setup mise
-        uses: jdx/mise-action@v5
-      - name: Install web dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Build web package
-        run: mise run build
-      - name: Verify AWS role
+      - uses: actions/checkout@v7
+      - name: Verify activation before credentials
+        run: python3 scripts/deployment/faith_deploy.py check-activation
+      - uses: jdx/mise-action@v5
+        if: inputs.operation == 'prepare'
+      - name: Build, test and synthesize Faith app only
+        if: inputs.operation == 'prepare'
         run: |
-          test -n "${{ secrets.AWS_ROLE_TO_ASSUME }}"
-      - name: Configure aws credentials
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm test:site
+          pnpm build
+          pnpm --dir .infrastructure test
+          pnpm --dir .infrastructure exec tsc --noEmit
+          pnpm --dir .infrastructure cdk synth faith-home-app-stack --no-lookups
+          python3 scripts/deployment/faith_deploy.py pack
+      - name: Authenticate exact entry role
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
-          role-session-name: faith-home-github-actions
-          aws-region: "us-east-1"
-      - name: Deploy cdk
-        working-directory: .infrastructure
+          role-to-assume: arn:aws:iam::664759038511:role/GitHubActionsFaithHomeWebProdDeploy
+          role-session-name: faith-entry
+          aws-region: us-east-1
+          unset-current-credentials: true
+      - name: Assume dedicated publisher
+        if: inputs.operation == 'prepare'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::664759038511:role/FaithHomeCdkFilePublisher
+          role-session-name: faith-publisher
+          role-chaining: true
+          role-skip-session-tagging: true
+          aws-region: us-east-1
+      - name: Publish dedicated assets
+        if: inputs.operation == 'prepare'
+        run: python3 scripts/deployment/faith_deploy.py publish
+      - name: Reauthenticate entry independently of publisher
+        if: inputs.operation == 'prepare'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::664759038511:role/GitHubActionsFaithHomeWebProdDeploy
+          role-session-name: faith-entry-deploy
+          unset-current-credentials: true
+          aws-region: us-east-1
+      - name: Assume dedicated deploy role
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::664759038511:role/FaithHomeCdkDeploy
+          role-session-name: faith-deploy
+          role-chaining: true
+          role-skip-session-tagging: true
+          aws-region: us-east-1
+      - name: Verify initial chain without writes
+        if: inputs.operation == 'verify'
+        run: python3 scripts/deployment/faith_deploy.py verify
+      - name: Prepare without executing
+        if: inputs.operation == 'prepare'
         env:
-          APLOS_CLIENT_ID: ${{ secrets.APLOS_CLIENT_ID }}
-        run: |
-          test -n "$APLOS_CLIENT_ID"
-          STATUS=$(aws cloudformation describe-stacks --stack-name faith-home-app-stack --query "Stacks[0].StackStatus" --output text 2>/dev/null || true)
-          if [ "$STATUS" = "UPDATE_IN_PROGRESS" ]; then
-            echo "Stack faith-home-app-stack is currently UPDATE_IN_PROGRESS. Waiting for update completion..."
-            aws cloudformation wait stack-update-complete --stack-name faith-home-app-stack || true
-          fi
-          pnpm cdk synth
-          pnpm cdk deploy --all --require-approval never \
-            --parameters faith-home-app-stack:AplosClientId=$APLOS_CLIENT_ID
+          CHANGE_SET: faith-isolated-update-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+        run: python3 scripts/deployment/faith_deploy.py prepare --name "$CHANGE_SET"
+      - name: Reauthenticate entry to retain private review
+        if: inputs.operation == 'prepare'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::664759038511:role/GitHubActionsFaithHomeWebProdDeploy
+          role-session-name: faith-entry-review
+          unset-current-credentials: true
+          aws-region: us-east-1
+      - name: Assume publisher for immutable review record
+        if: inputs.operation == 'prepare'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::664759038511:role/FaithHomeCdkFilePublisher
+          role-session-name: faith-review-store
+          role-chaining: true
+          role-skip-session-tagging: true
+          aws-region: us-east-1
+      - name: Retain full review in dedicated private bucket
+        if: inputs.operation == 'prepare'
+        run: python3 scripts/deployment/faith_deploy.py store-review
+      - name: Execute separately reviewed change set
+        if: inputs.operation == 'execute'
+        env:
+          CHANGE_SET: ${{ inputs.change_set }}
+          REVIEW_SHA256: ${{ inputs.review_sha256 }}
+        run: python3 scripts/deployment/faith_deploy.py execute --name "$CHANGE_SET" --review-sha256 "$REVIEW_SHA256"

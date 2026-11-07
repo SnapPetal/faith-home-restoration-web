@@ -1,0 +1,86 @@
+{
+  "enabled": false,
+  "runtime_boundaries": {
+    "AplosToKlaviyoFunctionServiceRole48E48D0D": {
+      "Ref": "AplosRuntimeBoundary20261107"
+    },
+    "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265": {
+      "Ref": "HelperFinalRuntimeBoundary20261107"
+    },
+    "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092": {
+      "Ref": "AutoDeleteRuntimeBoundary20261107"
+    },
+    "FormSubmitFunctionServiceRoleC1BA2827": {
+      "Ref": "FormsRuntimeBoundary20261107"
+    },
+    "NewsletterSubscribeFunctionServiceRole1AC940A9": {
+      "Ref": "NewsletterRuntimeBoundary20261107"
+    },
+    "RedirectRedirectCertificateCertificateRequestorFunctionServiceRole07F91D2B": {
+      "Ref": "CertificateRuntimeBoundary20261107"
+    }
+  },
+  "required_public_recaptcha_key": "6LeqlhIuAAAAAGW-X3NsAjzjmfIGG9V9b4QuNJ9c",
+  "steady_state_baseline_sha256": null,
+  "migration_complete": false,
+  "rollback_verified": false,
+  "entry_role_replaced": false,
+  "executor_rebound": false,
+  "reused_assets": {
+    "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6.zip": {
+      "version_id": "hTyUeTWPALLfUASwjdTB_JfuyQvRHDIL",
+      "sha256_base64": "CmExGfRutCJNjHF3sEx3R54UZAAtK6f8UFQLjaIRpsQ=",
+      "bytes": 2237
+    },
+    "35328da138f26fbd9160297abc9a2522d93dbf75878cd5114a9c050419fc1ce0.zip": {
+      "version_id": "IUXeyyQgF9nr59i6Elht3tig.okv8mxW",
+      "sha256_base64": "RsBYlRxvPwarrkndR/X7FDjB8JRf7v9q74P1LxXY1u0=",
+      "bytes": 6163
+    },
+    "ffb21b7e396cc684c46812aea1d2ff7ea22401e05038c047ae9f071082c68586.zip": {
+      "version_id": "nGawDWBxxl.ndFUlCGdc5KD2nzN_IK1v",
+      "sha256_base64": "hhqgEo9V/JCQCHBrZTLkD49KqvnW7UrXAEWPdmmOKd0=",
+      "bytes": 2196
+    },
+    "58155ba1f0ada56b8b6a780e7058fec9b8a28ed01786499c5ad5b31c739ad153.zip": {
+      "version_id": "v00GPgH8rINETYxGUVkSP4So61orPSX3",
+      "sha256_base64": "qh1wa7buIp/ValO1lRviixtA3RUxzW0nhJv10Xl2s+I=",
+      "bytes": 5493
+    },
+    "84946d2860192535f35d6732820b52627faa4b68e3f959fed32b68bf803c5d85.zip": {
+      "version_id": "cM3MA8hUt4I8vcRiUFZz_5lFv8KYiWgB",
+      "sha256_base64": "T5azk0dUBVHvnQ4X9haFAueo9WV6dXB83NkgpO+aW0o=",
+      "bytes": 3712
+    },
+    "3bffc58e62f04046207bc0adb4fa768359bbcd59a243b1dbc8a154480042a261.zip": {
+      "version_id": "iCX.35LXuVtHLKX3sBUMRC6.ShhuJko1",
+      "sha256_base64": "XzTV3h+7j+pBCZIKTevBydWG4VxrqYNu/+nbOL226lo=",
+      "bytes": 10374
+    },
+    "d0221c5d142a4e34735f4cbebcbee4c13b284e4b13c2edb4847b38332d2ed7da.zip": {
+      "version_id": "SKknHq7NFdVGPERSl1N.q_DH3674IHJf",
+      "sha256_base64": "s3/vJI+tyarkhHbivPblwHyLqC3UcaLX7St9spSW9iQ=",
+      "bytes": 10934236
+    }
+  },
+  "preserved_cdk_metadata": {
+    "Type": "AWS::CDK::Metadata",
+    "Properties": {
+      "Analytics": "v2:deflate64:H4sIAAAAAAAA/5VTTW/bMAz9LctZ1YZkxYDd3GRdB/QjcIruMAwBLTOuUlkyRLppIPi/D5KT2Bm6w056fBQpfjxN5fTLpfz0AXZ0ocqXC6MLGVYM6kXMN3YJHmpk9AJ2tA7KuLbceGdZhuvWKtbOxmsnnCM1zhLeIJToaemMVvt4433HQhN7XbQpdjV78LrSNlMKiebOsncmxv6DPguex8quY2U/sRh7OqHQs95oBYw1WKjQyzAfuJhqbC4sPYHRJTCWI74TNJPhqlUvyDGkR7/CpNZv2k6+TsYDjMOimUwukv3VrGW3QIOMD8UWFdOk+y161zCmsf0fufuAFccW0Y5TXwGl0tehxMa4fXQfghYnQgARMsksHp0wUBclyDDf2FvYo39CT2lB2lYG2Q3rflcDUTboa02Uxu9dy3g5kyHLUTlf9mqIaIUsMgA48HdvB/D4xj3qhIZahtyZtKV0DrPq0emBdQPM6C3JG+aGciy1R8WCUHlkOq1+leyYoEedIKqj5L221aD3sfg7YVxFMty66rt3bROdR3wc19q6Erck79NxGga+xn3IkLeHHloT92FJhkfXaBW5HqzagpTXzXGGZ3a6MrQ+MjuRPuUOWD3LkBnwdbyRQCeg0RUw7mAvQ47EWaMPv/EIM6Vca1mM1BD/1mCtGKpUeg8WrgZt76FO3MiKSlsCP99B02hbJTX/ReVIrvUKIy/ukJ9dUsMBHb2HAhPuBCHJ8K0GbX6UaFlzGsAZ0Ylyb6F2ZSHDIxT9oBPoulHWltjV7z1y3KCJYl/DjpTRMtvR3Oikf5H+RWw/9XWWZ+ndqy7Rp5ZiL0P3Dy03LXciCkNu6ePr9LOcTuX0w5a0vvCtZV2jzPvzD6eaGASHBQAA"
+    },
+    "Metadata": {
+      "aws:cdk:path": "faith-home-app-stack/CDKMetadata/Default"
+    }
+  },
+  "asset_immutability_enforced": false,
+  "asset_bucket_policy_sha256": "f0b0df5447728dd2dc3c2a9cb36ebfaeb55dade439cea4a4be3b0730cb852e9d",
+  "helper_identity_mode": "final-dedicated",
+  "allowed_operations": ["verify"],
+  "accepted_website_receipts": {
+    "d0221c5d142a4e34735f4cbebcbee4c13b284e4b13c2edb4847b38332d2ed7da.zip": {
+      "version_id": "SKknHq7NFdVGPERSl1N.q_DH3674IHJf",
+      "sha256_base64": "s3/vJI+tyarkhHbivPblwHyLqC3UcaLX7St9spSW9iQ=",
+      "bytes": 10934236
+    }
+  }
+}

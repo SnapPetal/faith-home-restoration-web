@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "physical_id": "aws.cdk.s3deployment.d9102816-95ef-4828-a97a-dcd6d8d1c038",
+  "helper_logical_id": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536",
+  "helper_resource": {
+    "Type": "AWS::Lambda::Function",
+    "Properties": {
+      "Architectures": ["arm64"],
+      "Code": {
+        "S3Bucket": "faith-home-cdk-assets-664759038511-us-east-1",
+        "S3Key": "35328da138f26fbd9160297abc9a2522d93dbf75878cd5114a9c050419fc1ce0.zip",
+        "S3ObjectVersion": "IUXeyyQgF9nr59i6Elht3tig.okv8mxW"
+      },
+      "Environment": {
+        "Variables": {
+          "AWS_CA_BUNDLE": "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem"
+        }
+      },
+      "Handler": "index.handler",
+      "Layers": [
+        {
+          "Ref": "WebsiteDeployAwsCliLayer5BC16F29"
+        }
+      ],
+      "MemorySize": 1024,
+      "Role": {
+        "Fn::GetAtt": [
+          "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265",
+          "Arn"
+        ]
+      },
+      "Runtime": "python3.13",
+      "Timeout": 900
+    },
+    "DependsOn": [
+      "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF",
+      "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265"
+    ],
+    "Metadata": {
+      "aws:cdk:path": "faith-home-app-stack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Resource",
+      "aws:asset:path": "asset.35328da138f26fbd9160297abc9a2522d93dbf75878cd5114a9c050419fc1ce0",
+      "aws:asset:is-bundled": false,
+      "aws:asset:property": "Code"
+    }
+  },
+  "non_source_context": {
+    "Properties": {
+      "ServiceToken": "arn:aws:lambda:us-east-1:664759038511:function:faith-home-app-stack-CustomCDKBucketDeployment8693-YnwLH9lcfehb",
+      "WaitForDistributionInvalidation": "true",
+      "Prune": "true",
+      "OutputObjectKeys": "true",
+      "DestinationBucketName": "faith-home-app-stack-websitebucket75c24d94-73oeiav894h1",
+      "DistributionId": "E1KY3Q4NBDVZRE"
+    },
+    "Metadata": {
+      "aws:cdk:path": "faith-home-app-stack/WebsiteFaithHome/WebsiteDeploy/CustomResource/Default"
+    },
+    "UpdateReplacePolicy": "Delete",
+    "DeletionPolicy": "Delete"
+  },
+  "handler_proof": {
+    "helper_archive_sha256": "46c058951c6f3f06abae49dd47f5fb1438c1f0945feeff6aef83f52f15d8d6ed",
+    "exact_handler_mock_cases": [
+      {
+        "case": "forward",
+        "response_status": "SUCCESS",
+        "physical_id_preserved": true,
+        "destination_rm_calls": 0,
+        "deploy_calls": 1,
+        "invalidation_calls": 1
+      },
+      {
+        "case": "rollback",
+        "response_status": "SUCCESS",
+        "physical_id_preserved": true,
+        "destination_rm_calls": 0,
+        "deploy_calls": 1,
+        "invalidation_calls": 1
+      },
+      {
+        "case": "failure",
+        "response_status": "FAILED",
+        "physical_id_preserved": true,
+        "destination_rm_calls": 0,
+        "deploy_calls": 1,
+        "invalidation_calls": 0
+      }
+    ],
+    "restore36_local_bodies_verified": true,
+    "restore_plan_sha256": "694dc1edb29da6a3ac59f057a656e01ef186a635eadfc462851563b7ba46cecc",
+    "cloud_actions": 0,
+    "limitation": "Sync pruning/rewrites and CDN invalidation remain intended side effects. Not a blanket Conditional replacement allowance."
+  }
+}

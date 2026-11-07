@@ -1,0 +1,157 @@
+{
+  "Type": "AWS::IAM::ManagedPolicy",
+  "Properties": {
+    "ManagedPolicyName": "FaithHomeAplosRuntimeBoundary20261107",
+    "Path": "/",
+    "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": [
+            "kms:Decrypt",
+            "logs:CreateLogGroup",
+            "logs:CreateLogStream",
+            "logs:PutLogEvents",
+            "secretsmanager:DescribeSecret",
+            "secretsmanager:GetSecretValue",
+            "ssm:GetParameter",
+            "ssm:GetParameterHistory",
+            "ssm:GetParameters",
+            "ssm:PutParameter"
+          ],
+          "Resource": "*"
+        },
+        {
+          "Effect": "Deny",
+          "NotAction": [
+            "kms:Decrypt",
+            "logs:CreateLogGroup",
+            "logs:CreateLogStream",
+            "logs:PutLogEvents",
+            "secretsmanager:DescribeSecret",
+            "secretsmanager:GetSecretValue",
+            "ssm:GetParameter",
+            "ssm:GetParameterHistory",
+            "ssm:GetParameters",
+            "ssm:PutParameter"
+          ],
+          "Resource": "*"
+        },
+        {
+          "Effect": "Deny",
+          "Action": "*",
+          "Resource": "*",
+          "Condition": {
+            "StringNotEquals": {
+              "aws:RequestedRegion": "us-east-1"
+            }
+          }
+        },
+        {
+          "Effect": "Deny",
+          "Action": ["logs:CreateLogGroup"],
+          "NotResource": [
+            "arn:aws:logs:us-east-1:664759038511:log-group:faith-home-app-stack-AplosToKlaviyoLogGroupF6E11730-ciHFgKxaNO4b"
+          ]
+        },
+        {
+          "Effect": "Deny",
+          "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+          "NotResource": [
+            "arn:aws:logs:us-east-1:664759038511:log-group:faith-home-app-stack-AplosToKlaviyoLogGroupF6E11730-ciHFgKxaNO4b:log-stream:*"
+          ]
+        },
+        {
+          "Effect": "Deny",
+          "Action": [
+            "secretsmanager:DescribeSecret",
+            "secretsmanager:GetSecretValue"
+          ],
+          "NotResource": [
+            "arn:aws:secretsmanager:us-east-1:664759038511:secret:AplosPrivateKey-m79Pv9",
+            "arn:aws:secretsmanager:us-east-1:664759038511:secret:KlaviyoApiKey-lZMHYz"
+          ]
+        },
+        {
+          "Effect": "Deny",
+          "Action": [
+            "ssm:GetParameter",
+            "ssm:GetParameterHistory",
+            "ssm:GetParameters",
+            "ssm:PutParameter"
+          ],
+          "NotResource": [
+            "arn:aws:ssm:us-east-1:664759038511:parameter/faith-home/aplos-klaviyo/sync-state"
+          ]
+        },
+        {
+          "Effect": "Deny",
+          "Action": "kms:Decrypt",
+          "NotResource": [
+            "arn:aws:kms:us-east-1:664759038511:key/307e80a7-af2c-4f54-afaf-2f4699cccc58",
+            "arn:aws:kms:us-east-1:664759038511:key/cac5a756-a7d8-4236-8c1c-a89329779bbf"
+          ]
+        },
+        {
+          "Effect": "Deny",
+          "Action": "kms:Decrypt",
+          "Resource": "*",
+          "Condition": {
+            "StringNotEquals": {
+              "kms:CallerAccount": "664759038511"
+            }
+          }
+        },
+        {
+          "Effect": "Deny",
+          "Action": "kms:Decrypt",
+          "Resource": "*",
+          "Condition": {
+            "ArnNotEquals": {
+              "aws:PrincipalArn": "arn:aws:iam::664759038511:role/faith-home-app-stack-AplosToKlaviyoFunctionServiceR-mJPn4TLKFPZQ"
+            }
+          }
+        },
+        {
+          "Effect": "Deny",
+          "Action": "kms:Decrypt",
+          "Resource": "arn:aws:kms:us-east-1:664759038511:key/cac5a756-a7d8-4236-8c1c-a89329779bbf",
+          "Condition": {
+            "StringNotEquals": {
+              "kms:EncryptionContext:aws:lambda:FunctionArn": "arn:aws:lambda:us-east-1:664759038511:function:faith-home-app-stack-AplosToKlaviyoFunction86B1F94-2x8neNVkK4iQ"
+            }
+          }
+        },
+        {
+          "Effect": "Deny",
+          "Action": "kms:Decrypt",
+          "Resource": "arn:aws:kms:us-east-1:664759038511:key/307e80a7-af2c-4f54-afaf-2f4699cccc58",
+          "Condition": {
+            "StringNotEquals": {
+              "kms:ViaService": "secretsmanager.us-east-1.amazonaws.com"
+            }
+          }
+        },
+        {
+          "Effect": "Deny",
+          "Action": "kms:Decrypt",
+          "Resource": "arn:aws:kms:us-east-1:664759038511:key/307e80a7-af2c-4f54-afaf-2f4699cccc58",
+          "Condition": {
+            "StringNotEquals": {
+              "kms:EncryptionContext:SecretARN": [
+                "arn:aws:secretsmanager:us-east-1:664759038511:secret:AplosPrivateKey-m79Pv9",
+                "arn:aws:secretsmanager:us-east-1:664759038511:secret:KlaviyoApiKey-lZMHYz"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "UpdateReplacePolicy": "Retain",
+  "DeletionPolicy": "Retain",
+  "Metadata": {
+    "aws:cdk:path": "faith-home-app-stack/AplosRuntimeBoundary20261107"
+  }
+}
