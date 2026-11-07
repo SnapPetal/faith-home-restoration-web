@@ -75,7 +75,7 @@
   "asset_immutability_enforced": true,
   "asset_bucket_policy_sha256": "f0b0df5447728dd2dc3c2a9cb36ebfaeb55dade439cea4a4be3b0730cb852e9d",
   "helper_identity_mode": "final-dedicated",
-  "allowed_operations": ["verify"],
+  "allowed_operations": ["verify", "prepare", "execute"],
   "accepted_website_receipts": {
     "d0221c5d142a4e34735f4cbebcbee4c13b284e4b13c2edb4847b38332d2ed7da.zip": {
       "version_id": "SKknHq7NFdVGPERSl1N.q_DH3674IHJf",
