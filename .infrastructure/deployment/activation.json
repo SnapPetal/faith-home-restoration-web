@@ -1,5 +1,5 @@
 {
-  "enabled": false,
+  "enabled": true,
   "runtime_boundaries": {
     "AplosToKlaviyoFunctionServiceRole48E48D0D": {
       "Ref": "AplosRuntimeBoundary20261107"
@@ -21,11 +21,11 @@
     }
   },
   "required_public_recaptcha_key": "6LeqlhIuAAAAAGW-X3NsAjzjmfIGG9V9b4QuNJ9c",
-  "steady_state_baseline_sha256": null,
-  "migration_complete": false,
-  "rollback_verified": false,
-  "entry_role_replaced": false,
-  "executor_rebound": false,
+  "steady_state_baseline_sha256": "04e3d0fd73e3c46c8eaca4a11ea81691bd3947b120a9c76c84af95fb71a72776",
+  "migration_complete": true,
+  "rollback_verified": true,
+  "entry_role_replaced": true,
+  "executor_rebound": true,
   "reused_assets": {
     "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6.zip": {
       "version_id": "hTyUeTWPALLfUASwjdTB_JfuyQvRHDIL",
@@ -72,7 +72,7 @@
       "aws:cdk:path": "faith-home-app-stack/CDKMetadata/Default"
     }
   },
-  "asset_immutability_enforced": false,
+  "asset_immutability_enforced": true,
   "asset_bucket_policy_sha256": "f0b0df5447728dd2dc3c2a9cb36ebfaeb55dade439cea4a4be3b0730cb852e9d",
   "helper_identity_mode": "final-dedicated",
   "allowed_operations": ["verify"],
