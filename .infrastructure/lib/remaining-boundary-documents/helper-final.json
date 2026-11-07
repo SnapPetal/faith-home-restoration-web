@@ -1,0 +1,158 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:CreateInvalidation",
+        "cloudfront:GetInvalidation",
+        "kms:Decrypt",
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "s3:AbortMultipartUpload",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion",
+        "s3:GetBucketLocation",
+        "s3:GetObject",
+        "s3:ListBucket",
+        "s3:ListBucketVersions",
+        "s3:ListMultipartUploadParts",
+        "s3:PutObject"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Deny",
+      "NotAction": [
+        "cloudfront:CreateInvalidation",
+        "cloudfront:GetInvalidation",
+        "kms:Decrypt",
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "s3:AbortMultipartUpload",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion",
+        "s3:GetBucketLocation",
+        "s3:GetObject",
+        "s3:ListBucket",
+        "s3:ListBucketVersions",
+        "s3:ListMultipartUploadParts",
+        "s3:PutObject"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:RequestedRegion": "us-east-1"
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "logs:CreateLogGroup"
+      ],
+      "NotResource": [
+        "arn:aws:logs:us-east-1:664759038511:log-group:/aws/lambda/faith-home-app-stack-CustomCDKBucketDeployment8693-YnwLH9lcfehb"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "NotResource": [
+        "arn:aws:logs:us-east-1:664759038511:log-group:/aws/lambda/faith-home-app-stack-CustomCDKBucketDeployment8693-YnwLH9lcfehb:log-stream:*"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "s3:GetBucketLocation",
+        "s3:ListBucket",
+        "s3:ListBucketVersions"
+      ],
+      "NotResource": [
+        "arn:aws:s3:::faith-home-app-stack-websitebucket75c24d94-73oeiav894h1",
+        "arn:aws:s3:::faith-home-cdk-assets-664759038511-us-east-1"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "NotResource": [
+        "arn:aws:s3:::faith-home-app-stack-websitebucket75c24d94-73oeiav894h1/*",
+        "arn:aws:s3:::faith-home-cdk-assets-664759038511-us-east-1/*.zip"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "s3:AbortMultipartUpload",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion",
+        "s3:ListMultipartUploadParts",
+        "s3:PutObject"
+      ],
+      "NotResource": [
+        "arn:aws:s3:::faith-home-app-stack-websitebucket75c24d94-73oeiav894h1/*"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "cloudfront:CreateInvalidation",
+        "cloudfront:GetInvalidation"
+      ],
+      "NotResource": [
+        "arn:aws:cloudfront::664759038511:distribution/E1KY3Q4NBDVZRE"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": {
+        "ArnNotEquals": {
+          "aws:PrincipalArn": "arn:aws:iam::664759038511:role/faith-home-app-stack-CustomCDKBucketDeployment8693B-EmOfcUIPNn4O"
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "NotResource": [
+        "arn:aws:kms:us-east-1:664759038511:key/cac5a756-a7d8-4236-8c1c-a89329779bbf"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "kms:CallerAccount": "664759038511"
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "Resource": "arn:aws:kms:us-east-1:664759038511:key/cac5a756-a7d8-4236-8c1c-a89329779bbf",
+      "Condition": {
+        "StringNotEquals": {
+          "kms:EncryptionContext:aws:lambda:FunctionArn": "arn:aws:lambda:us-east-1:664759038511:function:faith-home-app-stack-CustomCDKBucketDeployment8693-YnwLH9lcfehb"
+        }
+      }
+    }
+  ]
+}

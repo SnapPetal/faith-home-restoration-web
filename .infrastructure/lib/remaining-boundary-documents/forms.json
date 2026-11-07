@@ -1,0 +1,193 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:BatchWriteItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "kms:Decrypt",
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "secretsmanager:DescribeSecret",
+        "secretsmanager:GetSecretValue",
+        "ses:SendEmail"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Deny",
+      "NotAction": [
+        "dynamodb:BatchWriteItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "kms:Decrypt",
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "secretsmanager:DescribeSecret",
+        "secretsmanager:GetSecretValue",
+        "ses:SendEmail"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:RequestedRegion": "us-east-1"
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "logs:CreateLogGroup"
+      ],
+      "NotResource": [
+        "arn:aws:logs:us-east-1:664759038511:log-group:faith-home-app-stack-FormSubmitLogGroupE8E4CA43-S6LtfkYRY9lF"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "NotResource": [
+        "arn:aws:logs:us-east-1:664759038511:log-group:faith-home-app-stack-FormSubmitLogGroupE8E4CA43-S6LtfkYRY9lF:log-stream:*"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "secretsmanager:DescribeSecret",
+        "secretsmanager:GetSecretValue"
+      ],
+      "NotResource": [
+        "arn:aws:secretsmanager:us-east-1:664759038511:secret:faith-home/recaptcha-XBC6nY"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "dynamodb:BatchWriteItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem"
+      ],
+      "NotResource": [
+        "arn:aws:dynamodb:us-east-1:664759038511:table/faith-home-form-submissions"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "ses:SendEmail"
+      ],
+      "NotResource": [
+        "arn:aws:ses:us-east-1:664759038511:identity/faithhomerestoration.org"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "NotResource": [
+        "arn:aws:kms:us-east-1:664759038511:key/307e80a7-af2c-4f54-afaf-2f4699cccc58",
+        "arn:aws:kms:us-east-1:664759038511:key/62ddb46d-4460-4741-828a-ca7c6dfbcc24",
+        "arn:aws:kms:us-east-1:664759038511:key/cac5a756-a7d8-4236-8c1c-a89329779bbf"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "kms:CallerAccount": "664759038511"
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "Resource": "*",
+      "Condition": {
+        "ArnNotEquals": {
+          "aws:PrincipalArn": "arn:aws:iam::664759038511:role/faith-home-app-stack-FormSubmitFunctionServiceRoleC-xmdQr6r34lVx"
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "Resource": "arn:aws:kms:us-east-1:664759038511:key/cac5a756-a7d8-4236-8c1c-a89329779bbf",
+      "Condition": {
+        "StringNotEquals": {
+          "kms:EncryptionContext:aws:lambda:FunctionArn": "arn:aws:lambda:us-east-1:664759038511:function:faith-home-app-stack-FormSubmitFunctionF95FB5A4-8d0BHzClO6xt"
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "Resource": "arn:aws:kms:us-east-1:664759038511:key/307e80a7-af2c-4f54-afaf-2f4699cccc58",
+      "Condition": {
+        "StringNotEquals": {
+          "kms:ViaService": "secretsmanager.us-east-1.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "Resource": "arn:aws:kms:us-east-1:664759038511:key/307e80a7-af2c-4f54-afaf-2f4699cccc58",
+      "Condition": {
+        "StringNotEquals": {
+          "kms:EncryptionContext:SecretARN": [
+            "arn:aws:secretsmanager:us-east-1:664759038511:secret:faith-home/recaptcha-XBC6nY"
+          ]
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "Resource": "arn:aws:kms:us-east-1:664759038511:key/62ddb46d-4460-4741-828a-ca7c6dfbcc24",
+      "Condition": {
+        "StringNotEquals": {
+          "kms:ViaService": "dynamodb.us-east-1.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "Resource": "arn:aws:kms:us-east-1:664759038511:key/62ddb46d-4460-4741-828a-ca7c6dfbcc24",
+      "Condition": {
+        "StringNotEquals": {
+          "kms:EncryptionContext:aws:dynamodb:tableName": "faith-home-form-submissions"
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "Resource": "arn:aws:kms:us-east-1:664759038511:key/62ddb46d-4460-4741-828a-ca7c6dfbcc24",
+      "Condition": {
+        "StringNotEquals": {
+          "kms:EncryptionContext:aws:dynamodb:subscriberId": "664759038511"
+        }
+      }
+    }
+  ]
+}

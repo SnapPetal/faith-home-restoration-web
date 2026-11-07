@@ -13,7 +13,7 @@
     "compile": "tsc",
     "lint": "prettier . --check",
     "fix": "prettier . --write",
-    "deploy": "pnpm run build && pnpm cdk deploy --require-approval never",
+    "deploy": "node -e \"throw new Error('Direct CDK deployment is disabled. Use the dedicated prepare/execute workflow.')\"",
     "synth": "cdk synth",
     "diff": "cdk diff",
     "lambda:aplos:local": "node -r ts-node/register/transpile-only scripts/run-aplos-to-klaviyo-local.ts"

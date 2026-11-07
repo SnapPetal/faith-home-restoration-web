@@ -1,0 +1,102 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "acm:DescribeCertificate",
+        "kms:Decrypt",
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Deny",
+      "NotAction": [
+        "acm:DescribeCertificate",
+        "kms:Decrypt",
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:RequestedRegion": "us-east-1"
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "logs:CreateLogGroup"
+      ],
+      "NotResource": [
+        "arn:aws:logs:us-east-1:664759038511:log-group:/aws/lambda/faith-home-app-stack-RedirectRedirectCertificateCe-0jj0NqWDirzT"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "NotResource": [
+        "arn:aws:logs:us-east-1:664759038511:log-group:/aws/lambda/faith-home-app-stack-RedirectRedirectCertificateCe-0jj0NqWDirzT:log-stream:*"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "acm:DescribeCertificate"
+      ],
+      "NotResource": [
+        "arn:aws:acm:us-east-1:664759038511:certificate/f47c827b-5977-405f-adf1-4f41a60d3d04"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "NotResource": [
+        "arn:aws:kms:us-east-1:664759038511:key/cac5a756-a7d8-4236-8c1c-a89329779bbf"
+      ]
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "kms:CallerAccount": "664759038511"
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "Resource": "*",
+      "Condition": {
+        "ArnNotEquals": {
+          "aws:PrincipalArn": "arn:aws:iam::664759038511:role/faith-home-app-stack-RedirectRedirectCertificateCer-m2loMWCtNkUY"
+        }
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": "kms:Decrypt",
+      "Resource": "arn:aws:kms:us-east-1:664759038511:key/cac5a756-a7d8-4236-8c1c-a89329779bbf",
+      "Condition": {
+        "StringNotEquals": {
+          "kms:EncryptionContext:aws:lambda:FunctionArn": "arn:aws:lambda:us-east-1:664759038511:function:faith-home-app-stack-RedirectRedirectCertificateCe-0jj0NqWDirzT"
+        }
+      }
+    }
+  ]
+}

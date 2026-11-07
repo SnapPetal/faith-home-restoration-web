@@ -1,23 +1,25 @@
 #!/usr/bin/env node
 import * as cdk from "aws-cdk-lib";
 import { FaithHomeStack } from "../lib/faith-home-stack";
-import { GithubOidcStack } from "../lib/github-oidc-stack";
+import { prepareCombinedIsolation } from "../lib/prepare-combined-isolation";
+import { FaithIsolation } from "../lib/faith-isolation";
 
 const env = { account: "664759038511", region: "us-east-1" };
-
-import { prepareAplosRuntimeBoundary } from "../lib/prepare-aplos-runtime-boundary";
-
 const app = new cdk.App();
-const website = new FaithHomeStack(app, "faith-home-app-stack", { env });
-prepareAplosRuntimeBoundary(website);
-
-new GithubOidcStack(app, "faith-home-github-oidc-stack", {
+const stack = new FaithHomeStack(app, "faith-home-app-stack", {
   env,
-  terminationProtection: true,
-  repository: "SnapPetal/faith-home-restoration-web",
-  repositoryIds: { ownerId: "6395602", repoId: "511735399" },
-  environment: "production",
-  roleName: "GitHubActionsFaithHomeWebProdDeploy",
-  providerArn:
-    "arn:aws:iam::664759038511:oidc-provider/token.actions.githubusercontent.com",
+  synthesizer: new cdk.DefaultStackSynthesizer({
+    qualifier: "faithh001",
+    fileAssetsBucketName: "faith-home-cdk-assets-664759038511-us-east-1",
+    deployRoleArn: "arn:aws:iam::664759038511:role/FaithHomeCdkDeploy",
+    cloudFormationExecutionRole:
+      "arn:aws:iam::664759038511:role/FaithHomeCfnExecution",
+    fileAssetPublishingRoleArn:
+      "arn:aws:iam::664759038511:role/FaithHomeCdkFilePublisher",
+    useLookupRoleForStackOperations: false,
+    generateBootstrapVersionRule: false,
+  }),
 });
+prepareCombinedIsolation(stack);
+cdk.Aspects.of(stack).add(new FaithIsolation());
+// The OIDC administration stack is deliberately absent from the routine app.
