@@ -1,5 +1,7 @@
 name: Faith dedicated deployment
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       operation:
@@ -25,16 +27,20 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Verify activation before credentials
         run: python3 scripts/deployment/faith_deploy.py check-activation
       - uses: jdx/mise-action@v5
-        if: inputs.operation == 'prepare'
+        if: github.event_name == 'push' || inputs.operation == 'prepare'
       - name: Build, test and synthesize Faith app only
-        if: inputs.operation == 'prepare'
+        if: github.event_name == 'push' || inputs.operation == 'prepare'
         run: |
           set -euo pipefail
           pnpm install --frozen-lockfile
           pnpm lint
+          python3 -m unittest discover -s scripts/deployment -p 'test_*.py'
+          python3 -O -m unittest discover -s scripts/deployment -p 'test_*.py'
           pnpm test:site
           pnpm build
           pnpm --dir .infrastructure test
@@ -49,7 +55,7 @@ jobs:
           aws-region: us-east-1
           unset-current-credentials: true
       - name: Assume dedicated publisher
-        if: inputs.operation == 'prepare'
+        if: github.event_name == 'push' || inputs.operation == 'prepare'
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::664759038511:role/FaithHomeCdkFilePublisher
@@ -58,10 +64,10 @@ jobs:
           role-skip-session-tagging: true
           aws-region: us-east-1
       - name: Publish dedicated assets
-        if: inputs.operation == 'prepare'
+        if: github.event_name == 'push' || inputs.operation == 'prepare'
         run: python3 scripts/deployment/faith_deploy.py publish
       - name: Reauthenticate entry independently of publisher
-        if: inputs.operation == 'prepare'
+        if: github.event_name == 'push' || inputs.operation == 'prepare'
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::664759038511:role/GitHubActionsFaithHomeWebProdDeploy
@@ -79,13 +85,14 @@ jobs:
       - name: Verify initial chain without writes
         if: inputs.operation == 'verify'
         run: python3 scripts/deployment/faith_deploy.py verify
-      - name: Prepare without executing
-        if: inputs.operation == 'prepare'
+      - name: Prepare guarded change set
+        id: prepare
+        if: github.event_name == 'push' || inputs.operation == 'prepare'
         env:
           CHANGE_SET: faith-isolated-update-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
         run: python3 scripts/deployment/faith_deploy.py prepare --name "$CHANGE_SET"
       - name: Reauthenticate entry to retain private review
-        if: inputs.operation == 'prepare'
+        if: steps.prepare.outputs.changes == 'true'
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::664759038511:role/GitHubActionsFaithHomeWebProdDeploy
@@ -93,7 +100,7 @@ jobs:
           unset-current-credentials: true
           aws-region: us-east-1
       - name: Assume publisher for immutable review record
-        if: inputs.operation == 'prepare'
+        if: steps.prepare.outputs.changes == 'true'
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::664759038511:role/FaithHomeCdkFilePublisher
@@ -102,8 +109,31 @@ jobs:
           role-skip-session-tagging: true
           aws-region: us-east-1
       - name: Retain full review in dedicated private bucket
-        if: inputs.operation == 'prepare'
+        if: steps.prepare.outputs.changes == 'true'
         run: python3 scripts/deployment/faith_deploy.py store-review
+      - name: Reauthenticate entry before automatic execution
+        if: github.event_name == 'push' && steps.prepare.outputs.changes == 'true'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::664759038511:role/GitHubActionsFaithHomeWebProdDeploy
+          role-session-name: faith-entry-execute
+          unset-current-credentials: true
+          aws-region: us-east-1
+      - name: Reassume dedicated deploy role
+        if: github.event_name == 'push' && steps.prepare.outputs.changes == 'true'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::664759038511:role/FaithHomeCdkDeploy
+          role-session-name: faith-auto-execute
+          role-chaining: true
+          role-skip-session-tagging: true
+          aws-region: us-east-1
+      - name: Execute exact automatically validated change set
+        if: github.event_name == 'push' && steps.prepare.outputs.changes == 'true'
+        env:
+          CHANGE_SET: ${{ steps.prepare.outputs.change_set }}
+          REVIEW_SHA256: ${{ steps.prepare.outputs.review_sha256 }}
+        run: python3 scripts/deployment/faith_deploy.py execute --name "$CHANGE_SET" --review-sha256 "$REVIEW_SHA256"
       - name: Execute separately reviewed change set
         if: inputs.operation == 'execute'
         env:
