@@ -1,0 +1,337 @@
+"""Offline regression tests. No credentials, network, or third-party packages needed."""
+import copy
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+spec = importlib.util.spec_from_file_location('faith_deploy_under_test', Path(__file__).with_name('faith_deploy.py'))
+d = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(d)
+
+
+class AutomaticDeploymentTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path = Path(self.temp.name)
+        config_path = self.path / 'activation.json'
+        config_path.write_text('{}')
+        self.name = 'faith-isolated-update-123-1-' + 'a' * 40
+        self.change_id = 'arn:aws:cloudformation:us-east-1:' + d.ACCOUNT + ':changeSet/' + self.name + '/abc-123'
+        self.key = 'b' * 64 + '.zip'
+        self.receipts = {self.key: {'version_id': 'version-one', 'sha256_base64': 'checksum', 'bytes': 12}}
+        self.template = {'Resources': {
+            'Function': {'Type': 'AWS::Lambda::Function', 'Properties': {'Code': {'S3Bucket': d.BUCKET, 'S3Key': self.key, 'S3ObjectVersion': 'version-one'}, 'Handler': 'index.handler'}, 'Metadata': {'frozen': True}},
+            d.SITE: {'Type': 'Custom::CDKBucketDeployment', 'Properties': {'SourceBucketNames': [d.BUCKET], 'SourceObjectKeys': [self.key], 'Prune': True}},
+            'Role': {'Type': 'AWS::IAM::Role', 'Properties': {'Path': '/'}}}, 'Outputs': {'Existing': {'Value': 'fixed'}}}
+        self.config = {'steady_state_baseline_sha256': '0' * 64, 'accepted_website_receipts': {'root.zip': {}}, 'asset_bucket_policy_sha256': d.sha(d.canonical({}))}
+        self.context = {'schema': 1, 'source': 'a' * 40, 'config': d.sha(config_path.read_bytes()), 'template': d.sha(d.canonical(self.template)), 'executor': d.EXECUTOR, 'assets': d.sha(d.canonical(self.receipts)), 'website': self.receipts, 'baseline': '0' * 64}
+        self.result = {'StackId': d.STACK, 'ChangeSetId': self.change_id, 'Status': 'CREATE_COMPLETE', 'ExecutionStatus': 'EXECUTE_COMPLETE', 'RoleARN': d.EXECUTOR, 'Description': d.canonical(self.context).decode(), 'Changes': [], 'Capabilities': ['CAPABILITY_NAMED_IAM'], 'Parameters': [], 'CreationTime': '2026-11-10T00:00:00Z'}
+        self.review = {'change_set': d.stable_changeset(self.result), 'template': copy.deepcopy(self.template), 'context': copy.deepcopy(self.context), 'asset_receipts': copy.deepcopy(self.receipts)}
+        self.stack = {'StackId': d.STACK, 'StackStatus': 'UPDATE_COMPLETE', 'RoleARN': d.EXECUTOR, 'ChangeSetId': self.change_id}
+        self.seal()
+        self.aws = self.start(patch.object(d, 'aws', side_effect=self.aws_read))
+        self.download = self.start(patch.object(d, 'download', side_effect=self.read_object))
+        self.start(patch.object(d, 'CONFIG', config_path))
+        self.start(patch.object(d, 'config', return_value=self.config))
+        self.validate = self.start(patch.object(d, 'validate_template'))
+        self.recheck = self.start(patch.object(d, 'website_recheck'))
+        self.git = self.start(patch.object(d.subprocess, 'run', return_value=Mock(returncode=0)))
+        self.start(patch.dict(os.environ, {'GITHUB_SHA': 'c' * 40}))
+
+    def start(self, patcher):
+        result = patcher.start()
+        self.addCleanup(patcher.stop)
+        return result
+
+    def seal(self):
+        digest = d.sha(d.canonical(self.review))
+        self.index = {'name': self.name, 'review_sha256': digest}
+        self.saved = {'name': self.name, 'review_sha256': digest, 'review': self.review}
+
+    def read_object(self, key, version=None):
+        if key == 'reviews/' + self.name + '/index.json':
+            return d.canonical(self.index), {}
+        if key == d.review_key(self.name, self.saved['review_sha256']):
+            return d.canonical(self.saved), {}
+        raise AssertionError('Unexpected object read: ' + key)
+
+    def aws_read(self, service, operation, **kwargs):
+        if (service, operation) == ('cloudformation', 'describe-change-set'):
+            return copy.deepcopy(self.result)
+        if (service, operation) == ('cloudformation', 'describe-stacks'):
+            return {'Stacks': [copy.deepcopy(self.stack)]}
+        if (service, operation) == ('cloudformation', 'get-template'):
+            return {'TemplateBody': copy.deepcopy(self.template)}
+        if (service, operation) == ('s3api', 'get-bucket-policy'):
+            return {'Policy': '{}'}
+        if (service, operation) == ('s3api', 'get-bucket-lifecycle-configuration'):
+            return {}
+        raise AssertionError('Unexpected AWS operation (writes forbidden): ' + service + ' ' + operation)
+
+    def accepted(self):
+        return d.reviewed_baseline(self.stack, self.template)
+
+    def test_pinned_root_needs_no_review_reads(self):
+        self.config['steady_state_baseline_sha256'] = d.sha(d.canonical(self.template))
+        self.assertEqual(self.accepted()['website'], self.config['accepted_website_receipts'])
+        self.aws.assert_not_called()
+        self.download.assert_not_called()
+
+    def test_executed_history_is_accepted_with_advanced_receipts(self):
+        self.assertEqual(self.accepted(), {'sha256': self.context['template'], 'website': self.receipts})
+        self.git.assert_called_once_with(['git', 'merge-base', '--is-ancestor', 'a' * 40, 'c' * 40], cwd=d.ROOT)
+        self.recheck.assert_called_once()
+
+    def test_baseline_is_read_only(self):
+        result = d.baseline()
+        self.assertEqual(result['_accepted_template'], self.template)
+        self.assertEqual(result['_accepted_baseline']['website'], self.receipts)
+        self.assertTrue(all(call.args[1] in {'get-bucket-policy', 'get-bucket-lifecycle-configuration', 'describe-stacks', 'get-template', 'describe-change-set'} for call in self.aws.call_args_list))
+
+    def test_incomplete_rollback_and_unexecuted_rejected(self):
+        for field, values in [('StackStatus', ['UPDATE_IN_PROGRESS', 'UPDATE_ROLLBACK_COMPLETE'])]:
+            for value in values:
+                with self.subTest(value=value):
+                    self.stack[field] = value
+                    with self.assertRaises(ValueError): self.accepted()
+        self.stack['StackStatus'] = 'UPDATE_COMPLETE'
+        for value in ['AVAILABLE', 'EXECUTE_IN_PROGRESS', 'UNAVAILABLE']:
+            with self.subTest(value=value):
+                self.result['ExecutionStatus'] = value
+                with self.assertRaises(ValueError): self.accepted()
+
+    def test_wrong_stack_or_changeset_identity_rejected(self):
+        for field in ['StackId', 'ChangeSetId']:
+            with self.subTest(field=field):
+                old = self.result[field]
+                self.result[field] = 'wrong'
+                with self.assertRaises(ValueError): self.accepted()
+                self.result[field] = old
+
+    def test_unrecognized_live_changeset_rejected(self):
+        for value in ['', self.change_id.replace('faith-isolated-update-', 'other-'), self.change_id.replace(d.ACCOUNT, '123456789012')]:
+            with self.subTest(value=value):
+                self.stack['ChangeSetId'] = value
+                with self.assertRaises(ValueError): self.accepted()
+
+    def test_wrong_executor_rejected(self):
+        for target in [self.stack, self.result]:
+            old = target['RoleARN']
+            target['RoleARN'] = 'wrong'
+            with self.assertRaises(ValueError): self.accepted()
+            target['RoleARN'] = old
+
+    def test_template_drift_rejected(self):
+        self.template['Outputs']['Existing']['Value'] = 'drift'
+        with self.assertRaises(ValueError): self.accepted()
+
+    def test_config_drift_rejected(self):
+        d.CONFIG.write_text('{"changed": true}')
+        with self.assertRaises(ValueError): self.accepted()
+
+    def test_nonancestor_source_rejected(self):
+        self.git.return_value.returncode = 1
+        with self.assertRaises(ValueError): self.accepted()
+
+    def test_invalid_source_rejected_even_when_review_digest_valid(self):
+        self.review['context']['source'] = 'not-a-commit'
+        self.result['Description'] = d.canonical(self.review['context']).decode()
+        self.review['change_set']['Description'] = self.result['Description']
+        self.seal()
+        with self.assertRaises(ValueError): self.accepted()
+        self.git.assert_not_called()
+
+    def test_review_tampering_rejected(self):
+        self.review['asset_receipts'][self.key]['bytes'] += 1
+        with self.assertRaises(ValueError): self.accepted()
+
+    def test_invalid_index_rejected(self):
+        for index in [{'name': 'wrong', 'review_sha256': self.saved['review_sha256']}, {**self.index, 'extra': True}, {**self.index, 'review_sha256': '../bad'}]:
+            with self.subTest(index=index):
+                self.index = index
+                with self.assertRaises(ValueError): self.accepted()
+
+    def test_missing_index_fails_closed(self):
+        self.download.side_effect = subprocess.CalledProcessError(1, ['aws'], stderr='NoSuchKey')
+        with self.assertRaises(subprocess.CalledProcessError): self.accepted()
+        self.aws.assert_not_called()
+
+    def test_changed_stable_fields_and_pagination_rejected(self):
+        for field, value in [('Parameters', [{'ParameterKey': 'x', 'ParameterValue': 'bad'}]), ('Capabilities', []), ('NextToken', 'more'), ('Description', '{}')]:
+            with self.subTest(field=field):
+                old = copy.deepcopy(self.result)
+                self.result[field] = value
+                with self.assertRaises(ValueError): self.accepted()
+                self.result = old
+
+    def test_stable_fields_exclude_only_transient_status(self):
+        result = {**self.result, 'StatusReason': 'done', 'NextToken': ''}
+        stable = d.stable_changeset(result)
+        self.assertEqual(set(result) - set(stable), {'Status', 'ExecutionStatus', 'StatusReason', 'NextToken'})
+        for key in ['Description', 'Parameters', 'Capabilities', 'CreationTime', 'RoleARN', 'ChangeSetId']:
+            self.assertEqual(stable[key], result[key])
+
+    def test_code_and_site_source_only_changes_allowed_without_mutating_inputs(self):
+        new = copy.deepcopy(self.template)
+        new['Resources']['Function']['Properties']['Code']['S3Key'] = 'd' * 64 + '.zip'
+        new['Resources'][d.SITE]['Properties']['SourceObjectKeys'] = ['d' * 64 + '.zip']
+        original = copy.deepcopy(new)
+        d.code_site_template_only(new, self.template)
+        self.assertEqual(new, original)
+        self.assertIn('Code', self.template['Resources']['Function']['Properties'])
+
+    def test_infrastructure_top_level_and_metadata_mutations_rejected(self):
+        mutations = [
+            lambda t: t['Resources']['Role']['Properties'].update(Path='/other/'),
+            lambda t: t['Resources']['Function']['Properties'].update(Handler='other.handler'),
+            lambda t: t['Resources']['Function']['Metadata'].update(frozen=False),
+            lambda t: t['Resources'][d.SITE]['Properties'].update(Prune=False),
+            lambda t: t['Resources'][d.SITE]['Properties'].update(SourceBucketNames=['other']),
+            lambda t: t['Outputs']['Existing'].update(Value='changed'),
+            lambda t: t.update(Parameters={'New': {'Type': 'String'}}),
+            lambda t: t['Resources'].pop('Role'),
+            lambda t: t['Resources'].update(New={'Type': 'AWS::S3::Bucket'}),
+        ]
+        for index, mutate in enumerate(mutations):
+            with self.subTest(mutation=index):
+                new = copy.deepcopy(self.template)
+                mutate(new)
+                with self.assertRaises(ValueError): d.code_site_template_only(new, self.template)
+
+    def test_prepare_exact_template_noop_without_creating_changeset(self):
+        publication = self.path / 'publication.json'
+        publication.write_bytes(d.canonical({'activation_sha256': d.sha(d.CONFIG.read_bytes()), 'source_commit': 'c' * 40, 'template_sha256': d.sha(d.canonical(self.template)), 'asset_receipts': self.receipts}))
+        (self.path / 'published-template.json').write_bytes(d.canonical(self.template))
+        with patch.object(d, 'source_gate', return_value='c' * 40), patch.object(d, 'workflow_output') as output:
+            d.prepare(publication, self.name)
+        output.assert_called_once_with(changes='false')
+        self.assertFalse((self.path / 'review.json').exists())
+        self.assertFalse(any(call.args[1] == 'create-change-set' for call in self.aws.call_args_list))
+
+    def test_bucket_policy_and_lifecycle_changes_rejected(self):
+        self.config['asset_bucket_policy_sha256'] = 'f' * 64
+        with self.assertRaises(ValueError): d.baseline()
+        self.config['asset_bucket_policy_sha256'] = d.sha(d.canonical({}))
+        original = self.aws_read
+        self.aws.side_effect = lambda service, operation, **kw: {'Rules': [{'Status': 'Enabled'}]} if operation == 'get-bucket-lifecycle-configuration' else original(service, operation, **kw)
+        with self.assertRaises(ValueError): d.baseline()
+
+    def test_root_then_two_releases_then_noop_without_activation_edit(self):
+        root_hash = d.sha(d.canonical(self.template))
+        self.config['steady_state_baseline_sha256'] = root_hash
+        original_config = copy.deepcopy(self.config)
+        original_config_bytes = d.CONFIG.read_bytes()
+        original_aws = self.aws_read
+        prepared = {}
+
+        def aws(service, operation, **kwargs):
+            if operation == 'create-change-set':
+                prepared['name'] = kwargs['change_set_name']
+                prepared['context'] = json.loads(kwargs['description'])
+                prepared['id'] = self.change_id.replace(self.name, prepared['name'])
+                return {'StackId': d.STACK, 'Id': prepared['id']}
+            if operation == 'describe-change-set' and kwargs['change_set_name'] == prepared.get('name'):
+                return {'Status': 'CREATE_COMPLETE'}
+            return original_aws(service, operation, **kwargs)
+
+        def reviewed_change(name):
+            result = copy.deepcopy(self.result)
+            result.update(ChangeSetId=prepared['id'], Description=d.canonical(prepared['context']).decode())
+            result['ExecutionStatus'] = 'AVAILABLE'
+            return {'change_set': d.stable_changeset(result), 'context': prepared['context'], 'template': prepared['template']}, 'unused'
+
+        self.aws.side_effect = aws
+        publication = self.path / 'publication.json'
+        previous_hash = root_hash
+        with patch.object(d, 'source_gate', return_value='c' * 40), patch.object(d, 'changeset', side_effect=reviewed_change), patch.object(d, 'workflow_output') as output:
+            for number in [1, 2]:
+                next_template = copy.deepcopy(self.template)
+                next_template['Resources']['Function']['Properties']['Code']['S3ObjectVersion'] = 'version-' + str(number + 1)
+                next_receipts = copy.deepcopy(self.receipts)
+                next_receipts[self.key]['version_id'] = 'version-' + str(number + 1)
+                prepared['template'] = next_template
+                publication.write_bytes(d.canonical({'activation_sha256': d.sha(d.CONFIG.read_bytes()), 'source_commit': 'c' * 40, 'template_sha256': d.sha(d.canonical(next_template)), 'asset_receipts': next_receipts, 'template_url': 'https://example.invalid/immutable', 'parameter_keys': []}))
+                (self.path / 'published-template.json').write_bytes(d.canonical(next_template))
+                name = 'faith-isolated-update-release-' + str(number)
+                d.prepare(publication, name)
+                self.assertEqual(prepared['context']['baseline'], previous_hash)
+                receipt = json.loads((self.path / 'review.json').read_text())
+                self.name = name
+                self.change_id = prepared['id']
+                self.stack['ChangeSetId'] = self.change_id
+                self.review = receipt['review']
+                self.template = next_template
+                self.receipts = next_receipts
+                self.result = {**copy.deepcopy(self.review['change_set']), 'Status': 'CREATE_COMPLETE', 'ExecutionStatus': 'EXECUTE_COMPLETE'}
+                self.seal()
+                previous_hash = d.sha(d.canonical(next_template))
+                prepared.pop('name')
+                self.assertEqual(self.accepted()['sha256'], previous_hash)
+            writes_before = sum(call.args[1] == 'create-change-set' for call in self.aws.call_args_list)
+            d.prepare(publication, 'faith-isolated-update-noop')
+            self.assertEqual(sum(call.args[1] == 'create-change-set' for call in self.aws.call_args_list), writes_before)
+            self.assertEqual(output.call_args.kwargs, {'changes': 'false'})
+        self.assertEqual(self.config, original_config)
+        self.assertEqual(d.CONFIG.read_bytes(), original_config_bytes)
+
+    def test_execute_rejects_conflicting_index_before_execution(self):
+        self.index['review_sha256'] = 'f' * 64
+        with patch.object(d, 'source_gate'), patch.object(d, 'baseline'), patch.object(d, 'changeset') as changeset:
+            with self.assertRaises(ValueError): d.execute(self.name, self.saved['review_sha256'])
+        changeset.assert_not_called()
+        self.aws.assert_not_called()
+
+    def test_store_review_writes_digest_then_exact_immutable_index(self):
+        receipt_path = self.path / 'review.json'
+        receipt_path.write_bytes(d.canonical(self.saved))
+        objects = {}
+        order = []
+
+        def put(path, key, digest):
+            import base64
+            import hashlib
+            data = Path(path).read_bytes()
+            self.assertEqual(digest, base64.b64encode(hashlib.sha256(data).digest()).decode())
+            objects[key] = {'VersionId': 'stored-version', 'ChecksumSHA256': digest, 'ContentLength': len(data), 'ServerSideEncryption': 'AES256'}
+            order.append((key, json.loads(data)))
+            return {'VersionId': 'stored-version'}
+
+        with patch.object(d, 'source_gate', return_value='a' * 40), patch.object(d, 'aws', return_value={'Contents': []}), patch.object(d, 'put', side_effect=put), patch.object(d, 'head', side_effect=lambda key, version=None: objects[key]):
+            d.store_review(receipt_path)
+        self.assertEqual([key for key, _ in order], [d.review_key(self.name, self.saved['review_sha256']), 'reviews/' + self.name + '/index.json'])
+        self.assertEqual(order[1][1], self.index)
+
+    def test_store_review_rejects_existing_conflicting_index(self):
+        receipt_path = self.path / 'review.json'
+        receipt_path.write_bytes(d.canonical(self.saved))
+        import base64
+        import hashlib
+        data = d.canonical(self.saved)
+        valid_head = {'VersionId': 'stored-version', 'ChecksumSHA256': base64.b64encode(hashlib.sha256(data).digest()).decode(), 'ContentLength': len(data), 'ServerSideEncryption': 'AES256'}
+        with patch.object(d, 'source_gate', return_value='a' * 40), patch.object(d, 'aws', side_effect=lambda service, operation, **kw: {'Contents': [{'Key': kw['prefix']}]}), patch.object(d, 'head', return_value=valid_head), patch.object(d, 'put') as put:
+            with self.assertRaises(ValueError): d.store_review(receipt_path)
+        put.assert_not_called()
+
+    def test_workflow_restores_main_and_preserves_manual_guards(self):
+        workflow = (d.ROOT / '.github/workflows/deploy.yml').read_text()
+        self.assertIn('  push:\n    branches: [main]', workflow)
+        self.assertIn('options: [verify, prepare, execute]', workflow)
+        self.assertIn('cancel-in-progress: false', workflow)
+        self.assertIn('fetch-depth: 0', workflow)
+        self.assertIn("if: inputs.operation == 'verify'", workflow)
+        self.assertIn("if: inputs.operation == 'execute'", workflow)
+        self.assertIn("if: github.event_name == 'push' && steps.prepare.outputs.changes == 'true'", workflow)
+        self.assertIn('CHANGE_SET: ${{ steps.prepare.outputs.change_set }}', workflow)
+        self.assertIn('REVIEW_SHA256: ${{ steps.prepare.outputs.review_sha256 }}', workflow)
+        self.assertNotIn('cdk deploy', workflow)
+        self.assertIn('contents: read', workflow)
+
+
+if __name__ == '__main__':
+    unittest.main()

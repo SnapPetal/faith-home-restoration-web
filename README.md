@@ -235,20 +235,12 @@ Tip: For a dry run against Aplos without posting to Klaviyo, set `DRY_RUN=true` 
 
 ### Deploy
 
-From the project root:
-
-- Build the static site (so CloudFront deploy has the latest `dist` output):
-  pnpm build
-
-- Install infrastructure dependencies (first time or when deps change):
-  cd .infrastructure
-  pnpm install
-
-- Synthesize and deploy the CDK stack:
-  pnpm cdk synth
-  pnpm cdk deploy
-
-By default, the stack name is faith-home-app-stack and the region is us-east-1 (see .infrastructure/bin/faith-home.ts). You can change these as needed.
+Merges and pushes to `main` automatically deploy through the guarded Faith-only
+GitHub Actions workflow after its build and tests pass. Identical deployments are
+successful no-ops. Manual verification, preparation and exact change-set execution
+remain available. See [Dedicated Faith deployment](.infrastructure/deployment/README.md)
+for the safety checks, baseline handling and recovery details. Do not run `cdk deploy`
+directly or deploy the OIDC administration stack as part of an application release.
 
 Parameters
 

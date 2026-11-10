@@ -189,6 +189,43 @@ def publish(plan_path):
  if any(o['Key']==key for o in listed.get('Contents',[])):h=head(key);verify_object(h,expected)
  else:receipt=put(tmp,key,expected['sha256_base64']);h=head(key,receipt['VersionId']);verify_object(h,expected)
  save(Path(plan_path).parent/'publication.json',{'template_url':f'https://{BUCKET}.s3.{REGION}.amazonaws.com/{key}?versionId={quote(h["VersionId"],safe="")}','template_sha256':sha(data),'parameter_keys':sorted(p['template'].get('Parameters',{})),'asset_receipts':receipts,'activation_sha256':p['activation_sha256'],'source_commit':commit})
+def stable_changeset(result):
+ return {k:v for k,v in result.items() if k not in ['ExecutionStatus','Status','StatusReason','NextToken']}
+
+def reviewed_baseline(stack,template):
+ """Recognize only the pinned root or an exactly executed immutable review.
+
+ Never adopt the live template merely because it exists. The current stack's
+ change-set identity, completed execution and full durable review must agree.
+ """
+ c=config(active=True);digest=sha(canonical(template))
+ if digest==c['steady_state_baseline_sha256']:
+  return {'sha256':digest,'website':c['accepted_website_receipts']}
+ need(stack['StackStatus']=='UPDATE_COMPLETE','Unreviewed rollback or incomplete update')
+ change_id=stack.get('ChangeSetId','')
+ match=re.fullmatch(r'arn:aws:cloudformation:us-east-1:'+ACCOUNT+r':changeSet/(faith-isolated-update-[A-Za-z0-9-]{1,100})/[A-Za-z0-9-]+',change_id)
+ need(match,'Live stack has no recognized deployment change set');name=match.group(1)
+ data,_=download('reviews/'+name+'/index.json');index=json.loads(data)
+ need(set(index)=={'name','review_sha256'} and index['name']==name,'Invalid immutable review index')
+ data,_=download(review_key(name,index['review_sha256']));saved=json.loads(data)
+ need(saved['name']==name and saved['review_sha256']==index['review_sha256'] and sha(canonical(saved['review']))==index['review_sha256'],'Executed review digest mismatch')
+ review=saved['review'];context=review['context']
+ result=aws('cloudformation','describe-change-set',stack_name=STACK,change_set_name=name,include_property_values=True)
+ need(not result.get('NextToken') and result['Status']=='CREATE_COMPLETE' and result['ExecutionStatus']=='EXECUTE_COMPLETE','Reviewed change set was not fully executed')
+ need(result['ChangeSetId']==change_id and result['StackId']==STACK,'Executed change-set identity differs')
+ need(stack.get('RoleARN')==EXECUTOR and result.get('RoleARN',EXECUTOR)==EXECUTOR and context['executor']==EXECUTOR,'Executed change-set executor differs')
+ need(stable_changeset(result)==review['change_set'],'Executed change-set details differ from immutable review')
+ need(json.loads(result['Description'])==context and context.get('schema')==1,'Executed review context differs')
+ need(context['config']==sha(CONFIG.read_bytes()),'Executed review used different activation configuration')
+ need(review['template']==template and context['template']==digest,'Live template differs from executed review')
+ need(sha(canonical(review['asset_receipts']))==context['assets'],'Executed asset receipts differ')
+ validate_template(template,c);validate_asset_references(template,review['asset_receipts'])
+ need(re.fullmatch('[a-f0-9]{40}',context.get('source','')),'Invalid historical source')
+ ancestor=subprocess.run(['git','merge-base','--is-ancestor',context['source'],os.environ['GITHUB_SHA']],cwd=ROOT)
+ need(ancestor.returncode==0,'Executed source is not an ancestor of current main')
+ website_recheck(review)
+ return {'sha256':digest,'website':context['website']}
+
 def baseline():
  c=config(active=True)
  policy=aws('s3api','get-bucket-policy',bucket=BUCKET,expected_bucket_owner=ACCOUNT)['Policy']
@@ -203,8 +240,20 @@ def baseline():
  need(s['StackStatus'] in ['CREATE_COMPLETE','UPDATE_COMPLETE','UPDATE_ROLLBACK_COMPLETE'],'Stack not stable')
  need(s.get('RoleARN')==EXECUTOR,'Executor has not been rebound')
  t=aws('cloudformation','get-template',stack_name=STACK,template_stage='Original')['TemplateBody'];t=json.loads(t) if isinstance(t,str) else t
- need(sha(canonical(t))==c['steady_state_baseline_sha256'],'Current template changed since review')
+ accepted=reviewed_baseline(s,t)
+ s['_accepted_baseline']=accepted;s['_accepted_template']=t
  return s
+
+def code_site_template_only(template,current):
+ """Freeze all infrastructure and top-level fields, not just CFN changes."""
+ old=copy.deepcopy(current);new=copy.deepcopy(template)
+ need(set(old['Resources'])==set(new['Resources']),'Resource inventory changed')
+ for lid,resource in old['Resources'].items():
+  if resource['Type']=='AWS::Lambda::Function':
+   resource['Properties'].pop('Code');new['Resources'][lid]['Properties'].pop('Code')
+ for item in [old,new]:
+  item['Resources'][SITE]['Properties'].pop('SourceObjectKeys')
+ need(old==new,'Non-Code/site template content changed')
 def lambda_code_only_changes(result,template,current):
  """Reject configuration/identity mutations before CloudFormation execution."""
  functions={k for k,v in current['Resources'].items() if v['Type']=='AWS::Lambda::Function'}
@@ -237,8 +286,8 @@ def lambda_code_only_changes(result,template,current):
 
 def conditional_website_change(resource,template,current,context,result):
  """Accept only the proven helper's static direct immutable source-key update."""
- c=config();baseline();proof=load(ROOT/'.infrastructure/deployment/website-conditional-proof.json')
- need(sha(canonical(current))==c['steady_state_baseline_sha256'],'Conditional website baseline changed')
+ accepted=baseline()['_accepted_baseline'];proof=load(ROOT/'.infrastructure/deployment/website-conditional-proof.json')
+ need(sha(canonical(current))==accepted['sha256'],'Conditional website baseline changed')
  need(resource.get('ResourceType')=='Custom::CDKBucketDeployment' and resource.get('Scope')==['Properties'],'Conditional resource type/scope changed')
  need(resource.get('PhysicalResourceId')==proof['physical_id'],'Website physical ID differs from proven helper')
  lambda_code_only_changes(result,template,current)
@@ -275,7 +324,7 @@ def conditional_website_change(resource,template,current,context,result):
  # Current rollback source and proposed source both need immutable real receipts.
  # The baseline/execute path separately verifies the exact bucket policy and absence
  # of lifecycle rules. No target upload or helper invoke occurs in this review.
- for t,receipts in [(current,c.get('accepted_website_receipts',{})),(template,context.get('website',{}))]:
+ for t,receipts in [(current,accepted['website']),(template,context.get('website',{}))]:
   keys=t['Resources'][SITE]['Properties']['SourceObjectKeys'];need(set(receipts)==set(keys),'Website receipt inventory differs')
   for key in keys:
    expected=receipts[key];data,h=download(key,expected['version_id']);verify_object(h,expected)
@@ -298,15 +347,16 @@ def changeset(name):
  need(context['template']==sha(canonical(template)),'Change-set template differs from publication')
  need(context['executor']==EXECUTOR,'Wrong declared executor')
  conditional=[x['ResourceChange'] for x in result.get('Changes',[]) if x['ResourceChange'].get('Replacement')=='Conditional']
- current=aws('cloudformation','get-template',stack_name=STACK,template_stage='Original')['TemplateBody'];current=json.loads(current) if isinstance(current,str) else current
- need(sha(canonical(current))==config()['steady_state_baseline_sha256'],'Code/site review baseline changed')
+ accepted=baseline();current=accepted['_accepted_template']
+ need(context.get('baseline')==accepted['_accepted_baseline']['sha256'],'Code/site review baseline changed')
+ code_site_template_only(template,current)
  lambda_code_only_changes(result,template,current)
  if conditional:
   need(len(conditional)==1,'Multiple Conditional resources')
   conditional_website_change(conditional[0],template,current,context,result)
  # Bind every returned stable response field, not only Changes. Includes actual
  # parameters, capabilities, tags, notifications, rollback config and Description.
- stable={k:v for k,v in result.items() if k not in ['ExecutionStatus','Status','StatusReason','NextToken']}
+ stable=stable_changeset(result)
  review={'change_set':stable,'template':template,'context':context}
  return review,sha(canonical(review))
 def validate_asset_references(template,receipts):
@@ -323,15 +373,24 @@ def website_recheck(review):
  for key in keys:
   h=head(key);expected=receipts[key];verify_object(h,expected)
   need(h['VersionId']==expected['version_id'],'Current website source version changed')
+def workflow_output(**values):
+ if os.environ.get('GITHUB_OUTPUT'):
+  with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+   for key,value in values.items():output.write(key+'='+str(value)+'\n')
+
 def prepare(publication,name):
- commit=source_gate();baseline();p=load(publication)
+ commit=source_gate();accepted=baseline();p=load(publication)
  need(p['activation_sha256']==sha(CONFIG.read_bytes()) and p['source_commit']==commit,'Publication source/config changed')
  need(re.fullmatch(r'faith-isolated-update-[A-Za-z0-9-]{1,100}',name),'Invalid change-set namespace')
  template=load(Path(publication).parent/'published-template.json');validate_template(template,config())
  need(sha(canonical(template))==p['template_sha256'],'Published template file changed')
  validate_asset_references(template,p['asset_receipts'])
+ code_site_template_only(template,accepted['_accepted_template'])
+ if template==accepted['_accepted_template']:
+  workflow_output(changes='false')
+  print('Published template already matches the accepted deployment. No change set or deployment needed.');return
  website={k:p['asset_receipts'][k] for k in template['Resources'][SITE]['Properties']['SourceObjectKeys']}
- context={'schema':1,'source':commit,'config':p['activation_sha256'],'template':p['template_sha256'],'executor':EXECUTOR,'assets':sha(canonical(p['asset_receipts'])),'website':website}
+ context={'schema':1,'source':commit,'config':p['activation_sha256'],'template':p['template_sha256'],'executor':EXECUTOR,'assets':sha(canonical(p['asset_receipts'])),'website':website,'baseline':accepted['_accepted_baseline']['sha256']}
  description=canonical(context).decode();need(len(description.encode())<=1024,'Review context exceeds CFN description limit')
  s=aws('cloudformation','describe-stacks',stack_name=STACK)['Stacks'][0]
  r=aws('cloudformation','create-change-set',stack_name=STACK,change_set_name=name,change_set_type='UPDATE',template_url=p['template_url'],role_arn=EXECUTOR,capabilities=['CAPABILITY_NAMED_IAM'],parameters=[{'ParameterKey':x['ParameterKey'],'UsePreviousValue':True} for x in s.get('Parameters',[]) if x['ParameterKey'] in p['parameter_keys']],client_token=name,description=description)
@@ -347,6 +406,7 @@ def prepare(publication,name):
  # All receipts enter the approved digest; Description also commits their hash.
  digest=sha(canonical(review))
  save(Path(publication).parent/'review.json',{'review':review,'review_sha256':digest,'name':name})
+ workflow_output(changes='true',change_set=name,review_sha256=digest)
  print('Prepared '+name+'; review SHA256 '+digest+'. Store durable review before execution.')
 def review_key(name,digest):
  need(re.fullmatch(r'faith-isolated-update-[A-Za-z0-9-]{1,100}',name) and re.fullmatch('[a-f0-9]{64}',digest),'Invalid review identifier')
@@ -359,9 +419,22 @@ def store_review(path):
  listed=aws('s3api','list-objects-v2',bucket=BUCKET,prefix=key,max_keys=1,expected_bucket_owner=ACCOUNT)
  if any(o['Key']==key for o in listed.get('Contents',[])):h=head(key);verify_object(h,expected)
  else:r=put(tmp,key,expected['sha256_base64']);h=head(key,r['VersionId']);verify_object(h,expected)
+ # The deploy role deliberately has no ListBucket permission. This immutable
+ # exact-name index lets later runs find the reviewed digest using GetObject.
+ index_key='reviews/'+receipt['name']+'/index.json'
+ index=canonical({'name':receipt['name'],'review_sha256':digest});tmp=Path(path).with_name('review-index.json');tmp.write_bytes(index)
+ expected={'sha256_base64':base64.b64encode(hashlib.sha256(index).digest()).decode(),'bytes':len(index)}
+ listed=aws('s3api','list-objects-v2',bucket=BUCKET,prefix=index_key,max_keys=1,expected_bucket_owner=ACCOUNT)
+ if any(o['Key']==index_key for o in listed.get('Contents',[])):verify_object(head(index_key),expected)
+ else:r=put(tmp,index_key,expected['sha256_base64']);verify_object(head(index_key,r['VersionId']),expected)
  print('Durable private review: s3://'+BUCKET+'/'+key+' ; version '+h['VersionId']+' ; review SHA256 '+digest)
 def execute(name,expected_digest):
  source_gate();baseline()
+ # Require the durable discovery record too, including on manual execution.
+ # Otherwise a partially stored review could strand the next automatic run.
+ review_key(name,expected_digest)
+ data,_=download('reviews/'+name+'/index.json')
+ need(json.loads(data)=={'name':name,'review_sha256':expected_digest},'Execution review index differs')
  data,_=download(review_key(name,expected_digest));saved=json.loads(data)
  need(saved['name']==name and saved['review_sha256']==expected_digest and sha(canonical(saved['review']))==expected_digest,'Durable review digest mismatch')
  current,_=changeset(name);current['asset_receipts']=saved['review']['asset_receipts']
@@ -374,6 +447,7 @@ def execute(name,expected_digest):
  # execution; enforced bucket no-overwrite/no-delete policy covers the race/window.
  website_recheck(current)
  expected=current['template']
+ source_gate()
  aws('cloudformation','execute-change-set',stack_name=STACK,change_set_name=name,client_request_token='execute-'+name)
  for _ in range(180):
   s=aws('cloudformation','describe-stacks',stack_name=STACK)['Stacks'][0]
