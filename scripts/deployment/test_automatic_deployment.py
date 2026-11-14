@@ -350,6 +350,43 @@ class AutomaticDeploymentTests(unittest.TestCase):
             {'ResourceChange': {'LogicalResourceId': 'WebsiteBucketAutoDeleteObjectsCustomResource' + auto_suffix, 'ResourceType': 'Custom::S3AutoDeleteObjects', 'Action': 'Modify', 'Replacement': 'Conditional', 'Scope': ['Properties'], 'Details': [token_detail(delete_handler)]}},
         ]
 
+    def live_helper_change_set(self, name_service_token=True):
+        """DescribeChangeSet rows from run 43646147991. Literal CDK logical IDs, not a shortened prefix."""
+        bucket = 'CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536'
+        delete = 'CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F'
+        auto = 'WebsiteBucketAutoDeleteObjectsCustomResource8750E461'
+        site = 'WebsiteDeployCustomResource76CF21F1'
+        token = {'Attribute': 'Properties', 'RequiresRecreation': 'Conditionally'}
+        if name_service_token:
+            token['Name'] = 'ServiceToken'
+
+        def code():
+            return {'Target': {'Attribute': 'Properties', 'Name': 'Code', 'RequiresRecreation': 'Never'}, 'ChangeSource': 'DirectModification'}
+
+        def service(handler):
+            return {'Target': dict(token), 'ChangeSource': 'ResourceAttribute', 'CausingEntity': handler + '.Arn'}
+
+        return [
+            {'ResourceChange': {'LogicalResourceId': bucket, 'ResourceType': 'AWS::Lambda::Function', 'Action': 'Modify', 'Replacement': 'False', 'Details': [code()]}},
+            {'ResourceChange': {'LogicalResourceId': delete, 'ResourceType': 'AWS::Lambda::Function', 'Action': 'Modify', 'Replacement': 'False', 'Details': [code()]}},
+            {'ResourceChange': {'LogicalResourceId': auto, 'ResourceType': 'Custom::S3AutoDeleteObjects', 'Action': 'Modify', 'Replacement': 'Conditional', 'Details': [service(delete)]}},
+            {'ResourceChange': {'LogicalResourceId': site, 'ResourceType': 'Custom::CDKBucketDeployment', 'Action': 'Modify', 'Replacement': 'Conditional', 'Details': [service(bucket)]}},
+        ]
+
+    def test_live_helper_change_set_passes(self):
+        changes = self.live_helper_change_set()
+        tokens = d.review_routine_changes({'Changes': changes})
+        self.assertEqual([resource['LogicalResourceId'] for resource in tokens], [
+            'WebsiteBucketAutoDeleteObjectsCustomResource8750E461',
+            'WebsiteDeployCustomResource76CF21F1'])
+        # Auto-delete is not SITE. Put it first, and omit Target.Name, which is how this fell through to the allow-list.
+        unnamed = self.live_helper_change_set(name_service_token=False)
+        auto = unnamed.pop(2)
+        tokens = d.review_routine_changes({'Changes': [auto, *unnamed]})
+        self.assertEqual([resource['LogicalResourceId'] for resource in tokens], [
+            'WebsiteBucketAutoDeleteObjectsCustomResource8750E461',
+            'WebsiteDeployCustomResource76CF21F1'])
+
     def test_cdk_helper_code_and_service_token_update_passes(self):
         changes = self.cdk_helper_changes()
         tokens = d.review_routine_changes({'Changes': changes})

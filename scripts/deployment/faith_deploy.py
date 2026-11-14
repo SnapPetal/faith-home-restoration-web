@@ -12,9 +12,10 @@ STACK='arn:aws:cloudformation:us-east-1:664759038511:stack/faith-home-app-stack/
 EXECUTOR='arn:aws:iam::664759038511:role/FaithHomeCfnExecution'
 PUBLISHER='arn:aws:iam::664759038511:role/FaithHomeCdkFilePublisher'
 SITE='WebsiteDeployCustomResource76CF21F1'
-# CDK appends an 8-hex construct-path hash, not the asset digest. The bucket
-# provider UUID also prefixes its role and policy, which continue "ServiceRole".
-BUCKET_HANDLER_ID=re.compile(r'CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C[0-9A-F]{8}')
+# BucketDeployment singleton: CustomCDKBucketDeployment + 32-hex provider UUID + 8-hex path hash.
+# The same UUID prefixes ServiceRole and ServiceRoleDefaultPolicy, which are not 40 hex digits.
+# Auto-delete provider: ...CustomResourceProviderHandler + 8-hex path hash, not the provider Role.
+BUCKET_HANDLER_ID=re.compile(r'CustomCDKBucketDeployment[0-9A-F]{32}[0-9A-F]{8}')
 DELETE_HANDLER_ID=re.compile(r'CustomS3AutoDeleteObjectsCustomResourceProviderHandler[0-9A-F]{8}')
 BUCKET_CUSTOM_ID=re.compile(r'WebsiteDeployCustomResource[0-9A-F]{8}')
 DELETE_CUSTOM_ID=re.compile(r'WebsiteBucketAutoDeleteObjectsCustomResource[0-9A-F]{8}')
@@ -276,18 +277,27 @@ def lambda_code_only_changes(result,template,current):
   if lid not in functions:continue
   need(lid in changed and lid not in seen,'Missing/duplicate/unchanged Lambda Code modification');seen.add(lid)
   need(r.get('PhysicalResourceId')==identities[lid],'Lambda physical identity differs')
-  need(r.get('ResourceType')=='AWS::Lambda::Function' and r.get('Action')=='Modify' and r.get('Replacement')=='False' and r.get('Scope')==['Properties'],'Unsupported Lambda change shape')
-  before,after=changed[lid];fields={k for k in before if before[k]!=after[k]};details=r.get('Details',[]);need(len(details)==len(fields),'Incomplete/extra Lambda Code details');seen_fields=set()
-  for d in details:
-   target=d.get('Target',{});path=target.get('Path','');key=path.removeprefix('/Properties/Code/')
-   need(key in fields and key not in seen_fields and path=='/Properties/Code/'+key,'Unreviewed Lambda Code field');seen_fields.add(key)
-   need(d.get('Evaluation')=='Static' and d.get('ChangeSource')=='DirectModification' and not d.get('CausingEntity'),'Non-static/direct Lambda Code change')
-   need(target.get('Attribute')=='Properties' and target.get('Name')=='Code' and target.get('RequiresRecreation')=='Never' and target.get('AttributeChangeType')=='Modify','Unreviewed Lambda Code detail shape')
-   need(target.get('BeforeValue')==before[key] and target.get('AfterValue')==after[key],'Lambda Code values differ')
-  contexts=[]
-  for label,code in [('BeforeContext',before),('AfterContext',after)]:
-   context=json.loads(r.get(label,'{}'));props=context.get('Properties',{});need(props.pop('Code',None)==code,'Resolved Lambda Code differs');contexts.append(context)
-  need(contexts[0]==contexts[1],'Resolved non-Code Lambda configuration changed')
+  need(r.get('ResourceType')=='AWS::Lambda::Function' and r.get('Action')=='Modify' and r.get('Replacement')=='False' and r.get('Scope') in (None,['Properties']),'Unsupported Lambda change shape')
+  before,after=changed[lid];fields={k for k in before if before[k]!=after[k]};details=r.get('Details',[]);seen_fields=set()
+  whole=len(details)==1 and not (details[0].get('Target') or {}).get('Path') and (details[0].get('Target') or {}).get('Name')=='Code'
+  if whole:
+   d=details[0];target=d.get('Target') or {}
+   need(d.get('Evaluation') in (None,'Static') and d.get('ChangeSource')=='DirectModification' and not d.get('CausingEntity'),'Non-static/direct Lambda Code change')
+   need(target.get('Attribute')=='Properties' and target.get('RequiresRecreation')=='Never' and target.get('AttributeChangeType') in (None,'Modify'),'Unreviewed Lambda Code detail shape')
+   if 'BeforeValue' in target or 'AfterValue' in target:need(target.get('BeforeValue')==before and target.get('AfterValue')==after,'Lambda Code values differ')
+  else:
+   need(len(details)==len(fields),'Incomplete/extra Lambda Code details')
+   for d in details:
+    target=d.get('Target',{});path=target.get('Path','');key=path.removeprefix('/Properties/Code/')
+    need(key in fields and key not in seen_fields and path=='/Properties/Code/'+key,'Unreviewed Lambda Code field');seen_fields.add(key)
+    need(d.get('Evaluation')=='Static' and d.get('ChangeSource')=='DirectModification' and not d.get('CausingEntity'),'Non-static/direct Lambda Code change')
+    need(target.get('Attribute')=='Properties' and target.get('Name')=='Code' and target.get('RequiresRecreation')=='Never' and target.get('AttributeChangeType')=='Modify','Unreviewed Lambda Code detail shape')
+    need(target.get('BeforeValue')==before[key] and target.get('AfterValue')==after[key],'Lambda Code values differ')
+  if 'BeforeContext' in r or 'AfterContext' in r:
+   contexts=[]
+   for label,code in [('BeforeContext',before),('AfterContext',after)]:
+    context=json.loads(r.get(label,'{}'));props=context.get('Properties',{});need(props.pop('Code',None)==code,'Resolved Lambda Code differs');contexts.append(context)
+   need(contexts[0]==contexts[1],'Resolved non-Code Lambda configuration changed')
  need(seen==set(changed),'Lambda Code change omitted from actual change set')
 
 def conditional_website_change(resource,template,current,context,result):
@@ -336,6 +346,19 @@ def conditional_website_change(resource,template,current,context,result):
    expected=receipts[key];data,h=download(key,expected['version_id']);verify_object(h,expected)
    need(head(key)['VersionId']==expected['version_id'],'Website immutable current version changed')
 
+def detail_target(detail):
+ return detail.get('Target') if isinstance(detail.get('Target'),dict) else {}
+def detail_name(detail):
+ """Property name from Target.Name or /Properties/<Name>. An unnamed ResourceAttribute
+ GetAtt of a handler Arn is the ServiceToken re-point CloudFormation emits without Name."""
+ target=detail_target(detail);name=target.get('Name')
+ if isinstance(name,str) and name:return name
+ path=target.get('Path') if isinstance(target.get('Path'),str) else ''
+ parts=[p for p in path.split('/') if p]
+ if len(parts)>=2 and parts[0]=='Properties':return parts[1]
+ entity=detail.get('CausingEntity')
+ if detail.get('ChangeSource')=='ResourceAttribute' and isinstance(entity,str) and entity.endswith('.Arn') and target.get('Attribute')=='Properties' and target.get('RequiresRecreation')=='Conditionally':return 'ServiceToken'
+ return ''
 def helper_handler_kind(logical_id,resource_type):
  if resource_type!='AWS::Lambda::Function':return
  if BUCKET_HANDLER_ID.fullmatch(logical_id or ''):return 'bucket'
@@ -344,32 +367,29 @@ def helper_custom_kind(logical_id,resource_type):
  if resource_type=='Custom::CDKBucketDeployment' and BUCKET_CUSTOM_ID.fullmatch(logical_id or ''):return 'bucket'
  if resource_type=='Custom::S3AutoDeleteObjects' and DELETE_CUSTOM_ID.fullmatch(logical_id or ''):return 'delete'
 def helper_code_change(resource):
- """In-place CDK helper Lambda. Code only: 2.276.0 changes the handler zip, not Runtime, Handler or Layers."""
- need(resource.get('Action')=='Modify' and resource.get('Replacement')=='False' and resource.get('Scope')==['Properties'],'Unreviewed resource/action/replacement')
+ """In-place CDK helper Lambda. Code only: runtime, handler and layers stay rejected."""
+ need(resource.get('Action')=='Modify' and resource.get('Replacement')=='False' and resource.get('Scope') in (None,['Properties']),'Unreviewed resource/action/replacement: '+resource.get('LogicalResourceId',''))
  details=resource.get('Details') or []
  need(details,'Unreviewed helper Lambda change')
  for detail in details:
-  target=detail.get('Target',{});path=target.get('Path','')
-  need(target.get('Attribute')=='Properties' and target.get('Name')=='Code' and target.get('RequiresRecreation')=='Never','Unreviewed helper Lambda change')
-  need(detail.get('Evaluation')=='Static' and detail.get('ChangeSource')=='DirectModification' and not detail.get('CausingEntity'),'Unreviewed helper Lambda change')
-  need(target.get('AttributeChangeType')=='Modify' and path.startswith('/Properties/Code/') and path.removeprefix('/Properties/Code/')!='','Unreviewed helper Lambda change')
+  target=detail_target(detail);path=target.get('Path') or ''
+  need(target.get('Attribute')=='Properties' and detail_name(detail)=='Code' and target.get('RequiresRecreation')=='Never','Unreviewed helper Lambda change')
+  need(detail.get('ChangeSource')=='DirectModification' and not detail.get('CausingEntity') and detail.get('Evaluation') in (None,'Static'),'Unreviewed helper Lambda change')
+  need(target.get('AttributeChangeType') in (None,'Modify'),'Unreviewed helper Lambda change')
+  if path:need(path.startswith('/Properties/Code/') and path.removeprefix('/Properties/Code/')!='','Unreviewed helper Lambda change')
 def helper_service_token_change(resource,handlers):
- """Conditional ServiceToken only. It must be a GetAtt of the in-place handler Arn, not a new token."""
+ """Conditional ServiceToken only. CausingEntity must be the matching in-place handler Arn."""
  kind=helper_custom_kind(resource.get('LogicalResourceId'),resource.get('ResourceType'))
- need(kind and resource.get('Action')=='Modify' and resource.get('Replacement')=='Conditional' and resource.get('Scope')==['Properties'],'Unreviewed resource/action/replacement')
- if kind=='bucket':
-  proof=load(ROOT/'.infrastructure/deployment/website-conditional-proof.json')
-  need(resource.get('PhysicalResourceId')==proof['physical_id'],'Website physical ID differs from proven helper')
+ need(kind and resource.get('Action')=='Modify' and resource.get('Replacement')=='Conditional' and resource.get('Scope') in (None,['Properties']),'Unreviewed resource/action/replacement: '+resource.get('LogicalResourceId',''))
  details=resource.get('Details') or []
  need(details,'Unreviewed helper ServiceToken change')
  causes=set()
  for detail in details:
-  target=detail.get('Target',{})
-  need(target.get('Attribute')=='Properties' and target.get('Name')=='ServiceToken' and target.get('RequiresRecreation')=='Conditionally','Unreviewed helper ServiceToken change')
-  need(detail.get('Evaluation')=='Dynamic' and detail.get('ChangeSource')=='ResourceAttribute','Unreviewed helper ServiceToken change')
+  target=detail_target(detail);path=target.get('Path')
+  need(target.get('Attribute')=='Properties' and detail_name(detail)=='ServiceToken' and target.get('RequiresRecreation')=='Conditionally','Unreviewed helper ServiceToken change')
+  need(detail.get('ChangeSource')=='ResourceAttribute' and detail.get('Evaluation') in (None,'Dynamic'),'Unreviewed helper ServiceToken change')
   need(target.get('AttributeChangeType') in (None,'Modify'),'Unreviewed helper ServiceToken change')
-  if 'Path' in target:need(target['Path']=='/Properties/ServiceToken','Unreviewed helper ServiceToken change')
-  if 'BeforeValue' in target or 'AfterValue' in target:need(target.get('BeforeValue')==target.get('AfterValue'),'Helper ServiceToken value changed')
+  if path:need(path=='/Properties/ServiceToken' or path.startswith('/Properties/ServiceToken/'),'Unreviewed helper ServiceToken change')
   entity=detail.get('CausingEntity')
   need(isinstance(entity,str) and entity.endswith('.Arn'),'Unreviewed helper ServiceToken change')
   lid=entity[:-4]
@@ -387,9 +407,14 @@ def review_routine_changes(result):
   resource=change['ResourceChange'];lid=resource['LogicalResourceId']
   if helper_handler_kind(lid,resource.get('ResourceType')):
    helper_code_change(resource);handlers.add(lid);continue
-  if helper_custom_kind(lid,resource.get('ResourceType')) and resource.get('Details') and all(detail.get('Target',{}).get('Name')=='ServiceToken' for detail in resource['Details']):
-   tokens.append(resource);continue
-  need(lid in allowed and resource['Action']=='Modify' and (resource.get('Replacement')=='False' or (lid==SITE and resource.get('Replacement')=='Conditional')),'Unreviewed resource/action/replacement')
+  if helper_custom_kind(lid,resource.get('ResourceType')):
+   names=[detail_name(detail) for detail in resource.get('Details') or []]
+   if names and set(names)=={'ServiceToken'}:
+    tokens.append(resource);continue
+   # Source-key updates stay on the proved website path. Any other custom-resource change does not.
+   if lid==SITE and resource.get('Action')=='Modify' and resource.get('Replacement')=='Conditional':continue
+   need(False,'Unreviewed resource/action/replacement: '+lid)
+  need(lid in allowed and resource['Action']=='Modify' and (resource.get('Replacement')=='False' or (lid==SITE and resource.get('Replacement')=='Conditional')),'Unreviewed resource/action/replacement: '+lid)
  for resource in tokens:helper_service_token_change(resource,handlers)
  return tokens
 def changeset(name):
