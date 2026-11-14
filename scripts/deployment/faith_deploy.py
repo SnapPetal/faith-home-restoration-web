@@ -3,6 +3,7 @@
 CLI is executed only by publish/prepare/execute with activation manifest enabled.
 """
 import argparse,base64,copy,hashlib,json,os,re,subprocess,sys,time,zipfile,tempfile,io,stat
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 ROOT=Path(__file__).resolve().parents[2]
@@ -51,6 +52,7 @@ def source_gate():
  return commit
 def aws(service,operation,**kwargs):
  outfile=kwargs.pop('_outfile',None)
+ quiet=kwargs.pop('_quiet',None)
  args=['aws',service,operation,'--region',REGION,'--output','json','--no-cli-pager']
  for k,v in kwargs.items():
   args+=['--'+k.replace('_','-')]
@@ -60,9 +62,25 @@ def aws(service,operation,**kwargs):
  if outfile is not None:args.append(str(outfile))
  p=subprocess.run(args,check=False,capture_output=True,text=True)
  if p.returncode:
-  if p.stderr:print(p.stderr,file=sys.stderr,end='' if p.stderr.endswith('\n') else '\n')
+  text=(p.stderr or '')+(p.stdout or '')
+  if not (callable(quiet) and quiet(text)):
+   if p.stderr:print(p.stderr,file=sys.stderr,end='' if p.stderr.endswith('\n') else '\n')
   raise subprocess.CalledProcessError(p.returncode,args,output=p.stdout,stderr=p.stderr)
  return json.loads(p.stdout) if p.stdout.strip() else {}
+def error_text(err):
+ output=err.output if isinstance(getattr(err,'output',None),str) else ''
+ return (getattr(err,'stderr',None) or '')+output
+def missing_change_set(err):
+ return 'ChangeSetNotFound' in error_text(err)
+def lifecycle_absent(text):
+ return 'NoSuchLifecycleConfiguration' in text
+def aws_time(value):
+ need(isinstance(value,str) and value,'Missing CloudFormation timestamp')
+ stamp=value[:-1]+'+00:00' if value.endswith('Z') else value
+ try:parsed=datetime.fromisoformat(stamp)
+ except ValueError:need(False,'Missing CloudFormation timestamp')
+ need(parsed.tzinfo is not None,'CloudFormation timestamp must include a timezone')
+ return parsed
 def safe_path(base,value):
  p=(base/value).resolve();need(p.is_relative_to(base.resolve()),'Asset path escapes assembly');return p
 def validate_template(t,c):
@@ -205,8 +223,12 @@ def stable_changeset(result):
 def reviewed_baseline(stack,template):
  """Recognize only the pinned root or an exactly executed immutable review.
 
- Never adopt the live template merely because it exists. The current stack's
- change-set identity, completed execution and full durable review must agree.
+ Never adopt the live template merely because it exists. The stack change-set
+ id must name the durable S3 review, and the deployed template must equal that
+ review. CloudFormation deletes a change set after a successful execution, so
+ ChangeSetNotFound is normal: the stack's ChangeSetId and LastUpdatedTime then
+ stand in for the missing describe. Any other describe error, or a live change
+ set that was not executed, still fails closed.
  """
  c=config(active=True);digest=sha(canonical(template))
  if digest==c['steady_state_baseline_sha256']:
@@ -219,18 +241,31 @@ def reviewed_baseline(stack,template):
  need(set(index)=={'name','review_sha256'} and index['name']==name,'Invalid immutable review index')
  data,_=download(review_key(name,index['review_sha256']));saved=json.loads(data)
  need(saved['name']==name and saved['review_sha256']==index['review_sha256'] and sha(canonical(saved['review']))==index['review_sha256'],'Executed review digest mismatch')
- review=saved['review'];context=review['context']
- result=aws('cloudformation','describe-change-set',stack_name=STACK,change_set_name=name,include_property_values=True)
- need(not result.get('NextToken') and result['Status']=='CREATE_COMPLETE' and result['ExecutionStatus']=='EXECUTE_COMPLETE','Reviewed change set was not fully executed')
- need(result['ChangeSetId']==change_id and result['StackId']==STACK,'Executed change-set identity differs')
- need(stack.get('RoleARN')==EXECUTOR and result.get('RoleARN',EXECUTOR)==EXECUTOR and context['executor']==EXECUTOR,'Executed change-set executor differs')
- need(stable_changeset(result)==review['change_set'],'Executed change-set details differ from immutable review')
- if 'classic_change_set' in review:
-  classic=describe_change_set(name)
-  need(not classic.get('NextToken') and classic['Status']=='CREATE_COMPLETE' and classic['ExecutionStatus']=='EXECUTE_COMPLETE','Reviewed classic change set was not fully executed')
-  need(classic['ChangeSetId']==change_id and classic['StackId']==STACK,'Executed classic change-set identity differs')
-  need(stable_changeset(classic)==review['classic_change_set'],'Executed classic change-set details differ from immutable review')
- need(json.loads(result['Description'])==context and context.get('schema')==1,'Executed review context differs')
+ review=saved['review'];context=review['context'];stored=review['change_set']
+ need(stored.get('ChangeSetId')==change_id and stored.get('StackId')==STACK,'Executed change-set identity differs')
+ try:result=aws('cloudformation','describe-change-set',stack_name=STACK,change_set_name=name,include_property_values=True)
+ except subprocess.CalledProcessError as err:
+  if not missing_change_set(err):raise
+  result=None
+ if result is None:
+  # The executed change set is gone. Identity, time, and the deployed template remain.
+  need(stack.get('RoleARN')==EXECUTOR and stored.get('RoleARN',EXECUTOR)==EXECUTOR and context['executor']==EXECUTOR,'Executed change-set executor differs')
+  need(json.loads(stored['Description'])==context and context.get('schema')==1,'Executed review context differs')
+  need(aws_time(stack.get('LastUpdatedTime'))>=aws_time(stored.get('CreationTime')),'Stack update predates the stored change set')
+  if 'classic_change_set' in review:
+   classic=review['classic_change_set']
+   need(classic.get('ChangeSetId')==change_id and classic.get('StackId')==STACK,'Executed classic change-set identity differs')
+ else:
+  need(not result.get('NextToken') and result['Status']=='CREATE_COMPLETE' and result['ExecutionStatus']=='EXECUTE_COMPLETE','Reviewed change set was not fully executed')
+  need(result['ChangeSetId']==change_id and result['StackId']==STACK,'Executed change-set identity differs')
+  need(stack.get('RoleARN')==EXECUTOR and result.get('RoleARN',EXECUTOR)==EXECUTOR and context['executor']==EXECUTOR,'Executed change-set executor differs')
+  need(stable_changeset(result)==stored,'Executed change-set details differ from immutable review')
+  if 'classic_change_set' in review:
+   classic=describe_change_set(name)
+   need(not classic.get('NextToken') and classic['Status']=='CREATE_COMPLETE' and classic['ExecutionStatus']=='EXECUTE_COMPLETE','Reviewed classic change set was not fully executed')
+   need(classic['ChangeSetId']==change_id and classic['StackId']==STACK,'Executed classic change-set identity differs')
+   need(stable_changeset(classic)==review['classic_change_set'],'Executed classic change-set details differ from immutable review')
+  need(json.loads(result['Description'])==context and context.get('schema')==1,'Executed review context differs')
  need(context['config']==sha(CONFIG.read_bytes()),'Executed review used different activation configuration')
  need(review['template']==template and context['template']==digest,'Live template differs from executed review')
  need(sha(canonical(review['asset_receipts']))==context['assets'],'Executed asset receipts differ')
@@ -247,10 +282,10 @@ def baseline():
  policy=json.loads(policy) if isinstance(policy,str) else policy
  need(sha(canonical(policy))==c['asset_bucket_policy_sha256'],'Immutable bucket policy changed')
  try:
-  lifecycle=aws('s3api','get-bucket-lifecycle-configuration',bucket=BUCKET,expected_bucket_owner=ACCOUNT)
+  lifecycle=aws('s3api','get-bucket-lifecycle-configuration',bucket=BUCKET,expected_bucket_owner=ACCOUNT,_quiet=lifecycle_absent)
   need(not lifecycle.get('Rules'),'Existing lifecycle rules could expire immutable assets')
  except subprocess.CalledProcessError as e:
-  need('(NoSuchLifecycleConfiguration)' in (e.stderr or ''),'Lifecycle absence is not verified')
+  need(lifecycle_absent(error_text(e)),'Lifecycle absence is not verified')
  s=aws('cloudformation','describe-stacks',stack_name=STACK)['Stacks'][0]
  need(s['StackStatus'] in ['CREATE_COMPLETE','UPDATE_COMPLETE','UPDATE_ROLLBACK_COMPLETE'],'Stack not stable')
  need(s.get('RoleARN')==EXECUTOR,'Executor has not been rebound')
@@ -579,9 +614,6 @@ def store_review(path):
  if any(o['Key']==index_key for o in listed.get('Contents',[])):verify_object(head(index_key),expected)
  else:r=put(tmp,index_key,expected['sha256_base64']);verify_object(head(index_key,r['VersionId']),expected)
  print('Durable private review: s3://'+BUCKET+'/'+key+' ; version '+h['VersionId']+' ; review SHA256 '+digest)
-def missing_change_set(err):
- text=(err.stderr or '')+(err.output if isinstance(err.output,str) else '')
- return 'ChangeSetNotFound' in text
 def execute(name,expected_digest):
  source_gate();baseline()
  # Require the durable discovery record too, including on manual execution.

@@ -224,6 +224,107 @@ class AutomaticDeploymentTests(unittest.TestCase):
         self.aws.side_effect = lambda service, operation, **kw: {'Rules': [{'Status': 'Enabled'}]} if operation == 'get-bucket-lifecycle-configuration' else original(service, operation, **kw)
         with self.assertRaises(ValueError): d.baseline()
 
+    def absent_lifecycle(self, service, operation, **kwargs):
+        if operation == 'get-bucket-lifecycle-configuration':
+            raise subprocess.CalledProcessError(254, ['aws'], stderr='An error occurred (NoSuchLifecycleConfiguration) when calling the GetBucketLifecycleConfiguration operation: The lifecycle configuration does not exist\n')
+        return self.aws_read(service, operation, **kwargs)
+
+    def test_absent_lifecycle_configuration_is_accepted(self):
+        self.aws.side_effect = self.absent_lifecycle
+        result = d.baseline()
+        self.assertEqual(result['_accepted_template'], self.template)
+        self.assertEqual(result['_accepted_baseline']['sha256'], self.context['template'])
+
+    def test_other_lifecycle_errors_still_fail(self):
+        def aws(service, operation, **kwargs):
+            if operation == 'get-bucket-lifecycle-configuration':
+                raise subprocess.CalledProcessError(254, ['aws'], stderr='An error occurred (AccessDenied) when calling the GetBucketLifecycleConfiguration operation: denied\n')
+            return self.aws_read(service, operation, **kwargs)
+        self.aws.side_effect = aws
+        with self.assertRaises(ValueError) as raised:
+            d.baseline()
+        self.assertIn('Lifecycle absence is not verified', str(raised.exception))
+
+    def test_expected_missing_lifecycle_does_not_print(self):
+        stderr = 'An error occurred (NoSuchLifecycleConfiguration) when calling the GetBucketLifecycleConfiguration operation: The lifecycle configuration does not exist\n'
+        def run(args, check, capture_output, text):
+            return subprocess.CompletedProcess(args, 254, stdout='', stderr=stderr)
+        captured = io.StringIO()
+        with patch.object(d.subprocess, 'run', side_effect=run), patch.object(d.sys, 'stderr', captured):
+            with self.assertRaises(subprocess.CalledProcessError):
+                REAL_AWS('s3api', 'get-bucket-lifecycle-configuration', bucket=d.BUCKET, expected_bucket_owner=d.ACCOUNT, _quiet=d.lifecycle_absent)
+        self.assertEqual(captured.getvalue(), '')
+
+    def deleted_change_set(self, service, operation, **kwargs):
+        if operation == 'describe-change-set':
+            raise subprocess.CalledProcessError(254, ['aws'], stderr='An error occurred (ChangeSetNotFound) when calling the DescribeChangeSet operation: ChangeSet [faith-isolated-update-previous] does not exist\n')
+        return self.aws_read(service, operation, **kwargs)
+
+    def test_deleted_executed_change_set_is_an_accepted_baseline(self):
+        self.stack['LastUpdatedTime'] = '2026-11-14T23:23:47.000000+00:00'
+        self.review['classic_change_set'] = d.stable_changeset(self.result)
+        self.seal()
+        calls = []
+        def aws(service, operation, **kwargs):
+            if operation == 'describe-change-set':
+                calls.append(kwargs.get('include_property_values', False))
+            return self.deleted_change_set(service, operation, **kwargs)
+        self.aws.side_effect = aws
+        self.assertEqual(self.accepted(), {'sha256': self.context['template'], 'website': self.receipts})
+        self.assertEqual(calls, [True])
+        self.recheck.assert_called_once()
+
+    def test_deleted_change_set_rejects_template_identity_and_time_mismatch(self):
+        self.stack['LastUpdatedTime'] = '2026-11-14T23:23:47Z'
+        self.aws.side_effect = self.deleted_change_set
+        self.template['Outputs']['Existing']['Value'] = 'drift'
+        with self.assertRaises(ValueError):
+            self.accepted()
+        self.template['Outputs']['Existing']['Value'] = 'fixed'
+        self.review['change_set']['ChangeSetId'] = 'wrong'
+        self.seal()
+        with self.assertRaises(ValueError):
+            self.accepted()
+        self.review['change_set']['ChangeSetId'] = self.change_id
+        self.review['classic_change_set'] = d.stable_changeset({**self.result, 'ChangeSetId': 'wrong'})
+        self.seal()
+        with self.assertRaises(ValueError):
+            self.accepted()
+        self.review.pop('classic_change_set')
+        self.seal()
+        self.stack['LastUpdatedTime'] = '2026-11-09T00:00:00Z'
+        with self.assertRaises(ValueError) as raised:
+            self.accepted()
+        self.assertIn('predates', str(raised.exception))
+        self.stack.pop('LastUpdatedTime')
+        with self.assertRaises(ValueError):
+            self.accepted()
+
+    def test_deleted_change_set_still_rejects_other_describe_errors(self):
+        def aws(service, operation, **kwargs):
+            if operation == 'describe-change-set':
+                raise subprocess.CalledProcessError(254, ['aws'], stderr='An error occurred (AccessDenied) when calling the DescribeChangeSet operation: denied\n')
+            return self.aws_read(service, operation, **kwargs)
+        self.aws.side_effect = aws
+        with self.assertRaises(subprocess.CalledProcessError) as raised:
+            self.accepted()
+        self.assertIn('AccessDenied', raised.exception.stderr)
+
+    def test_live_classic_change_set_must_still_match(self):
+        self.review['classic_change_set'] = d.stable_changeset(self.result)
+        self.review['classic_change_set']['Parameters'] = [{'ParameterKey': 'x', 'ParameterValue': 'bad'}]
+        self.seal()
+        calls = []
+        original = self.aws_read
+        def aws(service, operation, **kwargs):
+            if operation == 'describe-change-set':
+                calls.append(bool(kwargs.get('include_property_values')))
+            return original(service, operation, **kwargs)
+        self.aws.side_effect = aws
+        with self.assertRaises(ValueError):
+            self.accepted()
+        self.assertEqual(calls, [True, False])
+
     def test_root_then_two_releases_then_noop_without_activation_edit(self):
         root_hash = d.sha(d.canonical(self.template))
         self.config['steady_state_baseline_sha256'] = root_hash
