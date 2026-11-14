@@ -332,6 +332,144 @@ class AutomaticDeploymentTests(unittest.TestCase):
         self.assertNotIn('cdk deploy', workflow)
         self.assertIn('contents: read', workflow)
 
+    def cdk_helper_changes(self, bucket_suffix='81C01536', delete_suffix='9D90184F', site_suffix='76CF21F1', auto_suffix='8750E461'):
+        bucket_handler = 'CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C' + bucket_suffix
+        delete_handler = 'CustomS3AutoDeleteObjectsCustomResourceProviderHandler' + delete_suffix
+        proof = json.loads((d.ROOT / '.infrastructure/deployment/website-conditional-proof.json').read_text())
+
+        def code_detail():
+            return {'Target': {'Attribute': 'Properties', 'Name': 'Code', 'RequiresRecreation': 'Never', 'Path': '/Properties/Code/S3Key', 'BeforeValue': 'old', 'AfterValue': 'new', 'AttributeChangeType': 'Modify'}, 'Evaluation': 'Static', 'ChangeSource': 'DirectModification'}
+
+        def token_detail(handler):
+            return {'Target': {'Attribute': 'Properties', 'Name': 'ServiceToken', 'RequiresRecreation': 'Conditionally'}, 'Evaluation': 'Dynamic', 'ChangeSource': 'ResourceAttribute', 'CausingEntity': handler + '.Arn'}
+
+        return [
+            {'ResourceChange': {'LogicalResourceId': bucket_handler, 'ResourceType': 'AWS::Lambda::Function', 'Action': 'Modify', 'Replacement': 'False', 'Scope': ['Properties'], 'Details': [code_detail()]}},
+            {'ResourceChange': {'LogicalResourceId': delete_handler, 'ResourceType': 'AWS::Lambda::Function', 'Action': 'Modify', 'Replacement': 'False', 'Scope': ['Properties'], 'Details': [code_detail()]}},
+            {'ResourceChange': {'LogicalResourceId': 'WebsiteDeployCustomResource' + site_suffix, 'ResourceType': 'Custom::CDKBucketDeployment', 'Action': 'Modify', 'Replacement': 'Conditional', 'Scope': ['Properties'], 'PhysicalResourceId': proof['physical_id'], 'Details': [token_detail(bucket_handler)]}},
+            {'ResourceChange': {'LogicalResourceId': 'WebsiteBucketAutoDeleteObjectsCustomResource' + auto_suffix, 'ResourceType': 'Custom::S3AutoDeleteObjects', 'Action': 'Modify', 'Replacement': 'Conditional', 'Scope': ['Properties'], 'Details': [token_detail(delete_handler)]}},
+        ]
+
+    def test_cdk_helper_code_and_service_token_update_passes(self):
+        changes = self.cdk_helper_changes()
+        tokens = d.review_routine_changes({'Changes': changes})
+        self.assertEqual([resource['LogicalResourceId'] for resource in tokens], [
+            'WebsiteDeployCustomResource76CF21F1',
+            'WebsiteBucketAutoDeleteObjectsCustomResource8750E461'])
+        rotated = d.review_routine_changes({'Changes': self.cdk_helper_changes('AABBCCDD', 'BBCCDDEE', '11223344', 'CCDDEEFF')})
+        self.assertEqual(len(rotated), 2)
+
+    def test_cdk_helper_non_code_property_rejected(self):
+        changes = self.cdk_helper_changes()
+        changes[0]['ResourceChange']['Details'][0]['Target'].update(Name='Runtime', RequiresRecreation='Conditionally', Path='/Properties/Runtime')
+        with self.assertRaises(ValueError):
+            d.review_routine_changes({'Changes': changes})
+
+    def test_helper_custom_resource_replacement_or_other_property_rejected(self):
+        replaced = self.cdk_helper_changes()
+        replaced[2]['ResourceChange']['Replacement'] = 'True'
+        with self.assertRaises(ValueError):
+            d.review_routine_changes({'Changes': replaced})
+        retargeted = self.cdk_helper_changes()
+        retargeted[3]['ResourceChange']['Details'][0]['Target']['Name'] = 'BucketName'
+        with self.assertRaises(ValueError):
+            d.review_routine_changes({'Changes': retargeted})
+        crossed = self.cdk_helper_changes()
+        crossed[2]['ResourceChange']['Details'][0]['CausingEntity'] = 'CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F.Arn'
+        with self.assertRaises(ValueError):
+            d.review_routine_changes({'Changes': crossed})
+
+    def test_unrelated_and_helper_iam_changes_still_rejected(self):
+        for logical_id, resource_type in [
+            ('WebsiteBucket75C24D94', 'AWS::S3::Bucket'),
+            ('CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265', 'AWS::IAM::Role'),
+            ('CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF', 'AWS::IAM::Policy'),
+        ]:
+            with self.subTest(logical_id=logical_id):
+                changes = self.cdk_helper_changes()
+                changes.append({'ResourceChange': {'LogicalResourceId': logical_id, 'ResourceType': resource_type, 'Action': 'Modify', 'Replacement': 'False', 'Scope': ['Properties'], 'Details': [{'Target': {'Attribute': 'Properties', 'Name': 'Code', 'RequiresRecreation': 'Never'}, 'Evaluation': 'Static', 'ChangeSource': 'DirectModification'}]}})
+                with self.assertRaises(ValueError):
+                    d.review_routine_changes({'Changes': changes})
+        added = self.cdk_helper_changes()
+        added[0]['ResourceChange']['Action'] = 'Add'
+        with self.assertRaises(ValueError):
+            d.review_routine_changes({'Changes': added})
+
+    def test_application_code_and_website_source_paths_remain(self):
+        application = {'ResourceChange': {'LogicalResourceId': 'FormSubmitFunctionF95FB5A4', 'ResourceType': 'AWS::Lambda::Function', 'Action': 'Modify', 'Replacement': 'False'}}
+        self.assertEqual(d.review_routine_changes({'Changes': [application]}), [])
+        website = {'ResourceChange': {'LogicalResourceId': d.SITE, 'ResourceType': 'Custom::CDKBucketDeployment', 'Action': 'Modify', 'Replacement': 'Conditional', 'Scope': ['Properties'], 'Details': [{'Target': {'Attribute': 'Properties', 'Name': 'SourceObjectKeys', 'RequiresRecreation': 'Conditionally'}, 'Evaluation': 'Static', 'ChangeSource': 'DirectModification'}]}}
+        self.assertEqual(d.review_routine_changes({'Changes': [website]}), [])
+
+    def test_helper_change_set_passes_changeset_and_stays_in_the_review_digest(self):
+        identities = json.loads((d.ROOT / '.infrastructure/deployment/deployed-function-identities.json').read_text())
+        proof = json.loads((d.ROOT / '.infrastructure/deployment/website-conditional-proof.json').read_text())
+        bucket_handler = 'CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536'
+        delete_handler = 'CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F'
+        auto_custom = 'WebsiteBucketAutoDeleteObjectsCustomResource8750E461'
+        old_key = 'a' * 64 + '.zip'
+        new_key = 'b' * 64 + '.zip'
+        shared_key = 'c' * 64 + '.zip'
+        version = 'version-one'
+
+        def function(key):
+            return {'Type': 'AWS::Lambda::Function', 'Properties': {'Code': {'S3Bucket': d.BUCKET, 'S3Key': key, 'S3ObjectVersion': version}, 'Handler': 'index.handler'}}
+
+        def template(helper_key):
+            resources = {logical_id: function(helper_key if logical_id in (bucket_handler, delete_handler) else shared_key) for logical_id in identities}
+            resources[d.SITE] = {'Type': 'Custom::CDKBucketDeployment', 'Properties': {'ServiceToken': {'Fn::GetAtt': [bucket_handler, 'Arn']}, 'SourceBucketNames': [d.BUCKET], 'SourceObjectKeys': [shared_key], 'Prune': True}}
+            resources[auto_custom] = {'Type': 'Custom::S3AutoDeleteObjects', 'Properties': {'ServiceToken': {'Fn::GetAtt': [delete_handler, 'Arn']}, 'BucketName': 'site'}}
+            resources['Role'] = {'Type': 'AWS::IAM::Role', 'Properties': {'Path': '/'}}
+            return {'Resources': resources}
+
+        current = template(old_key)
+        proposed = template(new_key)
+
+        def code_change(logical_id):
+            before = {'S3Bucket': d.BUCKET, 'S3Key': old_key, 'S3ObjectVersion': version}
+            after = {'S3Bucket': d.BUCKET, 'S3Key': new_key, 'S3ObjectVersion': version}
+            return {'ResourceChange': {
+                'LogicalResourceId': logical_id, 'PhysicalResourceId': identities[logical_id], 'ResourceType': 'AWS::Lambda::Function',
+                'Action': 'Modify', 'Replacement': 'False', 'Scope': ['Properties'],
+                'Details': [{'Target': {'Attribute': 'Properties', 'Name': 'Code', 'RequiresRecreation': 'Never', 'Path': '/Properties/Code/S3Key', 'BeforeValue': old_key, 'AfterValue': new_key, 'AttributeChangeType': 'Modify'}, 'Evaluation': 'Static', 'ChangeSource': 'DirectModification'}],
+                'BeforeContext': json.dumps({'Properties': {'Code': before, 'Handler': 'index.handler'}}),
+                'AfterContext': json.dumps({'Properties': {'Code': after, 'Handler': 'index.handler'}}),
+            }}
+
+        def token_change(logical_id, resource_type, handler, physical_id=None):
+            resource = {'LogicalResourceId': logical_id, 'ResourceType': resource_type, 'Action': 'Modify', 'Replacement': 'Conditional', 'Scope': ['Properties'], 'Details': [{'Target': {'Attribute': 'Properties', 'Name': 'ServiceToken', 'RequiresRecreation': 'Conditionally'}, 'Evaluation': 'Dynamic', 'ChangeSource': 'ResourceAttribute', 'CausingEntity': handler + '.Arn'}]}
+            if physical_id:
+                resource['PhysicalResourceId'] = physical_id
+            return {'ResourceChange': resource}
+
+        changes = [
+            code_change(bucket_handler), code_change(delete_handler),
+            token_change(d.SITE, 'Custom::CDKBucketDeployment', bucket_handler, proof['physical_id']),
+            token_change(auto_custom, 'Custom::S3AutoDeleteObjects', delete_handler),
+        ]
+        self.template = current
+        self.config['steady_state_baseline_sha256'] = d.sha(d.canonical(current))
+        context = {'schema': 1, 'source': 'c' * 40, 'config': d.sha(d.CONFIG.read_bytes()), 'template': d.sha(d.canonical(proposed)), 'executor': d.EXECUTOR, 'baseline': self.config['steady_state_baseline_sha256']}
+        result = copy.deepcopy(self.result)
+        result.update(ExecutionStatus='AVAILABLE', Description=d.canonical(context).decode(), Changes=changes)
+        self.result = result
+        original = self.aws_read
+
+        def aws(service, operation, **kwargs):
+            if (service, operation) == ('cloudformation', 'get-template') and kwargs.get('change_set_name'):
+                return {'TemplateBody': copy.deepcopy(proposed)}
+            return original(service, operation, **kwargs)
+
+        self.aws.side_effect = aws
+        with patch.object(d, 'source_gate', return_value='c' * 40):
+            review, digest = d.changeset(self.name)
+        self.assertEqual(digest, d.sha(d.canonical(review)))
+        self.assertEqual([change['ResourceChange']['LogicalResourceId'] for change in review['change_set']['Changes']], [
+            bucket_handler, delete_handler, d.SITE, auto_custom])
+        tampered = copy.deepcopy(review)
+        tampered['change_set']['Changes'][0]['ResourceChange']['Details'][0]['Target']['AfterValue'] = 'tampered'
+        self.assertNotEqual(digest, d.sha(d.canonical(tampered)))
+
 
 if __name__ == '__main__':
     unittest.main()
