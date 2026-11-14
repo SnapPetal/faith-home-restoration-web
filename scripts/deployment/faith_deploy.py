@@ -222,6 +222,11 @@ def reviewed_baseline(stack,template):
  need(result['ChangeSetId']==change_id and result['StackId']==STACK,'Executed change-set identity differs')
  need(stack.get('RoleARN')==EXECUTOR and result.get('RoleARN',EXECUTOR)==EXECUTOR and context['executor']==EXECUTOR,'Executed change-set executor differs')
  need(stable_changeset(result)==review['change_set'],'Executed change-set details differ from immutable review')
+ if 'classic_change_set' in review:
+  classic=describe_change_set(name)
+  need(not classic.get('NextToken') and classic['Status']=='CREATE_COMPLETE' and classic['ExecutionStatus']=='EXECUTE_COMPLETE','Reviewed classic change set was not fully executed')
+  need(classic['ChangeSetId']==change_id and classic['StackId']==STACK,'Executed classic change-set identity differs')
+  need(stable_changeset(classic)==review['classic_change_set'],'Executed classic change-set details differ from immutable review')
  need(json.loads(result['Description'])==context and context.get('schema')==1,'Executed review context differs')
  need(context['config']==sha(CONFIG.read_bytes()),'Executed review used different activation configuration')
  need(review['template']==template and context['template']==digest,'Live template differs from executed review')
@@ -396,18 +401,40 @@ def helper_service_token_change(resource,handlers):
   need(helper_handler_kind(lid,'AWS::Lambda::Function')==kind and lid in handlers,'Helper ServiceToken is not caused by its updated handler')
   causes.add(lid)
  need(len(causes)==1,'Helper ServiceToken cause is ambiguous')
-def unchanged_reference(resource,template,current):
- """CloudFormation lists a resource whose template body did not change when a GetAtt/Ref is re-evaluated.
- That is not a reviewed edit. Direct modifications and replacements still fail."""
- if template is None or current is None:return False
- lid=resource.get('LogicalResourceId')
- old=current.get('Resources',{}).get(lid);new=template.get('Resources',{}).get(lid)
- if old is None or old!=new:return False
- if resource.get('Action')!='Modify' or resource.get('Replacement')=='True':return False
+KNOWN_AFTER_APPLY='{{changeSet:KNOWN_AFTER_APPLY}}'
+def describe_change_set(name,values=False):
+ args={'stack_name':STACK,'change_set_name':name}
+ if values:args['include_property_values']=True
+ return aws('cloudformation','describe-change-set',**args)
+def change_by_id(result,label):
+ found={}
+ for change in result.get('Changes',[]):
+  lid=change['ResourceChange']['LogicalResourceId']
+  need(lid not in found,'Duplicate '+label+' change: '+lid);found[lid]=change
+ return found
+def known_after_apply(resource,template,current):
+ """Property-values-only rows are placeholders. A real AfterValue or a template edit fails."""
+ lid=resource['LogicalResourceId']
+ need(lid in (current.get('Resources') or {}) and current['Resources'][lid]==template['Resources'][lid],'Property-values-only resource differs from deployed template: '+lid)
  details=resource.get('Details') or []
- if not details:return False
- return all(detail.get('ChangeSource') in ('NoModification','ResourceAttribute','ResourceReference') for detail in details)
-def review_routine_changes(result,template=None,current=None):
+ need(details,'Property-values-only change has no details: '+lid)
+ for detail in details:need(detail_target(detail).get('AfterValue')==KNOWN_AFTER_APPLY,'Property-values-only change is not KNOWN_AFTER_APPLY: '+lid)
+def authoritative_changes(classic,detailed,template,current):
+ """Action and Replacement come from the classic view. Property values only annotate those resources."""
+ classic_by=change_by_id(classic,'classic');detailed_by=change_by_id(detailed,'property-values')
+ need(set(classic_by)<=set(detailed_by),'Classic change missing from property-values view')
+ merged=[]
+ for change in classic.get('Changes',[]):
+  classic_resource=change['ResourceChange'];lid=classic_resource['LogicalResourceId']
+  item=copy.deepcopy(detailed_by[lid]);resource=item['ResourceChange']
+  for field in ('Action','Replacement','ResourceType'):
+   if field in classic_resource:resource[field]=classic_resource[field]
+  merged.append(item)
+ for change in detailed.get('Changes',[]):
+  lid=change['ResourceChange']['LogicalResourceId']
+  if lid not in classic_by:known_after_apply(change['ResourceChange'],template,current)
+ return merged
+def review_routine_changes(result):
  """Allow application code/site changes and in-place CDK helper updates.
  Returns custom resources whose conditional replacement is only a ServiceToken
  re-point, so the website source proof is not applied to them. The caller keeps
@@ -424,41 +451,41 @@ def review_routine_changes(result,template=None,current=None):
     tokens.append(resource);continue
    # Source-key updates stay on the proved website path. Any other custom-resource change does not.
    if lid==SITE and resource.get('Action')=='Modify' and resource.get('Replacement')=='Conditional':continue
-   if unchanged_reference(resource,template,current):continue
    need(False,'Unreviewed resource/action/replacement: '+lid)
-  if unchanged_reference(resource,template,current):continue
   need(lid in allowed and resource['Action']=='Modify' and (resource.get('Replacement')=='False' or (lid==SITE and resource.get('Replacement')=='Conditional')),'Unreviewed resource/action/replacement: '+lid)
  for resource in tokens:helper_service_token_change(resource,handlers)
  return tokens
-def changeset(name):
- need(re.fullmatch(r'faith-isolated-update-[A-Za-z0-9-]{1,100}',name),'Invalid change-set namespace')
- result=aws('cloudformation','describe-change-set',stack_name=STACK,change_set_name=name,include_property_values=True)
+def change_set_ready(result):
  need(not result.get('NextToken'),'Paginated change set requires explicit review')
  need(result['StackId']==STACK and result['Status']=='CREATE_COMPLETE' and result['ExecutionStatus']=='AVAILABLE','Change set unavailable')
  if 'RoleARN' in result:need(result['RoleARN']==EXECUTOR,'Wrong change-set executor')
  need(sorted(result.get('Capabilities',[]))==['CAPABILITY_NAMED_IAM'],'Unexpected capabilities')
+def changeset(name):
+ need(re.fullmatch(r'faith-isolated-update-[A-Za-z0-9-]{1,100}',name),'Invalid change-set namespace')
+ classic=describe_change_set(name);values=describe_change_set(name,values=True)
+ change_set_ready(classic);change_set_ready(values)
+ need(classic.get('ChangeSetId')==values.get('ChangeSetId') and classic.get('Description')==values.get('Description'),'Change-set views differ')
  template=aws('cloudformation','get-template',stack_name=STACK,change_set_name=name,template_stage='Original')['TemplateBody']
  template=json.loads(template) if isinstance(template,str) else template;validate_template(template,config())
- context=json.loads(result['Description'])
+ context=json.loads(values['Description'])
  need(context.get('schema')==1 and context['source']==source_gate() and context['config']==sha(CONFIG.read_bytes()),'Change-set source/config provenance differs')
  need(context['template']==sha(canonical(template)),'Change-set template differs from publication')
  need(context['executor']==EXECUTOR,'Wrong declared executor')
  accepted=baseline();current=accepted['_accepted_template']
- # Compare the change set to the templates before the allow-list. An unchanged
- # resource can still appear in Changes when CloudFormation re-evaluates a Ref/GetAtt.
- helper_tokens=review_routine_changes(result,template,current)
+ # Classic view decides which resources change. Property values only describe those,
+ # plus placeholder rows whose AfterValue is known after apply.
+ authoritative={'Changes':authoritative_changes(classic,values,template,current)}
+ helper_tokens=review_routine_changes(authoritative)
  helper_ids={id(resource) for resource in helper_tokens}
- conditional=[x['ResourceChange'] for x in result.get('Changes',[]) if x['ResourceChange'].get('Replacement')=='Conditional' and id(x['ResourceChange']) not in helper_ids]
+ conditional=[x['ResourceChange'] for x in authoritative['Changes'] if x['ResourceChange'].get('Replacement')=='Conditional' and id(x['ResourceChange']) not in helper_ids]
  need(context.get('baseline')==accepted['_accepted_baseline']['sha256'],'Code/site review baseline changed')
  code_site_template_only(template,current)
- lambda_code_only_changes(result,template,current)
+ lambda_code_only_changes(authoritative,template,current)
  if conditional:
   need(len(conditional)==1,'Multiple Conditional resources')
-  conditional_website_change(conditional[0],template,current,context,result)
- # Bind every returned stable response field, not only Changes. Includes actual
- # parameters, capabilities, tags, notifications, rollback config and Description.
- stable=stable_changeset(result)
- review={'change_set':stable,'template':template,'context':context}
+  conditional_website_change(conditional[0],template,current,context,authoritative)
+ # Both views enter the digest. Status fields stay excluded from each.
+ review={'change_set':stable_changeset(values),'classic_change_set':stable_changeset(classic),'template':template,'context':context}
  return review,sha(canonical(review))
 def validate_asset_references(template,receipts):
  keys=set(template['Resources'][SITE]['Properties']['SourceObjectKeys'])
