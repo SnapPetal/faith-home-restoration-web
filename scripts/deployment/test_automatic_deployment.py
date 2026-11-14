@@ -331,6 +331,12 @@ class AutomaticDeploymentTests(unittest.TestCase):
         self.assertIn('REVIEW_SHA256: ${{ steps.prepare.outputs.review_sha256 }}', workflow)
         self.assertNotIn('cdk deploy', workflow)
         self.assertIn('contents: read', workflow)
+        readme = (d.ROOT / '.infrastructure/deployment/README.md').read_text()
+        self.assertIn('MaintainSixExistingFunctions', readme)
+        self.assertIn('DenyForeignMaintainSixExistingFunctions', readme)
+        self.assertIn('function:<name>:$LATEST', readme)
+        self.assertIn('CustomCDKBucketDeployment8693-YnwLH9lcfehb', readme)
+        self.assertIn('CustomS3AutoDeleteObjectsCust-rXSTCaWIl8bL', readme)
 
     def cdk_helper_changes(self, bucket_suffix='81C01536', delete_suffix='9D90184F', site_suffix='76CF21F1', auto_suffix='8750E461'):
         bucket_handler = 'CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C' + bucket_suffix

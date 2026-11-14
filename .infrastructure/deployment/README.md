@@ -66,6 +66,18 @@ The enforced bucket policy prevents unconditional writes, object/version deletio
 lifecycle-rule changes. The deploy role has the exact-bucket policy/lifecycle reads
 needed to verify this guard. Automatic deployment adds no IAM permissions.
 
+`FaithHomeCfnExecutionPolicy` is an inline policy on `FaithHomeCfnExecution`. It is
+not in this repository, and this workflow never calls IAM. CloudFormation updates
+function code with `lambda:UpdateFunctionCode` on the qualified ARN
+`arn:aws:lambda:us-east-1:664759038511:function:<name>:$LATEST`. Sid
+`MaintainSixExistingFunctions` must include each of the six existing function ARNs
+in `Resource`, and the same ARN with `:$LATEST`. Sid
+`DenyForeignMaintainSixExistingFunctions` must include both forms in `NotResource`.
+The unqualified ARN alone makes that deny match the helper updates for
+`faith-home-app-stack-CustomCDKBucketDeployment8693-YnwLH9lcfehb` and
+`faith-home-app-stack-CustomS3AutoDeleteObjectsCust-rXSTCaWIl8bL`. The live policy
+already lists those twelve ARNs. Merging this note does not change it.
+
 `FaithHomeCdkDeployPolicy` is an inline policy on `FaithHomeCdkDeploy`. It is not
 a CloudFormation resource in `faith-home-app-stack`, and this workflow never calls
 IAM. The service authorization actions table lists `cloudformation:ChangeSetName`
