@@ -23,6 +23,7 @@ export interface GithubOidcStackProps extends cdk.StackProps {
 /**
  * Faith-only entry role. The existing owned inline policy is replaced in place;
  * no shared bootstrap roles, TagSession or direct executor assumption remain.
+ * This stack does not own inline policy FaithHomeCdkDeployPolicy.
  */
 export class GithubOidcStack extends cdk.Stack {
   public readonly deployRole: iam.Role;

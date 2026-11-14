@@ -50,6 +50,23 @@ The enforced bucket policy prevents unconditional writes, object/version deletio
 lifecycle-rule changes. The deploy role has the exact-bucket policy/lifecycle reads
 needed to verify this guard. Automatic deployment adds no IAM permissions.
 
+`FaithHomeCdkDeployPolicy` is an inline policy on `FaithHomeCdkDeploy`. It is not
+a CloudFormation resource in `faith-home-app-stack`, and this workflow never calls
+IAM. The service authorization actions table lists `cloudformation:ChangeSetName`
+for `DescribeChangeSet`, but the key's description and the CloudFormation IAM
+guide limit it to execute and delete. A describe of a matching
+`faith-isolated-update-*` name was an explicit deny, which is how `StringNotLike`
+evaluates when the key is absent. `ExecuteChangeSet` and `DeleteChangeSet`
+stay on their existing name condition and resource. The patch only removes
+`DescribeChangeSet` from those two statements. Describe is allowed only for the
+exact `faith-home-app-stack` ARN. The reviewed statements are
+`faith-cdk-deploy-change-set-statements.json`. Apply the patch with
+`scripts/deployment/deploy_role_policy.py` to a downloaded policy document, then
+`iam:PutRolePolicy` from a principal that already administers this role. Merging
+the source does not change the live policy. The entry role and this deploy role
+cannot apply it: the entry policy allows only `sts:AssumeRole` and
+`cloudformation:DescribeStacks`, and the routine template guard rejects IAM edits.
+
 All seven original archives (six Lambda ZIPs and current d022 website) must be reused
 from verified staged receipts with extracted-file and executable-bit equality; they
 are not rebuilt over the existing key. Future semantically identical existing ZIPs
