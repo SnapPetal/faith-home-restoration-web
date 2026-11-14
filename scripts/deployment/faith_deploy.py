@@ -2,7 +2,7 @@
 """Explicit Faith-only publisher/CFN client. CDK is synthesis-only, never deployment.
 CLI is executed only by publish/prepare/execute with activation manifest enabled.
 """
-import argparse,base64,copy,hashlib,json,os,re,subprocess,time,zipfile,tempfile,io,stat
+import argparse,base64,copy,hashlib,json,os,re,subprocess,sys,time,zipfile,tempfile,io,stat
 from pathlib import Path
 from urllib.parse import quote
 ROOT=Path(__file__).resolve().parents[2]
@@ -58,7 +58,10 @@ def aws(service,operation,**kwargs):
    need(v,'Use omission rather than false CLI flags')
   else:args+=[json.dumps(v,separators=(',',':')) if isinstance(v,(list,dict)) else str(v)]
  if outfile is not None:args.append(str(outfile))
- p=subprocess.run(args,check=True,capture_output=True,text=True)
+ p=subprocess.run(args,check=False,capture_output=True,text=True)
+ if p.returncode:
+  if p.stderr:print(p.stderr,file=sys.stderr,end='' if p.stderr.endswith('\n') else '\n')
+  raise subprocess.CalledProcessError(p.returncode,args,output=p.stdout,stderr=p.stderr)
  return json.loads(p.stdout) if p.stdout.strip() else {}
 def safe_path(base,value):
  p=(base/value).resolve();need(p.is_relative_to(base.resolve()),'Asset path escapes assembly');return p
@@ -576,6 +579,9 @@ def store_review(path):
  if any(o['Key']==index_key for o in listed.get('Contents',[])):verify_object(head(index_key),expected)
  else:r=put(tmp,index_key,expected['sha256_base64']);verify_object(head(index_key,r['VersionId']),expected)
  print('Durable private review: s3://'+BUCKET+'/'+key+' ; version '+h['VersionId']+' ; review SHA256 '+digest)
+def missing_change_set(err):
+ text=(err.stderr or '')+(err.output if isinstance(err.output,str) else '')
+ return 'ChangeSetNotFound' in text
 def execute(name,expected_digest):
  source_gate();baseline()
  # Require the durable discovery record too, including on manual execution.
@@ -600,8 +606,13 @@ def execute(name,expected_digest):
  for _ in range(180):
   s=aws('cloudformation','describe-stacks',stack_name=STACK)['Stacks'][0]
   if s['StackStatus']=='UPDATE_COMPLETE':
-   cs=aws('cloudformation','describe-change-set',stack_name=STACK,change_set_name=name)
-   if cs['ExecutionStatus']!='EXECUTE_COMPLETE':time.sleep(10);continue
+   # A successful execution deletes the stack's change sets, so describe can
+   # return ChangeSetNotFound. The template comparison below is the real check.
+   try:cs=aws('cloudformation','describe-change-set',stack_name=STACK,change_set_name=name)
+   except subprocess.CalledProcessError as err:
+    if not missing_change_set(err):raise
+    cs=None
+   if cs is not None and cs.get('ExecutionStatus')!='EXECUTE_COMPLETE':time.sleep(10);continue
    actual=aws('cloudformation','get-template',stack_name=STACK,template_stage='Original')['TemplateBody'];actual=json.loads(actual) if isinstance(actual,str) else actual
    need(actual==expected,'Deployed template differs from approved change set');website_recheck(current)
    print('CloudFormation UPDATE_COMPLETE and template exact. Application health remains to verify. New baseline SHA256 '+sha(canonical(actual)));return

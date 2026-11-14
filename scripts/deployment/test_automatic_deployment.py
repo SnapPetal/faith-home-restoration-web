@@ -1,6 +1,7 @@
 """Offline regression tests. No credentials, network, or third-party packages needed."""
 import copy
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ from unittest.mock import Mock, patch
 spec = importlib.util.spec_from_file_location('faith_deploy_under_test', Path(__file__).with_name('faith_deploy.py'))
 d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
+REAL_AWS = d.aws
 
 
 class AutomaticDeploymentTests(unittest.TestCase):
@@ -337,6 +339,69 @@ class AutomaticDeploymentTests(unittest.TestCase):
         self.assertIn('function:<name>:$LATEST', readme)
         self.assertIn('CustomCDKBucketDeployment8693-YnwLH9lcfehb', readme)
         self.assertIn('CustomS3AutoDeleteObjectsCust-rXSTCaWIl8bL', readme)
+
+    def test_aws_cli_failure_prints_stderr(self):
+        stderr = 'An error occurred (ChangeSetNotFound) when calling the DescribeChangeSet operation: ChangeSet does not exist\n'
+        def run(args, check, capture_output, text):
+            return subprocess.CompletedProcess(args, 254, stdout='', stderr=stderr)
+        captured = io.StringIO()
+        with patch.object(d.subprocess, 'run', side_effect=run), patch.object(d.sys, 'stderr', captured):
+            with self.assertRaises(subprocess.CalledProcessError) as raised:
+                REAL_AWS('cloudformation', 'describe-change-set', stack_name=d.STACK, change_set_name=self.name)
+        self.assertIn('ChangeSetNotFound', captured.getvalue())
+        self.assertIn('ChangeSetNotFound', raised.exception.stderr)
+
+    def test_execute_accepts_deleted_change_set_after_update_complete(self):
+        review = {'change_set': d.stable_changeset(self.result), 'classic_change_set': {'Changes': []}, 'template': copy.deepcopy(self.template), 'context': copy.deepcopy(self.context)}
+        full = {**review, 'asset_receipts': copy.deepcopy(self.receipts)}
+        digest = d.sha(d.canonical(full))
+        self.index = {'name': self.name, 'review_sha256': digest}
+        self.saved = {'name': self.name, 'review_sha256': digest, 'review': full}
+        operations = []
+
+        def aws(service, operation, **kwargs):
+            operations.append(operation)
+            if operation == 'execute-change-set':
+                return {}
+            if operation == 'describe-stacks':
+                return {'Stacks': [{'StackStatus': 'UPDATE_COMPLETE', 'StackId': d.STACK}]}
+            if operation == 'describe-change-set':
+                raise subprocess.CalledProcessError(254, ['aws'], stderr='An error occurred (ChangeSetNotFound) when calling the DescribeChangeSet operation')
+            if operation == 'get-template':
+                return {'TemplateBody': copy.deepcopy(self.template)}
+            if operation == 'head-object':
+                receipt = self.receipts[self.key]
+                return {'VersionId': receipt['version_id'], 'ChecksumSHA256': receipt['sha256_base64'], 'ContentLength': receipt['bytes'], 'ServerSideEncryption': 'AES256'}
+            raise AssertionError(operation)
+
+        with patch.object(d, 'source_gate', return_value='c' * 40), patch.object(d, 'baseline'), patch.object(d, 'changeset', return_value=(copy.deepcopy(review), 'unused')), patch.object(d, 'aws', side_effect=aws):
+            d.execute(self.name, digest)
+        self.assertEqual(operations, ['head-object', 'execute-change-set', 'describe-stacks', 'describe-change-set', 'get-template'])
+        self.recheck.assert_called()
+
+    def test_execute_still_fails_when_change_set_error_is_not_missing(self):
+        review = {'change_set': d.stable_changeset(self.result), 'template': copy.deepcopy(self.template), 'context': copy.deepcopy(self.context)}
+        full = {**review, 'asset_receipts': copy.deepcopy(self.receipts)}
+        digest = d.sha(d.canonical(full))
+        self.index = {'name': self.name, 'review_sha256': digest}
+        self.saved = {'name': self.name, 'review_sha256': digest, 'review': full}
+
+        def aws(service, operation, **kwargs):
+            if operation == 'head-object':
+                receipt = self.receipts[self.key]
+                return {'VersionId': receipt['version_id'], 'ChecksumSHA256': receipt['sha256_base64'], 'ContentLength': receipt['bytes'], 'ServerSideEncryption': 'AES256'}
+            if operation == 'execute-change-set':
+                return {}
+            if operation == 'describe-stacks':
+                return {'Stacks': [{'StackStatus': 'UPDATE_COMPLETE'}]}
+            if operation == 'describe-change-set':
+                raise subprocess.CalledProcessError(254, ['aws'], stderr='An error occurred (AccessDenied) when calling the DescribeChangeSet operation')
+            raise AssertionError(operation)
+
+        with patch.object(d, 'source_gate', return_value='c' * 40), patch.object(d, 'baseline'), patch.object(d, 'changeset', return_value=(copy.deepcopy(review), 'unused')), patch.object(d, 'aws', side_effect=aws):
+            with self.assertRaises(subprocess.CalledProcessError) as raised:
+                d.execute(self.name, digest)
+        self.assertIn('AccessDenied', raised.exception.stderr)
 
     def cdk_helper_changes(self, bucket_suffix='81C01536', delete_suffix='9D90184F', site_suffix='76CF21F1', auto_suffix='8750E461'):
         bucket_handler = 'CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C' + bucket_suffix
