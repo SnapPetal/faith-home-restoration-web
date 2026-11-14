@@ -387,33 +387,74 @@ class AutomaticDeploymentTests(unittest.TestCase):
             'WebsiteBucketAutoDeleteObjectsCustomResource8750E461',
             'WebsiteDeployCustomResource76CF21F1'])
 
-    def test_unchanged_aplos_permission_is_not_reviewed_as_a_change(self):
-        permission_id = 'AplosToKlaviyoScheduleAllowEventRulefaithhomeappstackAplosToKlaviyoFunctionCB97A457B5E6F665'
-        permission = {'Type': 'AWS::Lambda::Permission', 'Properties': {
-            'Action': 'lambda:InvokeFunction',
-            'FunctionName': {'Fn::GetAtt': ['AplosToKlaviyoFunction86B1F945', 'Arn']},
-            'Principal': 'events.amazonaws.com',
-            'SourceArn': {'Fn::GetAtt': ['AplosToKlaviyoScheduleB5F93BC2', 'Arn']}}}
-        changes = self.live_helper_change_set()
-        template = {'Resources': {permission_id: permission}}
-        # The permission is only in the template. The four helper changes do not name it.
-        self.assertEqual(len(d.review_routine_changes({'Changes': changes}, template, template)), 2)
-        # DescribeChangeSet still lists it when FunctionName's GetAtt is re-evaluated. The template body is identical.
-        noise = {'ResourceChange': {
-            'LogicalResourceId': permission_id, 'ResourceType': 'AWS::Lambda::Permission', 'Action': 'Modify', 'Replacement': 'False',
-            'Details': [{'Target': {'Attribute': 'Properties', 'Name': 'FunctionName', 'RequiresRecreation': 'Never'}, 'Evaluation': 'Dynamic', 'ChangeSource': 'ResourceAttribute', 'CausingEntity': 'AplosToKlaviyoFunction86B1F945.Arn'}]}}
-        tokens = d.review_routine_changes({'Changes': changes + [noise]}, template, template)
+    def property_value_views(self):
+        """Classic DescribeChangeSet is the 4 helper changes. IncludePropertyValues adds 27 KNOWN_AFTER_APPLY rows."""
+        classic_changes = self.live_helper_change_set()
+        spurious = [
+            ('AplosToKlaviyoScheduleAllowEventRulefaithhomeappstackAplosToKlaviyoFunctionCB97A457B5E6F665', 'AWS::Lambda::Permission'),
+            ('NewsletterApiECAEF2CC', 'AWS::ApiGateway::RestApi'),
+            ('NewsletterApinewsletter7D8EF847', 'AWS::ApiGateway::Resource'),
+            ('NewsletterApinewslettersubscribe5D5E738A', 'AWS::ApiGateway::Resource'),
+            ('NewsletterApiformsEA1C221F', 'AWS::ApiGateway::Resource'),
+            ('NewsletterApiformsapply61EA614C', 'AWS::ApiGateway::Resource'),
+            ('NewsletterApiformscontact305D53F5', 'AWS::ApiGateway::Resource'),
+            ('NewsletterApiformsvolunteerFD6539AD', 'AWS::ApiGateway::Resource'),
+            ('NewsletterApiOPTIONSE5DFA854', 'AWS::ApiGateway::Method'),
+            ('NewsletterApinewsletterOPTIONSD205A98B', 'AWS::ApiGateway::Method'),
+            ('NewsletterApinewslettersubscribeOPTIONSAB77DDE3', 'AWS::ApiGateway::Method'),
+            ('NewsletterApinewslettersubscribePOST92D36835', 'AWS::ApiGateway::Method'),
+            ('NewsletterApiformsOPTIONS337F9DAC', 'AWS::ApiGateway::Method'),
+            ('NewsletterApiformsapplyOPTIONSC22B973B', 'AWS::ApiGateway::Method'),
+            ('NewsletterApiformsapplyPOSTE1391C40', 'AWS::ApiGateway::Method'),
+            ('NewsletterApiformscontactOPTIONSF1B6EC6B', 'AWS::ApiGateway::Method'),
+            ('NewsletterApiformscontactPOSTC39E773A', 'AWS::ApiGateway::Method'),
+            ('FaithHomeEmailIdentityDkimDnsToken1DD5F88E6', 'AWS::Route53::RecordSet'),
+            ('FaithHomeEmailIdentityDkimDnsToken21D319015', 'AWS::Route53::RecordSet'),
+            ('FaithHomeEmailIdentityDkimDnsToken394DD0EA9', 'AWS::Route53::RecordSet'),
+            ('WebsiteDomainAlias4A867D25', 'AWS::Route53::RecordSet'),
+            ('WebsiteDomainAliasIpv66976D361', 'AWS::Route53::RecordSet'),
+            ('RedirectRedirectAliasRecord38a574E46888C9', 'AWS::Route53::RecordSet'),
+            ('RedirectRedirectAliasRecordSix38a57496FB1BC7', 'AWS::Route53::RecordSet'),
+            ('FormSubmitFunctionServiceRoleDefaultPolicyC8A9D1BC', 'AWS::IAM::Policy'),
+            ('WebsiteDist09C4ADD9', 'AWS::CloudFront::Distribution'),
+            ('RedirectRedirectDistributionCFDistribution9866C854', 'AWS::CloudFront::Distribution'),
+        ]
+        self.assertEqual(len(spurious), 27)
+        resources = {logical_id: {'Type': resource_type, 'Properties': {'Marker': logical_id}} for logical_id, resource_type in spurious}
+        detailed = classic_changes + [{
+            'ResourceChange': {
+                'LogicalResourceId': logical_id, 'ResourceType': resource_type, 'Action': 'Modify', 'Replacement': 'True', 'Scope': ['Properties'],
+                'Details': [{'Target': {'Attribute': 'Properties', 'Name': 'DistributionConfig' if resource_type == 'AWS::CloudFront::Distribution' else 'FunctionName', 'RequiresRecreation': 'Always', 'AfterValue': '{{changeSet:KNOWN_AFTER_APPLY}}', 'AttributeChangeType': 'Modify'}, 'Evaluation': 'Static', 'ChangeSource': 'DirectModification'}],
+            },
+        } for logical_id, resource_type in spurious]
+        self.assertEqual(len(detailed), 31)
+        return classic_changes, detailed, {'Resources': resources}
+
+    def test_classic_change_set_ignores_known_after_apply_placeholders(self):
+        classic_changes, detailed, template = self.property_value_views()
+        authoritative = d.authoritative_changes({'Changes': classic_changes}, {'Changes': detailed}, template, template)
+        self.assertEqual([change['ResourceChange']['LogicalResourceId'] for change in authoritative], [
+            'CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536',
+            'CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F',
+            'WebsiteBucketAutoDeleteObjectsCustomResource8750E461',
+            'WebsiteDeployCustomResource76CF21F1'])
+        tokens = d.review_routine_changes({'Changes': authoritative})
         self.assertEqual([resource['LogicalResourceId'] for resource in tokens], [
             'WebsiteBucketAutoDeleteObjectsCustomResource8750E461', 'WebsiteDeployCustomResource76CF21F1'])
-        edited = copy.deepcopy(template)
-        edited['Resources'][permission_id]['Properties']['Principal'] = 'lambda.amazonaws.com'
+        review = {'change_set': d.stable_changeset({'Changes': detailed, 'ChangeSetId': 'values'}), 'classic_change_set': d.stable_changeset({'Changes': classic_changes, 'ChangeSetId': 'classic'})}
+        digest = d.sha(d.canonical(review))
+        for key in ('change_set', 'classic_change_set'):
+            tampered = copy.deepcopy(review)
+            tampered[key]['Changes'][0]['ResourceChange']['Action'] = 'Remove'
+            self.assertNotEqual(digest, d.sha(d.canonical(tampered)))
+        real_value = copy.deepcopy(detailed)
+        real_value[-1]['ResourceChange']['Details'][0]['Target']['AfterValue'] = 'actual-distribution-config'
         with self.assertRaises(ValueError):
-            d.review_routine_changes({'Changes': changes + [noise]}, edited, template)
-        direct = copy.deepcopy(noise)
-        direct['ResourceChange']['Details'][0]['ChangeSource'] = 'DirectModification'
-        direct['ResourceChange']['Details'][0].pop('CausingEntity')
+            d.authoritative_changes({'Changes': classic_changes}, {'Changes': real_value}, template, template)
+        drifted = copy.deepcopy(template)
+        drifted['Resources'][detailed[-1]['ResourceChange']['LogicalResourceId']]['Properties']['Marker'] = 'edited'
         with self.assertRaises(ValueError):
-            d.review_routine_changes({'Changes': [direct]}, template, template)
+            d.authoritative_changes({'Changes': classic_changes}, {'Changes': detailed}, drifted, template)
 
     def test_cdk_helper_code_and_service_token_update_passes(self):
         changes = self.cdk_helper_changes()
@@ -529,6 +570,7 @@ class AutomaticDeploymentTests(unittest.TestCase):
         with patch.object(d, 'source_gate', return_value='c' * 40):
             review, digest = d.changeset(self.name)
         self.assertEqual(digest, d.sha(d.canonical(review)))
+        self.assertEqual(review['classic_change_set']['Changes'], review['change_set']['Changes'])
         self.assertEqual([change['ResourceChange']['LogicalResourceId'] for change in review['change_set']['Changes']], [
             bucket_handler, delete_handler, d.SITE, auto_custom])
         tampered = copy.deepcopy(review)
