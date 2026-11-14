@@ -387,6 +387,34 @@ class AutomaticDeploymentTests(unittest.TestCase):
             'WebsiteBucketAutoDeleteObjectsCustomResource8750E461',
             'WebsiteDeployCustomResource76CF21F1'])
 
+    def test_unchanged_aplos_permission_is_not_reviewed_as_a_change(self):
+        permission_id = 'AplosToKlaviyoScheduleAllowEventRulefaithhomeappstackAplosToKlaviyoFunctionCB97A457B5E6F665'
+        permission = {'Type': 'AWS::Lambda::Permission', 'Properties': {
+            'Action': 'lambda:InvokeFunction',
+            'FunctionName': {'Fn::GetAtt': ['AplosToKlaviyoFunction86B1F945', 'Arn']},
+            'Principal': 'events.amazonaws.com',
+            'SourceArn': {'Fn::GetAtt': ['AplosToKlaviyoScheduleB5F93BC2', 'Arn']}}}
+        changes = self.live_helper_change_set()
+        template = {'Resources': {permission_id: permission}}
+        # The permission is only in the template. The four helper changes do not name it.
+        self.assertEqual(len(d.review_routine_changes({'Changes': changes}, template, template)), 2)
+        # DescribeChangeSet still lists it when FunctionName's GetAtt is re-evaluated. The template body is identical.
+        noise = {'ResourceChange': {
+            'LogicalResourceId': permission_id, 'ResourceType': 'AWS::Lambda::Permission', 'Action': 'Modify', 'Replacement': 'False',
+            'Details': [{'Target': {'Attribute': 'Properties', 'Name': 'FunctionName', 'RequiresRecreation': 'Never'}, 'Evaluation': 'Dynamic', 'ChangeSource': 'ResourceAttribute', 'CausingEntity': 'AplosToKlaviyoFunction86B1F945.Arn'}]}}
+        tokens = d.review_routine_changes({'Changes': changes + [noise]}, template, template)
+        self.assertEqual([resource['LogicalResourceId'] for resource in tokens], [
+            'WebsiteBucketAutoDeleteObjectsCustomResource8750E461', 'WebsiteDeployCustomResource76CF21F1'])
+        edited = copy.deepcopy(template)
+        edited['Resources'][permission_id]['Properties']['Principal'] = 'lambda.amazonaws.com'
+        with self.assertRaises(ValueError):
+            d.review_routine_changes({'Changes': changes + [noise]}, edited, template)
+        direct = copy.deepcopy(noise)
+        direct['ResourceChange']['Details'][0]['ChangeSource'] = 'DirectModification'
+        direct['ResourceChange']['Details'][0].pop('CausingEntity')
+        with self.assertRaises(ValueError):
+            d.review_routine_changes({'Changes': [direct]}, template, template)
+
     def test_cdk_helper_code_and_service_token_update_passes(self):
         changes = self.cdk_helper_changes()
         tokens = d.review_routine_changes({'Changes': changes})

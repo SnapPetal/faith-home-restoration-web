@@ -396,7 +396,18 @@ def helper_service_token_change(resource,handlers):
   need(helper_handler_kind(lid,'AWS::Lambda::Function')==kind and lid in handlers,'Helper ServiceToken is not caused by its updated handler')
   causes.add(lid)
  need(len(causes)==1,'Helper ServiceToken cause is ambiguous')
-def review_routine_changes(result):
+def unchanged_reference(resource,template,current):
+ """CloudFormation lists a resource whose template body did not change when a GetAtt/Ref is re-evaluated.
+ That is not a reviewed edit. Direct modifications and replacements still fail."""
+ if template is None or current is None:return False
+ lid=resource.get('LogicalResourceId')
+ old=current.get('Resources',{}).get(lid);new=template.get('Resources',{}).get(lid)
+ if old is None or old!=new:return False
+ if resource.get('Action')!='Modify' or resource.get('Replacement')=='True':return False
+ details=resource.get('Details') or []
+ if not details:return False
+ return all(detail.get('ChangeSource') in ('NoModification','ResourceAttribute','ResourceReference') for detail in details)
+def review_routine_changes(result,template=None,current=None):
  """Allow application code/site changes and in-place CDK helper updates.
  Returns custom resources whose conditional replacement is only a ServiceToken
  re-point, so the website source proof is not applied to them. The caller keeps
@@ -413,7 +424,9 @@ def review_routine_changes(result):
     tokens.append(resource);continue
    # Source-key updates stay on the proved website path. Any other custom-resource change does not.
    if lid==SITE and resource.get('Action')=='Modify' and resource.get('Replacement')=='Conditional':continue
+   if unchanged_reference(resource,template,current):continue
    need(False,'Unreviewed resource/action/replacement: '+lid)
+  if unchanged_reference(resource,template,current):continue
   need(lid in allowed and resource['Action']=='Modify' and (resource.get('Replacement')=='False' or (lid==SITE and resource.get('Replacement')=='Conditional')),'Unreviewed resource/action/replacement: '+lid)
  for resource in tokens:helper_service_token_change(resource,handlers)
  return tokens
@@ -424,16 +437,18 @@ def changeset(name):
  need(result['StackId']==STACK and result['Status']=='CREATE_COMPLETE' and result['ExecutionStatus']=='AVAILABLE','Change set unavailable')
  if 'RoleARN' in result:need(result['RoleARN']==EXECUTOR,'Wrong change-set executor')
  need(sorted(result.get('Capabilities',[]))==['CAPABILITY_NAMED_IAM'],'Unexpected capabilities')
- helper_tokens=review_routine_changes(result)
  template=aws('cloudformation','get-template',stack_name=STACK,change_set_name=name,template_stage='Original')['TemplateBody']
  template=json.loads(template) if isinstance(template,str) else template;validate_template(template,config())
  context=json.loads(result['Description'])
  need(context.get('schema')==1 and context['source']==source_gate() and context['config']==sha(CONFIG.read_bytes()),'Change-set source/config provenance differs')
  need(context['template']==sha(canonical(template)),'Change-set template differs from publication')
  need(context['executor']==EXECUTOR,'Wrong declared executor')
+ accepted=baseline();current=accepted['_accepted_template']
+ # Compare the change set to the templates before the allow-list. An unchanged
+ # resource can still appear in Changes when CloudFormation re-evaluates a Ref/GetAtt.
+ helper_tokens=review_routine_changes(result,template,current)
  helper_ids={id(resource) for resource in helper_tokens}
  conditional=[x['ResourceChange'] for x in result.get('Changes',[]) if x['ResourceChange'].get('Replacement')=='Conditional' and id(x['ResourceChange']) not in helper_ids]
- accepted=baseline();current=accepted['_accepted_template']
  need(context.get('baseline')==accepted['_accepted_baseline']['sha256'],'Code/site review baseline changed')
  code_site_template_only(template,current)
  lambda_code_only_changes(result,template,current)

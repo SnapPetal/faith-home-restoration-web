@@ -32,7 +32,8 @@ plus an 8-hex path hash. The auto-delete custom resource is not the website
 deployment resource. Code must be a direct modification that never recreates the
 function. ServiceToken must conditionally require recreation and its
 CausingEntity must be that handler's Arn. The same provider UUID prefixes the
-helper role and policy; those IDs are not 40 hex digits, so IAM changes still fail. Runtime, Handler, Layers, IAM, roles, policies,
+helper role and policy; those IDs are not 40 hex digits, so IAM changes still fail.
+CloudFormation can also list a resource whose template body did not change, because a Ref or GetAtt was re-evaluated. That entry is ignored. A direct modification or a replacement of the same resource still fails. Runtime, Handler, Layers, IAM, roles, policies,
 Add/Remove, Replacement True and any other property still fail. The reviewed
 digest is the whole change set, so these helper changes are covered. Resource
 identities stay frozen: a new logical ID is still a separate reviewed migration.
