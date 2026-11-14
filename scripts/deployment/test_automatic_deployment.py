@@ -388,8 +388,15 @@ class AutomaticDeploymentTests(unittest.TestCase):
             'WebsiteDeployCustomResource76CF21F1'])
 
     def property_value_views(self):
-        """Classic DescribeChangeSet is the 4 helper changes. IncludePropertyValues adds 27 KNOWN_AFTER_APPLY rows."""
+        """Classic view is the 4 helper changes. Property values keep the 2 Lambdas, repeat Code, and add 27 placeholders. The custom resources are absent there."""
         classic_changes = self.live_helper_change_set()
+        lambdas = []
+        for change in classic_changes:
+            if change['ResourceChange']['ResourceType'] != 'AWS::Lambda::Function':
+                continue
+            detailed = copy.deepcopy(change)
+            detailed['ResourceChange']['Details'] = change['ResourceChange']['Details'] * 2
+            lambdas.append(detailed)
         spurious = [
             ('AplosToKlaviyoScheduleAllowEventRulefaithhomeappstackAplosToKlaviyoFunctionCB97A457B5E6F665', 'AWS::Lambda::Permission'),
             ('NewsletterApiECAEF2CC', 'AWS::ApiGateway::RestApi'),
@@ -419,15 +426,17 @@ class AutomaticDeploymentTests(unittest.TestCase):
             ('WebsiteDist09C4ADD9', 'AWS::CloudFront::Distribution'),
             ('RedirectRedirectDistributionCFDistribution9866C854', 'AWS::CloudFront::Distribution'),
         ]
+        self.assertEqual(len(lambdas), 2)
         self.assertEqual(len(spurious), 27)
+        self.assertNotIn('WebsiteBucketAutoDeleteObjectsCustomResource8750E461', [change['ResourceChange']['LogicalResourceId'] for change in lambdas])
         resources = {logical_id: {'Type': resource_type, 'Properties': {'Marker': logical_id}} for logical_id, resource_type in spurious}
-        detailed = classic_changes + [{
+        detailed = lambdas + [{
             'ResourceChange': {
                 'LogicalResourceId': logical_id, 'ResourceType': resource_type, 'Action': 'Modify', 'Replacement': 'True', 'Scope': ['Properties'],
                 'Details': [{'Target': {'Attribute': 'Properties', 'Name': 'DistributionConfig' if resource_type == 'AWS::CloudFront::Distribution' else 'FunctionName', 'RequiresRecreation': 'Always', 'AfterValue': '{{changeSet:KNOWN_AFTER_APPLY}}', 'AttributeChangeType': 'Modify'}, 'Evaluation': 'Static', 'ChangeSource': 'DirectModification'}],
             },
         } for logical_id, resource_type in spurious]
-        self.assertEqual(len(detailed), 31)
+        self.assertEqual(len(detailed), 29)
         return classic_changes, detailed, {'Resources': resources}
 
     def test_classic_change_set_ignores_known_after_apply_placeholders(self):
@@ -438,6 +447,7 @@ class AutomaticDeploymentTests(unittest.TestCase):
             'CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F',
             'WebsiteBucketAutoDeleteObjectsCustomResource8750E461',
             'WebsiteDeployCustomResource76CF21F1'])
+        self.assertEqual(len(authoritative[0]['ResourceChange']['Details']), 2)
         tokens = d.review_routine_changes({'Changes': authoritative})
         self.assertEqual([resource['LogicalResourceId'] for resource in tokens], [
             'WebsiteBucketAutoDeleteObjectsCustomResource8750E461', 'WebsiteDeployCustomResource76CF21F1'])
@@ -455,6 +465,41 @@ class AutomaticDeploymentTests(unittest.TestCase):
         drifted['Resources'][detailed[-1]['ResourceChange']['LogicalResourceId']]['Properties']['Marker'] = 'edited'
         with self.assertRaises(ValueError):
             d.authoritative_changes({'Changes': classic_changes}, {'Changes': detailed}, drifted, template)
+        classic_only_bucket = classic_changes + [{'ResourceChange': {'LogicalResourceId': 'WebsiteBucket75C24D94', 'ResourceType': 'AWS::S3::Bucket', 'Action': 'Modify', 'Replacement': 'False', 'Details': [{'Target': {'Attribute': 'Properties', 'Name': 'BucketName', 'RequiresRecreation': 'Always'}, 'ChangeSource': 'DirectModification'}]}}]
+        with self.assertRaises(ValueError):
+            d.authoritative_changes({'Changes': classic_only_bucket}, {'Changes': detailed}, template, template)
+
+    def test_live_views_pass_code_and_template_guards(self):
+        identities = json.loads((d.ROOT / '.infrastructure/deployment/deployed-function-identities.json').read_text())
+        bucket_handler = 'CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536'
+        delete_handler = 'CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F'
+        auto_custom = 'WebsiteBucketAutoDeleteObjectsCustomResource8750E461'
+        old_key, new_key, shared_key, version = 'a' * 64 + '.zip', 'b' * 64 + '.zip', 'c' * 64 + '.zip', 'version-one'
+        classic_changes, detailed, placeholder_template = self.property_value_views()
+        for change in detailed:
+            resource = change['ResourceChange']
+            if resource['ResourceType'] != 'AWS::Lambda::Function':
+                continue
+            detail = {'Target': {'Attribute': 'Properties', 'Name': 'Code', 'RequiresRecreation': 'Never', 'Path': '/Properties/Code/S3Key', 'BeforeValue': old_key, 'AfterValue': new_key, 'AttributeChangeType': 'Modify'}, 'Evaluation': 'Static', 'ChangeSource': 'DirectModification'}
+            resource['Details'] = [detail, copy.deepcopy(detail)]
+            resource['PhysicalResourceId'] = identities[resource['LogicalResourceId']]
+            resource['Scope'] = ['Properties']
+
+        def function(key):
+            return {'Type': 'AWS::Lambda::Function', 'Properties': {'Code': {'S3Bucket': d.BUCKET, 'S3Key': key, 'S3ObjectVersion': version}, 'Handler': 'index.handler'}}
+
+        def stack(helper_key):
+            resources = {logical_id: function(helper_key if logical_id in (bucket_handler, delete_handler) else shared_key) for logical_id in identities}
+            resources[d.SITE] = {'Type': 'Custom::CDKBucketDeployment', 'Properties': {'ServiceToken': {'Fn::GetAtt': [bucket_handler, 'Arn']}, 'SourceBucketNames': [d.BUCKET], 'SourceObjectKeys': [shared_key], 'Prune': True}}
+            resources[auto_custom] = {'Type': 'Custom::S3AutoDeleteObjects', 'Properties': {'ServiceToken': {'Fn::GetAtt': [delete_handler, 'Arn']}, 'BucketName': 'site'}}
+            resources.update(placeholder_template['Resources'])
+            return {'Resources': resources}
+
+        current, proposed = stack(old_key), stack(new_key)
+        authoritative = d.authoritative_changes({'Changes': classic_changes}, {'Changes': detailed}, proposed, current)
+        d.review_routine_changes({'Changes': authoritative})
+        d.lambda_code_only_changes({'Changes': authoritative}, proposed, current)
+        d.code_site_template_only(proposed, current)
 
     def test_cdk_helper_code_and_service_token_update_passes(self):
         changes = self.cdk_helper_changes()
