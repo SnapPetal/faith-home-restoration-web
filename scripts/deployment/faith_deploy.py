@@ -12,6 +12,12 @@ STACK='arn:aws:cloudformation:us-east-1:664759038511:stack/faith-home-app-stack/
 EXECUTOR='arn:aws:iam::664759038511:role/FaithHomeCfnExecution'
 PUBLISHER='arn:aws:iam::664759038511:role/FaithHomeCdkFilePublisher'
 SITE='WebsiteDeployCustomResource76CF21F1'
+# CDK appends an 8-hex construct-path hash, not the asset digest. The bucket
+# provider UUID also prefixes its role and policy, which continue "ServiceRole".
+BUCKET_HANDLER_ID=re.compile(r'CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C[0-9A-F]{8}')
+DELETE_HANDLER_ID=re.compile(r'CustomS3AutoDeleteObjectsCustomResourceProviderHandler[0-9A-F]{8}')
+BUCKET_CUSTOM_ID=re.compile(r'WebsiteDeployCustomResource[0-9A-F]{8}')
+DELETE_CUSTOM_ID=re.compile(r'WebsiteBucketAutoDeleteObjectsCustomResource[0-9A-F]{8}')
 CONFIG=ROOT/'.infrastructure/deployment/activation.json'
 def need(v,msg):
  if not v: raise ValueError(msg)
@@ -330,6 +336,62 @@ def conditional_website_change(resource,template,current,context,result):
    expected=receipts[key];data,h=download(key,expected['version_id']);verify_object(h,expected)
    need(head(key)['VersionId']==expected['version_id'],'Website immutable current version changed')
 
+def helper_handler_kind(logical_id,resource_type):
+ if resource_type!='AWS::Lambda::Function':return
+ if BUCKET_HANDLER_ID.fullmatch(logical_id or ''):return 'bucket'
+ if DELETE_HANDLER_ID.fullmatch(logical_id or ''):return 'delete'
+def helper_custom_kind(logical_id,resource_type):
+ if resource_type=='Custom::CDKBucketDeployment' and BUCKET_CUSTOM_ID.fullmatch(logical_id or ''):return 'bucket'
+ if resource_type=='Custom::S3AutoDeleteObjects' and DELETE_CUSTOM_ID.fullmatch(logical_id or ''):return 'delete'
+def helper_code_change(resource):
+ """In-place CDK helper Lambda. Code only: 2.276.0 changes the handler zip, not Runtime, Handler or Layers."""
+ need(resource.get('Action')=='Modify' and resource.get('Replacement')=='False' and resource.get('Scope')==['Properties'],'Unreviewed resource/action/replacement')
+ details=resource.get('Details') or []
+ need(details,'Unreviewed helper Lambda change')
+ for detail in details:
+  target=detail.get('Target',{});path=target.get('Path','')
+  need(target.get('Attribute')=='Properties' and target.get('Name')=='Code' and target.get('RequiresRecreation')=='Never','Unreviewed helper Lambda change')
+  need(detail.get('Evaluation')=='Static' and detail.get('ChangeSource')=='DirectModification' and not detail.get('CausingEntity'),'Unreviewed helper Lambda change')
+  need(target.get('AttributeChangeType')=='Modify' and path.startswith('/Properties/Code/') and path.removeprefix('/Properties/Code/')!='','Unreviewed helper Lambda change')
+def helper_service_token_change(resource,handlers):
+ """Conditional ServiceToken only. It must be a GetAtt of the in-place handler Arn, not a new token."""
+ kind=helper_custom_kind(resource.get('LogicalResourceId'),resource.get('ResourceType'))
+ need(kind and resource.get('Action')=='Modify' and resource.get('Replacement')=='Conditional' and resource.get('Scope')==['Properties'],'Unreviewed resource/action/replacement')
+ if kind=='bucket':
+  proof=load(ROOT/'.infrastructure/deployment/website-conditional-proof.json')
+  need(resource.get('PhysicalResourceId')==proof['physical_id'],'Website physical ID differs from proven helper')
+ details=resource.get('Details') or []
+ need(details,'Unreviewed helper ServiceToken change')
+ causes=set()
+ for detail in details:
+  target=detail.get('Target',{})
+  need(target.get('Attribute')=='Properties' and target.get('Name')=='ServiceToken' and target.get('RequiresRecreation')=='Conditionally','Unreviewed helper ServiceToken change')
+  need(detail.get('Evaluation')=='Dynamic' and detail.get('ChangeSource')=='ResourceAttribute','Unreviewed helper ServiceToken change')
+  need(target.get('AttributeChangeType') in (None,'Modify'),'Unreviewed helper ServiceToken change')
+  if 'Path' in target:need(target['Path']=='/Properties/ServiceToken','Unreviewed helper ServiceToken change')
+  if 'BeforeValue' in target or 'AfterValue' in target:need(target.get('BeforeValue')==target.get('AfterValue'),'Helper ServiceToken value changed')
+  entity=detail.get('CausingEntity')
+  need(isinstance(entity,str) and entity.endswith('.Arn'),'Unreviewed helper ServiceToken change')
+  lid=entity[:-4]
+  need(helper_handler_kind(lid,'AWS::Lambda::Function')==kind and lid in handlers,'Helper ServiceToken is not caused by its updated handler')
+  causes.add(lid)
+ need(len(causes)==1,'Helper ServiceToken cause is ambiguous')
+def review_routine_changes(result):
+ """Allow application code/site changes and in-place CDK helper updates.
+ Returns custom resources whose conditional replacement is only a ServiceToken
+ re-point, so the website source proof is not applied to them. The caller keeps
+ every change in the reviewed digest."""
+ allowed={k for k,v in load(ROOT/'.infrastructure/deployment/resource-identities.json').items() if v=='AWS::Lambda::Function'}|{SITE}
+ handlers=set();tokens=[]
+ for change in result.get('Changes',[]):
+  resource=change['ResourceChange'];lid=resource['LogicalResourceId']
+  if helper_handler_kind(lid,resource.get('ResourceType')):
+   helper_code_change(resource);handlers.add(lid);continue
+  if helper_custom_kind(lid,resource.get('ResourceType')) and resource.get('Details') and all(detail.get('Target',{}).get('Name')=='ServiceToken' for detail in resource['Details']):
+   tokens.append(resource);continue
+  need(lid in allowed and resource['Action']=='Modify' and (resource.get('Replacement')=='False' or (lid==SITE and resource.get('Replacement')=='Conditional')),'Unreviewed resource/action/replacement')
+ for resource in tokens:helper_service_token_change(resource,handlers)
+ return tokens
 def changeset(name):
  need(re.fullmatch(r'faith-isolated-update-[A-Za-z0-9-]{1,100}',name),'Invalid change-set namespace')
  result=aws('cloudformation','describe-change-set',stack_name=STACK,change_set_name=name,include_property_values=True)
@@ -337,16 +399,15 @@ def changeset(name):
  need(result['StackId']==STACK and result['Status']=='CREATE_COMPLETE' and result['ExecutionStatus']=='AVAILABLE','Change set unavailable')
  if 'RoleARN' in result:need(result['RoleARN']==EXECUTOR,'Wrong change-set executor')
  need(sorted(result.get('Capabilities',[]))==['CAPABILITY_NAMED_IAM'],'Unexpected capabilities')
- allowed={k for k,v in load(ROOT/'.infrastructure/deployment/resource-identities.json').items() if v=='AWS::Lambda::Function'}|{SITE}
- for change in result.get('Changes',[]):
-  resource=change['ResourceChange'];need(resource['LogicalResourceId'] in allowed and resource['Action']=='Modify' and (resource.get('Replacement')=='False' or (resource['LogicalResourceId']==SITE and resource.get('Replacement')=='Conditional')),'Unreviewed resource/action/replacement')
+ helper_tokens=review_routine_changes(result)
  template=aws('cloudformation','get-template',stack_name=STACK,change_set_name=name,template_stage='Original')['TemplateBody']
  template=json.loads(template) if isinstance(template,str) else template;validate_template(template,config())
  context=json.loads(result['Description'])
  need(context.get('schema')==1 and context['source']==source_gate() and context['config']==sha(CONFIG.read_bytes()),'Change-set source/config provenance differs')
  need(context['template']==sha(canonical(template)),'Change-set template differs from publication')
  need(context['executor']==EXECUTOR,'Wrong declared executor')
- conditional=[x['ResourceChange'] for x in result.get('Changes',[]) if x['ResourceChange'].get('Replacement')=='Conditional']
+ helper_ids={id(resource) for resource in helper_tokens}
+ conditional=[x['ResourceChange'] for x in result.get('Changes',[]) if x['ResourceChange'].get('Replacement')=='Conditional' and id(x['ResourceChange']) not in helper_ids]
  accepted=baseline();current=accepted['_accepted_template']
  need(context.get('baseline')==accepted['_accepted_baseline']['sha256'],'Code/site review baseline changed')
  code_site_template_only(template,current)

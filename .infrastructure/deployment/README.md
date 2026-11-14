@@ -19,10 +19,21 @@ stops before execution; the latest run can deploy after it.
 
 Manual workflow_dispatch remains available. Verify is read-only. Prepare retains a
 durable review without executing; execute requires its exact name and digest.
-Only the six existing Lambda Code properties and the existing website source key
-may change. All other template content is frozen, including resource identities,
-IAM, DNS, logging, metadata and outputs. Infrastructure changes require a separate
-reviewed migration, not relaxation of this routine workflow.
+Only the six application Lambda Code properties and the existing website source
+key may change, plus an in-place CDK helper update. That update may modify
+Code on CDK's BucketDeployment handler and S3 AutoDeleteObjects provider handler,
+and it may conditionally re-point ServiceToken on the matching
+Custom::CDKBucketDeployment and Custom::S3AutoDeleteObjects resources. The guard
+reads each change's Target attribute, name and RequiresRecreation plus its
+ChangeSource. Code must be a static direct modification that never recreates the
+function. ServiceToken must be a dynamic GetAtt of that same handler's Arn and
+only conditionally require recreation, because the function is not replaced and
+the token value does not change. Runtime, Handler, Layers, IAM, roles, policies,
+Add/Remove, Replacement True and any other property still fail. The reviewed
+digest is the whole change set, so these helper changes are covered. Resource
+identities stay frozen: a new logical ID is still a separate reviewed migration.
+All other template content stays frozen, including IAM, DNS, logging, metadata
+and outputs.
 
 After a successful release, the next run recognizes the deployed baseline only by
 matching the live stack's exact ChangeSetId and completed execution to its immutable
