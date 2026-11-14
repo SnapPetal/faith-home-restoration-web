@@ -33,7 +33,7 @@ deployment resource. Code must be a direct modification that never recreates the
 function. ServiceToken must conditionally require recreation and its
 CausingEntity must be that handler's Arn. The same provider UUID prefixes the
 helper role and policy; those IDs are not 40 hex digits, so IAM changes still fail.
-DescribeChangeSet without property values is the list of resources that actually change. With property values, CloudFormation adds placeholder rows whose AfterValue is `{{changeSet:KNOWN_AFTER_APPLY}}` for resources the template does not change. Those rows are ignored. A placeholder whose template body differs, or any other property-values-only row, fails. The review digest stores both views. Runtime, Handler, Layers, IAM, roles, policies,
+DescribeChangeSet without property values is the list of resources that actually change. The property-values view may omit the custom resources and repeat each helper Code detail; those repeats are one change, and a classic custom resource missing from that view is accepted only as a ServiceToken re-point at the helper Arn. Placeholder rows whose AfterValue is `{{changeSet:KNOWN_AFTER_APPLY}}` are ignored when the template body is unchanged. Any other classic-only or property-values-only row fails. The review digest stores both views. Runtime, Handler, Layers, IAM, roles, policies,
 Add/Remove, Replacement True and any other property still fail. The reviewed
 digest is the whole change set, so these helper changes are covered. Resource
 identities stay frozen: a new logical ID is still a separate reviewed migration.

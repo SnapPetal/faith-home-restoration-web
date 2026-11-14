@@ -283,7 +283,7 @@ def lambda_code_only_changes(result,template,current):
   need(lid in changed and lid not in seen,'Missing/duplicate/unchanged Lambda Code modification');seen.add(lid)
   need(r.get('PhysicalResourceId')==identities[lid],'Lambda physical identity differs')
   need(r.get('ResourceType')=='AWS::Lambda::Function' and r.get('Action')=='Modify' and r.get('Replacement')=='False' and r.get('Scope') in (None,['Properties']),'Unsupported Lambda change shape')
-  before,after=changed[lid];fields={k for k in before if before[k]!=after[k]};details=r.get('Details',[]);seen_fields=set()
+  before,after=changed[lid];fields={k for k in before if before[k]!=after[k]};details=collapse_duplicate_details(r.get('Details') or []);seen_fields=set()
   whole=len(details)==1 and not (details[0].get('Target') or {}).get('Path') and (details[0].get('Target') or {}).get('Name')=='Code'
   if whole:
    d=details[0];target=d.get('Target') or {}
@@ -353,6 +353,12 @@ def conditional_website_change(resource,template,current,context,result):
 
 def detail_target(detail):
  return detail.get('Target') if isinstance(detail.get('Target'),dict) else {}
+def collapse_duplicate_details(details):
+ """IncludePropertyValues repeats the same Code detail. Identical repeats are one change."""
+ unique=[]
+ for detail in details:
+  if detail not in unique:unique.append(detail)
+ return unique
 def detail_name(detail):
  """Property name from Target.Name or /Properties/<Name>. An unnamed ResourceAttribute
  GetAtt of a handler Arn is the ServiceToken re-point CloudFormation emits without Name."""
@@ -419,17 +425,31 @@ def known_after_apply(resource,template,current):
  details=resource.get('Details') or []
  need(details,'Property-values-only change has no details: '+lid)
  for detail in details:need(detail_target(detail).get('AfterValue')==KNOWN_AFTER_APPLY,'Property-values-only change is not KNOWN_AFTER_APPLY: '+lid)
+def classic_only_service_token(resource):
+ """A classic custom resource omitted from the property-values view is accepted only as a ServiceToken re-point."""
+ kind=helper_custom_kind(resource.get('LogicalResourceId'),resource.get('ResourceType'))
+ if not kind or resource.get('Action')!='Modify' or resource.get('Replacement')!='Conditional':return False
+ details=resource.get('Details') or []
+ if not details:return False
+ for detail in details:
+  target=detail_target(detail);entity=detail.get('CausingEntity')
+  if target.get('Attribute')!='Properties' or detail_name(detail)!='ServiceToken' or target.get('RequiresRecreation')!='Conditionally' or detail.get('ChangeSource')!='ResourceAttribute':return False
+  if not isinstance(entity,str) or not entity.endswith('.Arn') or helper_handler_kind(entity[:-4],'AWS::Lambda::Function')!=kind:return False
+ return True
 def authoritative_changes(classic,detailed,template,current):
- """Action and Replacement come from the classic view. Property values only annotate those resources."""
+ """Action and Replacement come from the classic view. Property values only annotate resources that view contains."""
  classic_by=change_by_id(classic,'classic');detailed_by=change_by_id(detailed,'property-values')
- need(set(classic_by)<=set(detailed_by),'Classic change missing from property-values view')
  merged=[]
  for change in classic.get('Changes',[]):
   classic_resource=change['ResourceChange'];lid=classic_resource['LogicalResourceId']
-  item=copy.deepcopy(detailed_by[lid]);resource=item['ResourceChange']
-  for field in ('Action','Replacement','ResourceType'):
-   if field in classic_resource:resource[field]=classic_resource[field]
-  merged.append(item)
+  if lid in detailed_by:
+   item=copy.deepcopy(detailed_by[lid]);resource=item['ResourceChange']
+   for field in ('Action','Replacement','ResourceType'):
+    if field in classic_resource:resource[field]=classic_resource[field]
+   merged.append(item)
+  else:
+   need(classic_only_service_token(classic_resource),'Classic change missing from property-values view: '+lid)
+   merged.append(copy.deepcopy(change))
  for change in detailed.get('Changes',[]):
   lid=change['ResourceChange']['LogicalResourceId']
   if lid not in classic_by:known_after_apply(change['ResourceChange'],template,current)
