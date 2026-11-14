@@ -1,6 +1,8 @@
 version: 2
 updates:
-  # Frontend dependencies
+  # pnpm workspace (root app and .infrastructure share pnpm-lock.yaml).
+  # Do not add a separate /.infrastructure npm entry: Dependabot updates that
+  # directory's package.json without refreshing the root lockfile.
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -27,29 +29,9 @@ updates:
           - "@eslint/*"
           - "globals"
           - "prettier"
-      # Group minor and patch updates for non-critical packages
-      minor-and-patch:
-        update-types:
-          - "minor"
-          - "patch"
-
-  # Infrastructure dependencies
-  - package-ecosystem: "npm"
-    directory: "/.infrastructure"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "04:00"
-      timezone: "America/Chicago"
-    open-pull-requests-limit: 5
-    labels:
-      - "dependencies"
-      - "infrastructure"
-    commit-message:
-      prefix: "chore(infra)"
-      prefix-development: "chore(deps-dev)"
-    groups:
-      # Group AWS packages (CDK and SDK) together to prevent lockfile conflicts
+      # Group AWS packages (CDK and SDK) together to prevent lockfile conflicts.
+      # Declared in .infrastructure; updated here because the workspace lockfile is at /.
+      # Listed before minor-and-patch so these packages are not folded into that group.
       aws:
         patterns:
           - "aws-cdk"
@@ -57,13 +39,13 @@ updates:
           - "@aws-cdk/*"
           - "cdk-*"
           - "@aws-sdk/*"
-      # Group minor and patch updates
+      # Group minor and patch updates for non-critical packages
       minor-and-patch:
         update-types:
           - "minor"
           - "patch"
     ignore:
-      # ts-node does not support TypeScript 7.x yet
+      # ts-node (used by .infrastructure) does not support TypeScript 7.x yet
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
 
