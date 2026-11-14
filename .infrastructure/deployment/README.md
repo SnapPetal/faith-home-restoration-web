@@ -23,12 +23,16 @@ Only the six application Lambda Code properties and the existing website source
 key may change, plus an in-place CDK helper update. That update may modify
 Code on CDK's BucketDeployment handler and S3 AutoDeleteObjects provider handler,
 and it may conditionally re-point ServiceToken on the matching
-Custom::CDKBucketDeployment and Custom::S3AutoDeleteObjects resources. The guard
-reads each change's Target attribute, name and RequiresRecreation plus its
-ChangeSource. Code must be a static direct modification that never recreates the
-function. ServiceToken must be a dynamic GetAtt of that same handler's Arn and
-only conditionally require recreation, because the function is not replaced and
-the token value does not change. Runtime, Handler, Layers, IAM, roles, policies,
+Custom::CDKBucketDeployment and Custom::S3AutoDeleteObjects resources. The guard matches resource type plus CDK's logical ID shape, then the change
+details. The BucketDeployment function is `CustomCDKBucketDeployment`, a 32-hex
+provider UUID, and an 8-hex path hash. The auto-delete function ends in
+`CustomResourceProviderHandler` plus an 8-hex path hash. The custom resources are
+`WebsiteDeployCustomResource` and `WebsiteBucketAutoDeleteObjectsCustomResource`
+plus an 8-hex path hash. The auto-delete custom resource is not the website
+deployment resource. Code must be a direct modification that never recreates the
+function. ServiceToken must conditionally require recreation and its
+CausingEntity must be that handler's Arn. The same provider UUID prefixes the
+helper role and policy; those IDs are not 40 hex digits, so IAM changes still fail. Runtime, Handler, Layers, IAM, roles, policies,
 Add/Remove, Replacement True and any other property still fail. The reviewed
 digest is the whole change set, so these helper changes are covered. Resource
 identities stay frozen: a new logical ID is still a separate reviewed migration.
