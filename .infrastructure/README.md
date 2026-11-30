@@ -34,6 +34,34 @@ aws-vault exec thonbecker -- pnpm cdk diff
 aws-vault exec thonbecker -- pnpm cdk deploy --require-approval never
 ```
 
+## CDK bootstrap and GitHub credentials
+
+The app uses CDK's default `hnb659fds` synthesizer and the existing `CDKToolkit`
+bootstrap in account `664759038511`, region `us-east-1`. It publishes to
+`cdk-hnb659fds-assets-664759038511-us-east-1` and reads
+`/cdk-bootstrap/hnb659fds/version`. Do not bootstrap a separate `faithh001`
+environment; the removed custom deployment setup never provisioned that version
+parameter.
+
+The production environment's `AWS_ROLE_TO_ASSUME` is
+`GitHubActionsFaithHomeWebProdDeploy`. Its inline policy is maintained in
+`lib/faith-entry-policy.json`: it can assume the existing CDK deployment and file
+publishing roles, describe the Faith stack, and read the bootstrap version.
+The standard bootstrap's CloudFormation execution role has its existing
+`AdministratorAccess` policy; this uses that bootstrap rather than the old
+Faith-only execution role. OIDC trust is unchanged.
+
+The OIDC administration stack is not part of routine application deployment.
+After changing the entry policy, an IAM administrator must reconcile its existing
+inline policy (merging source alone does not update that role):
+
+```bash
+aws iam put-role-policy \
+  --role-name GitHubActionsFaithHomeWebProdDeploy \
+  --policy-name GithubDeployRoleDefaultPolicyE8F540D1 \
+  --policy-document file://lib/faith-entry-policy.json
+```
+
 ## Aplos To Klaviyo Sync
 
 The Lambda runs every 30 minutes through EventBridge.

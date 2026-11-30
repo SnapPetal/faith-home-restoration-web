@@ -2,51 +2,25 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "AssumeOnlyFaithControlRoles",
+      "Sid": "AssumeCdkBootstrapRoles",
       "Effect": "Allow",
       "Action": "sts:AssumeRole",
       "Resource": [
-        "arn:aws:iam::664759038511:role/FaithHomeCdkDeploy",
-        "arn:aws:iam::664759038511:role/FaithHomeCdkFilePublisher"
+        "arn:aws:iam::664759038511:role/cdk-hnb659fds-deploy-role-664759038511-us-east-1",
+        "arn:aws:iam::664759038511:role/cdk-hnb659fds-file-publishing-role-664759038511-us-east-1"
       ]
     },
     {
-      "Sid": "ReadExactFaithStack",
+      "Sid": "ReadFaithStack",
       "Effect": "Allow",
       "Action": "cloudformation:DescribeStacks",
-      "Resource": "arn:aws:cloudformation:us-east-1:664759038511:stack/faith-home-app-stack/eaf99790-c276-11ef-89db-0affd5b25ccf"
+      "Resource": "arn:aws:cloudformation:us-east-1:664759038511:stack/faith-home-app-stack/*"
     },
     {
-      "Sid": "DenyUnreviewedActions",
-      "Effect": "Deny",
-      "NotAction": ["cloudformation:DescribeStacks", "sts:AssumeRole"],
-      "Resource": "*"
-    },
-    {
-      "Sid": "DenyForeignAssumeOnlyFaithControlRoles",
-      "Effect": "Deny",
-      "Action": "sts:AssumeRole",
-      "NotResource": [
-        "arn:aws:iam::664759038511:role/FaithHomeCdkDeploy",
-        "arn:aws:iam::664759038511:role/FaithHomeCdkFilePublisher"
-      ]
-    },
-    {
-      "Sid": "DenyForeignReadExactFaithStack",
-      "Effect": "Deny",
-      "Action": "cloudformation:DescribeStacks",
-      "NotResource": "arn:aws:cloudformation:us-east-1:664759038511:stack/faith-home-app-stack/eaf99790-c276-11ef-89db-0affd5b25ccf"
-    },
-    {
-      "Sid": "DenyWrongOrMissingRegion",
-      "Effect": "Deny",
-      "Action": ["cloudformation:DescribeStacks"],
-      "Resource": "*",
-      "Condition": {
-        "StringNotEquals": {
-          "aws:RequestedRegion": "us-east-1"
-        }
-      }
+      "Sid": "ReadBootstrapVersion",
+      "Effect": "Allow",
+      "Action": "ssm:GetParameter",
+      "Resource": "arn:aws:ssm:us-east-1:664759038511:parameter/cdk-bootstrap/hnb659fds/version"
     }
   ]
 }
