@@ -1,8 +1,0 @@
-{
-  "AplosToKlaviyoFunction86B1F945": "faith-home-app-stack-AplosToKlaviyoFunction86B1F94-2x8neNVkK4iQ",
-  "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536": "faith-home-app-stack-CustomCDKBucketDeployment8693-YnwLH9lcfehb",
-  "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F": "faith-home-app-stack-CustomS3AutoDeleteObjectsCust-rXSTCaWIl8bL",
-  "FormSubmitFunctionF95FB5A4": "faith-home-app-stack-FormSubmitFunctionF95FB5A4-8d0BHzClO6xt",
-  "NewsletterSubscribeFunction9AB95E0E": "faith-home-app-stack-NewsletterSubscribeFunction9A-McB2scNLdXYH",
-  "RedirectRedirectCertificateCertificateRequestorFunction6922BC5C": "faith-home-app-stack-RedirectRedirectCertificateCe-0jj0NqWDirzT"
-}

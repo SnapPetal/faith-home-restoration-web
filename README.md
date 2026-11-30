@@ -235,14 +235,9 @@ Tip: For a dry run against Aplos without posting to Klaviyo, set `DRY_RUN=true` 
 
 ### Deploy
 
-Merges and pushes to `main` automatically deploy through the guarded Faith-only
-GitHub Actions workflow after its build and tests pass. Identical deployments are
-successful no-ops. Manual verification, preparation and exact change-set execution
-remain available. See [Dedicated Faith deployment](.infrastructure/deployment/README.md)
-for the safety checks, baseline handling and recovery details. The deploy role's
-inline change-set policy is reviewed in that document and is applied outside this
-workflow. Do not run `cdk deploy` directly or deploy the OIDC administration stack
-as part of an application release.
+Merges and pushes to `main` automatically build, test, and deploy through GitHub
+Actions. The workflow assumes the production AWS deploy role and runs the CDK
+deployment for `faith-home-app-stack`.
 
 Parameters
 
